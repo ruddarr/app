@@ -22,7 +22,7 @@ struct Episode: Identifiable, Codable, Equatable {
     var monitored: Bool
     let grabbed: Bool?
 
-    let finaleType: EpisodeFinale?
+    @LossyDecoded private(set) var finaleType: EpisodeFinale?
 
     var airDateUtc: Date?
 
@@ -220,6 +220,7 @@ enum EpisodeReleaseType: String, Equatable, Codable {
     case singleEpisode // 1
     case multiEpisode // 2
     case seasonPack // 3
+    case multiSeasonPack // 4
 
     init(from decoder: any Decoder) throws {
         let container = try decoder.singleValueContainer()

@@ -51,10 +51,12 @@ struct HistoryView: View {
             filtersMenu
         }
         .refreshable {
-            await Task { await history.fetch(1, displayedEventType) }.value
+            page = 1
+            await Task { await history.fetch(page, displayedEventType) }.value
         }
         .onChange(of: displayedEventType) {
-            Task { await history.fetch(1, displayedEventType) }
+            page = 1
+            Task { await history.fetch(page, displayedEventType) }
         }
         .sensoryAlert(
             isPresented: history.errorBinding,

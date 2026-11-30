@@ -85,9 +85,9 @@ struct MediaFile: Identifiable, Equatable, Codable {
 }
 
 struct FileMediaInfo: Equatable, Codable {
-    let audioBitrate: Int
-    let audioStreamCount: Int
-    let audioChannels: Float
+    let audioBitrate: Int?
+    let audioStreamCount: Int?
+    let audioChannels: Float?
     let audioCodec: String?
     let audioLanguages: String?
 
@@ -103,6 +103,9 @@ struct FileMediaInfo: Equatable, Codable {
 
     let subtitles: String?
 
+    let audioStreams: [MediaInfoAudioStream]?
+    let subtitleStreams: [MediaInfoSubtitleStream]?
+
     var videoCodecLabel: String? {
         guard var label = videoCodec else {
             return nil
@@ -113,10 +116,15 @@ struct FileMediaInfo: Equatable, Codable {
         label = label.replacingOccurrences(of: "AVC", with: "H.264")
 
         label = label.replacingOccurrences(of: "h265", with: "H.265")
-        label = label.replacingOccurrences(of: "x264", with: "H.265")
+        label = label.replacingOccurrences(of: "x265", with: "H.265")
         label = label.replacingOccurrences(of: "HEVC", with: "H.265")
 
-        label = label.replacingOccurrences(of: "AC1", with: "AC-1")
+        label = label.replacingOccurrences(of: "h266", with: "H.266")
+        label = label.replacingOccurrences(of: "x266", with: "H.266")
+        label = label.replacingOccurrences(of: "VVC", with: "H.266")
+        label = label.replacingOccurrences(of: "vvc", with: "H.266")
+
+        label = label.replacingOccurrences(of: "VC1", with: "VC-1")
 
         return label
     }
@@ -157,5 +165,57 @@ struct FileMediaInfo: Equatable, Codable {
         ))
 
         return codes.sorted(by: Languages.codeSort)
+    }
+}
+
+struct MediaInfoAudioStream: Equatable, Codable {
+    let language: String?
+    let codec: String?
+    let bitrate: Int?
+    let channels: Float?
+    let title: String?
+
+    var label: String {
+        Languages.name(byCode: language ?? "")
+    }
+
+    var displayTitle: String? {
+        guard let title, !title.isEmpty, title.localizedCaseInsensitiveCompare(label) != .orderedSame else {
+            return nil
+        }
+
+        return title
+    }
+
+    var detail: String {
+        [
+            codec,
+            channels.map { "\($0)" },
+            bitrate.flatMap { formatBitrate($0) }.map { "(\($0))" },
+        ]
+        .compactMap { $0 }
+        .joined(separator: " ")
+    }
+}
+
+struct MediaInfoSubtitleStream: Equatable, Codable {
+    let language: String?
+    let format: String?
+    let forced: Bool?
+    let hearingImpaired: Bool?
+
+    var label: String {
+        Languages.name(byCode: language ?? "")
+    }
+
+    var detail: String {
+        let flags = [
+            forced == true ? String(localized: "Forced", comment: "Subtitles shown only for foreign dialogue and on-screen text") : nil,
+            hearingImpaired == true ? String(localized: "SDH", comment: "Subtitles for the deaf and hard of hearing") : nil,
+        ].compactMap { $0 }
+
+        return [format, flags.isEmpty ? nil : "(\(flags.formattedList()))"]
+            .compactMap { $0 }
+            .joined(separator: " ")
     }
 }

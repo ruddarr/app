@@ -1252,6 +1252,16 @@
         }
       }
     },
+    "Custom Filters" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom Filters"
+          }
+        }
+      }
+    },
     "Custom Format" : {
       "localizations" : {
         "en" : {
@@ -2025,6 +2035,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Folder Imported"
+          }
+        }
+      }
+    },
+    "Forced" : {
+      "comment" : "Subtitles shown only for foreign dialogue and on-screen text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forced"
           }
         }
       }
@@ -3087,6 +3108,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Multi-Episode"
+          }
+        }
+      }
+    },
+    "Multi-Season Pack" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multi-Season Pack"
           }
         }
       }
@@ -4666,6 +4697,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Score"
+          }
+        }
+      }
+    },
+    "SDH" : {
+      "comment" : "Subtitles for the deaf and hard of hearing",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SDH"
           }
         }
       }

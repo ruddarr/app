@@ -58,6 +58,7 @@ struct InstanceAPI: Sendable {
     var qualityProfiles: @Sendable (Instance) async throws -> [InstanceQualityProfile]
     var diskSpace: @Sendable (Instance) async throws -> [InstanceDiskSpace]
     var tags: @Sendable (Instance) async throws -> [Tag]
+    var customFilters: @Sendable (Instance) async throws -> [CustomFilter]
 
     var queue: @Sendable (Instance) async throws -> QueueItems
     var deleteQueueTask: @Sendable (QueueItem.ID, Bool, Bool, Bool, Instance) async throws -> API.Empty

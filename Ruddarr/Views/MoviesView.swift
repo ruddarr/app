@@ -16,8 +16,6 @@ struct MoviesView: View {
     @Environment(RadarrInstance.self) var instance
 
     @Environment(\.deviceType) var deviceType
-    @Environment(\.hasVerticalToolbar) var hasVerticalToolbar
-    @Environment(\.isFolded) private var isFolded
 
     @State private var scrollView: ScrollViewProxy?
 
@@ -88,7 +86,7 @@ struct MoviesView: View {
                 toolbarSearchButton
 
                 if settings.radarrInstances.count > 1 {
-                    if deviceType == .phone && !isFolded { toolbarInstancePicker }
+                    if deviceType == .phone { toolbarInstancePicker }
                     if deviceType == .pad { bottomBarInstancePicker }
                 }
             }
@@ -104,6 +102,7 @@ struct MoviesView: View {
             .onChange(of: sort, handleFilterChange)
             .onChange(of: searchQuery, handleQueryChange)
             .onChange(of: instance.movies.items, updateDisplayedMovies)
+            .onChange(of: instance.customFilters, updateCustomFilter)
             .task(id: searchRequest) {
                 guard let searchRequest, await searchRequest.waitForDebounce() else { return }
                 updateDisplayedMovies()
@@ -284,7 +283,7 @@ struct MoviesView: View {
         }
 
         scrollToTop()
-        searchRequest = SearchRequest(query: searchQuery, isDebounced: true)
+        searchRequest = SearchRequest(query: searchQuery, isDebounced: true, debounce: .milliseconds(100))
     }
 
     func deleteMovie(_ movie: Movie, exclude: Bool, delete: Bool) async {
