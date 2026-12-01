@@ -66,6 +66,14 @@ extension View {
         modifier(HideIconOnMac())
     }
 
+    func untintedAlerts() -> some View {
+        #if os(macOS)
+            self
+        #else
+            tint(nil)
+        #endif
+    }
+
     func macPreviewFrame() -> some View {
         modifier(MacPreviewFrame())
     }

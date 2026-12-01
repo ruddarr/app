@@ -114,7 +114,7 @@ struct SeriesView: View {
                 Button("OK") { error = nil }
             } message: { error in
                 Text(error.recoverySuggestionFallback)
-            }.tint(nil)
+            }.untintedAlerts()
             .sheet(item: $seriesToDelete) { series in
                 MediaDeleteSheet(label: "Delete Series") { exclude, delete in
                     Task {

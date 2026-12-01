@@ -78,7 +78,7 @@ struct InstanceEditView: View {
         }, message: {
             Text("The credentials will be encoded and added as an \"Authorization\" header.")
         })
-        .tint(nil)
+        .untintedAlerts()
     }
 
     var showsAlternateURL: Bool {
@@ -269,7 +269,7 @@ struct InstanceEditView: View {
             Button("Delete Instance", role: .destructive) { deleteInstance() }
             Button("Cancel", role: .cancel) { }
         }
-        .tint(nil)
+        .untintedAlerts()
     }
 
     @ToolbarContentBuilder
