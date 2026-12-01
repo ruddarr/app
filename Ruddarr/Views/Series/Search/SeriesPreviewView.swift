@@ -139,6 +139,11 @@ struct SeriesPreviewView: View {
         ])
 
         maybeAskForReview()
+
+        if let options = series.addOptions, options.monitor != .none, options.search != .none {
+            try? await Task.sleep(for: .seconds(1))
+            dependencies.toast.show(.episodeSearchQueued)
+        }
     }
 }
 
