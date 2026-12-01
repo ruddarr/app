@@ -97,7 +97,7 @@ struct InstanceView: View {
         } message: { error in
             Text(error.recoverySuggestionFallback)
         }
-        .untintedAlerts()
+        .tint(nil)
         .subscriptionStatusTask(for: Subscription.group, action: handleSubscriptionStatusChange)
         .sheet(isPresented: $showSubscription) {
             RuddarrPlusSheet()
