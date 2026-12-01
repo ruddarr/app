@@ -113,7 +113,7 @@ struct SeriesDetailView: View {
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
                                 Button("Close") { showEditForm = false }
-                                    .toolbarTextButtonOnMac()
+                                    .tint(.primary)
                             }
                         }
                 }

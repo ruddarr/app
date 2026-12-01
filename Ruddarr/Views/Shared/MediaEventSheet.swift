@@ -60,7 +60,6 @@ struct MediaEventSheet: View {
                         dismiss()
                     }
                     .hideIconOnMac()
-                    .toolbarTextButtonOnMac()
                     .tint(.primary)
                 }
             }

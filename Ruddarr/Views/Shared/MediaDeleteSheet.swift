@@ -48,7 +48,6 @@ struct MediaDeleteSheet: View {
                 Label("Cancel", systemImage: "xmark")
                     .hideIconOnMac()
             }
-            .toolbarTextButtonOnMac()
             .tint(.primary)
         }
     }

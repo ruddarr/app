@@ -31,7 +31,6 @@ struct MediaFileSheet: View {
                         dismiss()
                     }
                     .hideIconOnMac()
-                    .toolbarTextButtonOnMac()
                     .tint(.primary)
                 }
             }
