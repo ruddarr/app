@@ -33,7 +33,7 @@ struct MoviePreviewView: View {
             Button("OK") { instance.movies.error = nil }
         } message: { error in
             Text(error.recoverySuggestionFallback)
-        }.tint(nil)
+        }.untintedAlerts()
         .sheet(isPresented: $presentingForm) {
             NavigationStack {
                 MovieForm(movie: $movie)

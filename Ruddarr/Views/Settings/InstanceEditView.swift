@@ -78,7 +78,7 @@ struct InstanceEditView: View {
         }, message: {
             Text("The credentials will be encoded and added as an \"Authorization\" header.")
         })
-        .tint(nil)
+        .untintedAlerts()
     }
 
     var showsAlternateURL: Bool {
@@ -261,6 +261,7 @@ struct InstanceEditView: View {
         Button(deviceType == .mac ? "Delete" : "Delete Instance", role: .destructive) {
             showingConfirmation = true
         }
+        .toolbarTextButtonOnMac()
         .frame(maxWidth: .infinity, alignment: .center)
         .alert(
             "Are you sure you want to delete the instance?",
@@ -269,7 +270,7 @@ struct InstanceEditView: View {
             Button("Delete Instance", role: .destructive) { deleteInstance() }
             Button("Cancel", role: .cancel) { }
         }
-        .tint(nil)
+        .untintedAlerts()
     }
 
     @ToolbarContentBuilder

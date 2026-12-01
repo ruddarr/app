@@ -64,7 +64,7 @@ struct SeriesReleasesView: View {
             }
         } message: { error in
             Text(error.recoverySuggestionFallback)
-        }.tint(nil)
+        }.untintedAlerts()
         .overlay {
             if instance.releases.isSearching {
                 SearchingIndicator()

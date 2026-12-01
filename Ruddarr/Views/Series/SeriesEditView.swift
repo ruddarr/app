@@ -48,7 +48,7 @@ struct SeriesEditView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             }
-            .tint(nil)
+            .untintedAlerts()
     }
 
     @ToolbarContentBuilder

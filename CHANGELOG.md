@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Option to search right after adding a movie or series
 
+### Fixed
+- Fixed buttons ignoring the theme color on macOS
+- Fixed cramped Delete and Edit buttons on macOS
+
 ## 2.2.0 - 2026-11-30
 ### Added
 - Added support for Custom Filters

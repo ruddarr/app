@@ -66,7 +66,7 @@ struct HistoryView: View {
         } message: { error in
             Text(error.recoverySuggestionFallback)
         }
-        .tint(nil)
+        .untintedAlerts()
         .sheet(item: $selectedEvent) { event in
             MediaEventSheet(event: event, instanceId: event.instanceId)
                 .environment(settings)

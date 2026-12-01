@@ -55,7 +55,7 @@ struct SettingsSystemSection: View {
                 }
                 Button("Cancel", role: .cancel) { }
             }
-            .tint(nil)
+            .untintedAlerts()
         } header: {
             Text("System", comment: "Preferences section header")
         } footer: {

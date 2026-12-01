@@ -77,7 +77,7 @@ struct SeasonView: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("This will permanently erase all episode files of this season.")
-        }.tint(nil)
+        }.untintedAlerts()
     }
 
     var deeplink: URL? {

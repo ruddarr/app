@@ -111,7 +111,7 @@ struct MoviesView: View {
                 Button("OK") { error = nil }
             } message: { error in
                 Text(error.recoverySuggestionFallback)
-            }.tint(nil)
+            }.untintedAlerts()
             .sheet(item: $movieToDelete) { movie in
                 MediaDeleteSheet(label: "Delete Movie") { exclude, delete in
                     Task {

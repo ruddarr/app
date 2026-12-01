@@ -34,7 +34,7 @@ struct SeriesPreviewView: View {
         } message: { error in
             Text(error.recoverySuggestionFallback)
         }
-        .tint(nil)
+        .untintedAlerts()
         .sheet(isPresented: $presentingForm) {
             NavigationStack {
                 SeriesForm(series: $series)
