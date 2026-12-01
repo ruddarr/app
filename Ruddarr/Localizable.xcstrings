@@ -34,16 +34,6 @@
         }
       }
     },
-    "%@ does not start an automatic search when adding media, but you can." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ does not start an automatic search when adding media, but you can."
-          }
-        }
-      }
-    },
     "%@ free" : {
       "comment" : "%@ = Available disk space",
       "localizations" : {
@@ -1300,6 +1290,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Custom Score"
+          }
+        }
+      }
+    },
+    "Cutoff Unmet" : {
+      "comment" : "Series search option",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutoff Unmet"
           }
         }
       }
@@ -2824,12 +2825,23 @@
       }
     },
     "Missing" : {
-      "comment" : "(Single word) Episode state label\nMedia grid filter\nState of media item",
+      "comment" : "(Single word) Episode state label\nMedia grid filter\nSeries search option\nState of media item",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Missing"
+          }
+        }
+      }
+    },
+    "Missing & Cutoff Unmet" : {
+      "comment" : "Series search option",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missing & Cutoff Unmet"
           }
         }
       }
@@ -3194,16 +3206,6 @@
         }
       }
     },
-    "No Automatic Search" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Automatic Search"
-          }
-        }
-      }
-    },
     "No Events" : {
       "localizations" : {
         "en" : {
@@ -3376,7 +3378,7 @@
       }
     },
     "None" : {
-      "comment" : "Movie monitoring option\nSeries monitoring option",
+      "comment" : "Movie monitoring option\nSeries monitoring option\nSeries search option",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5126,6 +5128,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standard"
+          }
+        }
+      }
+    },
+    "Start Search" : {
+      "comment" : "Label of option to start a search after adding a movie or series",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Search"
           }
         }
       }

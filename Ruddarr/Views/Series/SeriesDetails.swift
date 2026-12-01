@@ -1,5 +1,4 @@
 import SwiftUI
-import TipKit
 
 struct SeriesDetails: View {
     @Binding var series: Series
@@ -117,8 +116,6 @@ struct SeriesDetails: View {
             .actionButton()
             .actionButtonWidth()
             .allowsHitTesting(!instance.series.isWorking)
-            .onAppear(perform: triggerTipIfJustAdded)
-            .popoverTip(NoAutomaticSearchTip())
 
             ActionButtonSpacer()
         }
@@ -173,16 +170,6 @@ struct SeriesDetails: View {
     var nextEpisode: Episode? {
         guard let nextAiring = series.nextAiring else { return nil }
         return instance.episodes.items.first { $0.airDateUtc == nextAiring }
-    }
-
-    func triggerTipIfJustAdded() {
-        Task {
-            try? await Task.sleep(for: .seconds(1))
-
-            if series.added.timeIntervalSinceNow > -30 {
-                await NoAutomaticSearchTip.mediaAdded.donate()
-            }
-        }
     }
 
     func dispatchSearch() async {

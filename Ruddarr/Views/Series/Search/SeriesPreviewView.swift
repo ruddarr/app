@@ -49,9 +49,13 @@ struct SeriesPreviewView: View {
             }
             .environment(instance)
             .environment(settings)
-            .presentationDetents(dynamic: [deviceType == .phone ? .medium : .large])
+            .presentationDetents(dynamic: [deviceType == .phone ? formDetent : .large])
             .presentationBackground(.sheetBackground)
         }
+    }
+
+    var formDetent: PresentationDetent {
+        instance.rootFolders.count > 1 && !instance.tags.isEmpty ? .fraction(0.6) : .medium
     }
 
     @ToolbarContentBuilder
@@ -135,6 +139,11 @@ struct SeriesPreviewView: View {
         ])
 
         maybeAskForReview()
+
+        if let options = series.addOptions, options.monitor != .none, options.search != .none {
+            try? await Task.sleep(for: .seconds(1))
+            dependencies.toast.show(.episodeSearchQueued)
+        }
     }
 }
 

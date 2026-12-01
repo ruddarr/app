@@ -134,6 +134,11 @@ struct MoviePreviewView: View {
         ])
 
         maybeAskForReview()
+
+        if movie.monitored, movie.addOptions?.searchForMovie == true {
+            try? await Task.sleep(for: .seconds(1))
+            dependencies.toast.show(.movieSearchQueued)
+        }
     }
 }
 

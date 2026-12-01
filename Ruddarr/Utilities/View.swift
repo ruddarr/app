@@ -233,6 +233,7 @@ private struct DynamicPresentationDetents: ViewModifier {
         case .fraction(0.33): .custom(ThirdDetent.self)
         case _ where isFolded: .large
         case .medium: .custom(MediumDetent.self)
+        case .fraction(0.6): .custom(SixtyDetent.self)
         case .fraction(0.7): .custom(SeventyDetent.self)
         default: detent
         }
@@ -266,6 +267,11 @@ private struct ThirdDetent: AdaptiveDetent {
 private struct MediumDetent: AdaptiveDetent {
     static let fraction: CGFloat = 0.5
     static let expandedFraction: CGFloat = 0.8
+}
+
+private struct SixtyDetent: AdaptiveDetent {
+    static let fraction: CGFloat = 0.6
+    static let expandedFraction: CGFloat = 0.9
 }
 
 private struct SeventyDetent: AdaptiveDetent {

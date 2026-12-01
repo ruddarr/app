@@ -29,6 +29,10 @@ struct MovieForm: View {
                 if !instance.tags.isEmpty {
                     tagsField
                 }
+
+                if !movie.exists {
+                    searchField
+                }
             }
 
             if instance.rootFolders.count > 1 {
@@ -38,6 +42,20 @@ struct MovieForm: View {
         .formStyle(.grouped)
         .onAppear {
             selectDefaultValues()
+        }
+    }
+
+    var searchField: some View {
+        Toggle(isOn: Binding(
+            get: { addOptions.searchForMovie ?? false },
+            set: { addOptions.searchForMovie = $0 }
+        )) {
+            Text("Start Search", comment: "Label of option to start a search after adding a movie or series")
+        }
+        .tint(settings.theme.safeTint)
+        .disabled(addOptions.monitor == .none)
+        .onChange(of: addOptions.searchForMovie) {
+            movie.addOptions?.searchForMovie = addOptions.searchForMovie
         }
     }
 

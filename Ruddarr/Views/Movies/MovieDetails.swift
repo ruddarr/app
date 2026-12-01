@@ -1,5 +1,4 @@
 import SwiftUI
-import TipKit
 
 struct MovieDetails: View {
     var movie: Movie
@@ -125,8 +124,6 @@ struct MovieDetails: View {
             .actionButton()
             .actionButtonWidth()
             .allowsHitTesting(!instance.movies.isWorking)
-            .onAppear(perform: triggerTipIfJustAdded)
-            .popoverTip(NoAutomaticSearchTip())
 
             NavigationLink(value: MoviesPath.releases(movie.id)) {
                 ButtonLabel(text: String(localized: "Interactive"), icon: "person.fill")
@@ -171,16 +168,6 @@ struct MovieDetails: View {
         instance.qualityProfiles.first(
             where: { $0.id == movie.qualityProfileId }
         )?.name ?? String(localized: "Unknown")
-    }
-
-    func triggerTipIfJustAdded() {
-        Task {
-            try? await Task.sleep(for: .seconds(1))
-
-            if movie.added.timeIntervalSinceNow > -30 {
-                await NoAutomaticSearchTip.mediaAdded.donate()
-            }
-        }
     }
 
     func dispatchSearch() async {
