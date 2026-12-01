@@ -39,6 +39,10 @@ struct SeriesForm: View {
                 if !instance.tags.isEmpty {
                     tagsField
                 }
+
+                if !series.exists {
+                    searchField
+                }
             }
 
             if instance.rootFolders.count > 1 {
@@ -48,6 +52,21 @@ struct SeriesForm: View {
         .formStyle(.grouped)
         .onAppear {
             selectDefaultValues()
+        }
+    }
+
+    var searchField: some View {
+        Picker(selection: $addOptions.search) {
+            ForEach(SeriesSearchType.allCases) { type in
+                Text(type.label)
+            }
+        } label: {
+            Text("Start Search", comment: "Label of option to start a search after adding a movie or series")
+        }
+        .tint(.secondary)
+        .disabled(addOptions.monitor == .none)
+        .onChange(of: addOptions.search) {
+            series.addOptions?.search = addOptions.search
         }
     }
 

@@ -322,6 +322,41 @@ enum SeriesMonitorNewItems: String, Equatable, Codable {
 
 struct SeriesAddOptions: Equatable, Codable {
     var monitor: SeriesMonitorType
+    var searchForMissingEpisodes: Bool?
+    var searchForCutoffUnmetEpisodes: Bool?
+
+    var search: SeriesSearchType {
+        get {
+            switch (searchForMissingEpisodes ?? false, searchForCutoffUnmetEpisodes ?? false) {
+            case (true, true): .missingAndCutoffUnmet
+            case (true, false): .missing
+            case (false, true): .cutoffUnmet
+            case (false, false): .none
+            }
+        }
+        set {
+            searchForMissingEpisodes = [.missing, .missingAndCutoffUnmet].contains(newValue)
+            searchForCutoffUnmetEpisodes = [.cutoffUnmet, .missingAndCutoffUnmet].contains(newValue)
+        }
+    }
+}
+
+enum SeriesSearchType: Identifiable, CaseIterable {
+    var id: Self { self }
+
+    case none
+    case missing
+    case cutoffUnmet
+    case missingAndCutoffUnmet
+
+    var label: String {
+        switch self {
+        case .none: String(localized: "None", comment: "Series search option")
+        case .missing: String(localized: "Missing Episodes", comment: "Series search option")
+        case .cutoffUnmet: String(localized: "Cutoff Unmet Episodes", comment: "Series search option")
+        case .missingAndCutoffUnmet: String(localized: "Missing & Cutoff Unmet", comment: "Series search option")
+        }
+    }
 }
 
 enum SeriesMonitorType: String, Codable, Identifiable, CaseIterable {

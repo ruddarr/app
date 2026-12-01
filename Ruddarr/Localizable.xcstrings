@@ -1304,6 +1304,17 @@
         }
       }
     },
+    "Cutoff Unmet Episodes" : {
+      "comment" : "Series search option",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutoff Unmet Episodes"
+          }
+        }
+      }
+    },
     "Daily" : {
       "comment" : "Series type",
       "localizations" : {
@@ -2834,8 +2845,19 @@
         }
       }
     },
+    "Missing & Cutoff Unmet" : {
+      "comment" : "Series search option",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missing & Cutoff Unmet"
+          }
+        }
+      }
+    },
     "Missing Episodes" : {
-      "comment" : "Series monitoring option\nState of media item",
+      "comment" : "Series monitoring option\nSeries search option\nState of media item",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3376,7 +3398,7 @@
       }
     },
     "None" : {
-      "comment" : "Movie monitoring option\nSeries monitoring option",
+      "comment" : "Movie monitoring option\nSeries monitoring option\nSeries search option",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5126,6 +5148,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standard"
+          }
+        }
+      }
+    },
+    "Start Search" : {
+      "comment" : "Label of option to start a search after adding a movie or series",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Search"
           }
         }
       }

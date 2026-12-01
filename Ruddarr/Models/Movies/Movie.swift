@@ -307,6 +307,7 @@ struct MovieRating: Equatable, Codable {
 
 struct MovieAddOptions: Equatable, Codable {
     var monitor: MovieMonitorType
+    var searchForMovie: Bool?
 }
 
 enum MovieMonitorType: String, Codable, Identifiable, CaseIterable {
