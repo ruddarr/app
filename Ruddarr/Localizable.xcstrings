@@ -34,16 +34,6 @@
         }
       }
     },
-    "%@ does not start an automatic search when adding media, but you can." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ does not start an automatic search when adding media, but you can."
-          }
-        }
-      }
-    },
     "%@ free" : {
       "comment" : "%@ = Available disk space",
       "localizations" : {
@@ -3212,16 +3202,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No %@ Instance"
-          }
-        }
-      }
-    },
-    "No Automatic Search" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Automatic Search"
           }
         }
       }
