@@ -82,6 +82,10 @@ struct MovieForm: View {
             .onChange(of: addOptions.monitor, initial: true) {
                 movie.addOptions?.monitor = addOptions.monitor
                 movie.monitored = addOptions.monitor != .none
+
+                if addOptions.monitor == .none {
+                    addOptions.searchForMovie = false
+                }
             }
         }
     }
