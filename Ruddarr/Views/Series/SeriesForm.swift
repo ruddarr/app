@@ -83,6 +83,10 @@ struct SeriesForm: View {
         .tint(.secondary)
         .onChange(of: addOptions.monitor, initial: true) {
             series.addOptions?.monitor = addOptions.monitor
+
+            if addOptions.monitor == .none {
+                addOptions.search = .none
+            }
         }
     }
 
