@@ -1304,13 +1304,13 @@
         }
       }
     },
-    "Cutoff Unmet Episodes" : {
+    "Cutoff Unmet" : {
       "comment" : "Series search option",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cutoff Unmet Episodes"
+            "value" : "Cutoff Unmet"
           }
         }
       }
@@ -2835,7 +2835,7 @@
       }
     },
     "Missing" : {
-      "comment" : "(Single word) Episode state label\nMedia grid filter\nState of media item",
+      "comment" : "(Single word) Episode state label\nMedia grid filter\nSeries search option\nState of media item",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2857,7 +2857,7 @@
       }
     },
     "Missing Episodes" : {
-      "comment" : "Series monitoring option\nSeries search option\nState of media item",
+      "comment" : "Series monitoring option\nState of media item",
       "localizations" : {
         "en" : {
           "stringUnit" : {

@@ -352,8 +352,8 @@ enum SeriesSearchType: Identifiable, CaseIterable {
     var label: String {
         switch self {
         case .none: String(localized: "None", comment: "Series search option")
-        case .missing: String(localized: "Missing Episodes", comment: "Series search option")
-        case .cutoffUnmet: String(localized: "Cutoff Unmet Episodes", comment: "Series search option")
+        case .missing: String(localized: "Missing", comment: "Series search option")
+        case .cutoffUnmet: String(localized: "Cutoff Unmet", comment: "Series search option")
         case .missingAndCutoffUnmet: String(localized: "Missing & Cutoff Unmet", comment: "Series search option")
         }
     }
