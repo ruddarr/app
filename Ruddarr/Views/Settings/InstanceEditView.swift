@@ -261,6 +261,7 @@ struct InstanceEditView: View {
         Button(deviceType == .mac ? "Delete" : "Delete Instance", role: .destructive) {
             showingConfirmation = true
         }
+        .toolbarTextButtonOnMac()
         .frame(maxWidth: .infinity, alignment: .center)
         .alert(
             "Are you sure you want to delete the instance?",

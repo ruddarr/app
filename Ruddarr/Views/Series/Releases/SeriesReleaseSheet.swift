@@ -44,6 +44,7 @@ struct SeriesReleaseSheet: View {
                         dismiss()
                     }
                     .hideIconOnMac()
+                    .toolbarTextButtonOnMac()
                     .tint(.primary)
                 }
             }

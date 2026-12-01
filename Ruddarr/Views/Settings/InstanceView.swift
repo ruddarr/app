@@ -262,7 +262,9 @@ struct InstanceView: View {
             NavigationLink(value: SettingsView.Path.editInstance(instance.id)) {
                 Label("Edit", systemImage: "pencil")
                     .hideIconOnMac()
-            }.tint(.primary)
+            }
+            .toolbarTextButtonOnMac()
+            .tint(.primary)
         }
     }
 

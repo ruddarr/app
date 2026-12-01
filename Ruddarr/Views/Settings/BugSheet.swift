@@ -25,6 +25,7 @@ struct BugSheet: View {
                     }
                     .tint(.primary)
                     .hideIconOnMac()
+                    .toolbarTextButtonOnMac()
                 }
 
                 ToolbarItem(placement: .primaryAction) {

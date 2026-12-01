@@ -56,6 +56,7 @@ struct QueueItemSheet: View {
                         dismiss()
                     }
                     .hideIconOnMac()
+                    .toolbarTextButtonOnMac()
                     .tint(.primary)
                 }
             }

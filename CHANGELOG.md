@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Fixed buttons ignoring the theme color on macOS
+- Fixed cramped Cancel, Close and Delete buttons on macOS
 
 ## 2.2.0 - 2026-11-30
 ### Added

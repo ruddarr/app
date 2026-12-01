@@ -99,6 +99,7 @@ struct MovieView: View {
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
                                 Button("Close") { showEditForm = false }
+                                    .toolbarTextButtonOnMac()
                             }
                         }
                 }

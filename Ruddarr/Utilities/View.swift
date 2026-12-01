@@ -74,6 +74,14 @@ extension View {
         #endif
     }
 
+    func toolbarTextButtonOnMac() -> some View {
+        #if os(macOS)
+            buttonStyle(ToolbarTextButtonStyle())
+        #else
+            self
+        #endif
+    }
+
     func macPreviewFrame() -> some View {
         modifier(MacPreviewFrame())
     }
@@ -215,6 +223,16 @@ struct HideIconOnMac: ViewModifier {
         #endif
     }
 }
+
+#if os(macOS)
+    struct ToolbarTextButtonStyle: PrimitiveButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            Button(role: configuration.role, action: configuration.trigger) {
+                configuration.label.padding(.horizontal, 8)
+            }
+        }
+    }
+#endif
 
 struct MacPreviewFrame: ViewModifier {
     func body(content: Content) -> some View {
