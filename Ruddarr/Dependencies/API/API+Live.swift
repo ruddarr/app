@@ -281,7 +281,7 @@ extension InstanceAPI {
 
             let filters: [LossyDecoded<CustomFilter>] = try await API.request(url: url, instance: instance)
             return filters.compactMap(\.wrappedValue)
-                .sorted { $0.label.localizedStandardCompare($1.label) == .orderedAscending }
+                .sorted { $0.sortLabel.localizedStandardCompare($1.sortLabel) == .orderedAscending }
         }, queue: { instance in
             let url = try await instance.baseURL()
                 .appending(path: "/api/v3/queue")

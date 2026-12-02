@@ -71,6 +71,15 @@ enum CustomFilterItemValue: Sendable {
 }
 
 extension CustomFilter {
+    /// The label without decorative emojis, so they don't affect sorting.
+    var sortLabel: String {
+        let stripped = label.filter { character in
+            !character.unicodeScalars.contains { $0.properties.isEmoji && !$0.isASCII }
+        }.trimmingCharacters(in: .whitespaces)
+
+        return stripped.isEmpty ? label : stripped
+    }
+
     func isSupported<Item: CustomFilterable>(for _: Item.Type) -> Bool {
         filters.allSatisfy { Item.customFilterValues[$0.key] != nil && $0.operator != nil }
     }
