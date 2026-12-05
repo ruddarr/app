@@ -49,6 +49,9 @@ class Books {
     var itemsCount: Int = 0
 
     var cachedItems: [Book] = []
+
+    var authors: [Author] = []
+    var authorItems: [Book] = [] // the library books of the author being viewed
     private var cachedSeries: [Int: [BookSeries]] = [:]
 
     var error: API.Error?
@@ -63,6 +66,8 @@ class Books {
 
     enum Operation {
         case fetch(BookSort)
+        case fetchAuthors
+        case fetchAuthorBooks(Int)
         case get(Book)
         case add(Book)
         case delete(Book, Bool, Bool)
@@ -100,7 +105,7 @@ class Books {
     }
 
     func byId(_ id: Book.ID) -> Book? {
-        items.first { $0.id == id } ?? cachedItems.first { $0.id == id }
+        items.first { $0.id == id } ?? cachedItems.first { $0.id == id } ?? authorItems.first { $0.id == id }
     }
 
     func binding(for id: Book.ID) -> Binding<Book>? {
@@ -118,12 +123,24 @@ class Books {
                 if let index = self?.cachedItems.firstIndex(where: { $0.id == id }) {
                     self?.cachedItems[index] = book
                 }
+
+                if let index = self?.authorItems.firstIndex(where: { $0.id == id }) {
+                    self?.authorItems[index] = book
+                }
             }
         )
     }
 
     func fetch(_ sort: BookSort) async -> Bool {
         await request(.fetch(sort))
+    }
+
+    func fetchAuthors() async -> Bool {
+        await request(.fetchAuthors)
+    }
+
+    func fetchAuthorBooks(_ authorId: Int) async -> Bool {
+        await request(.fetchAuthorBooks(authorId))
     }
 
     func series(_ authorId: Int) -> [BookSeries]? {
@@ -256,6 +273,16 @@ class Books {
             cachedSeries = [:]
 
             leaveBreadcrumb(.info, category: "books", message: "Fetched books", data: ["count": items.count])
+
+        case .fetchAuthors:
+            authors = try await dependencies.api.chaptarr.authors(instance)
+                .sorted { ($0.sortName ?? $0.authorName).localizedStandardCompare($1.sortName ?? $1.authorName) == .orderedAscending }
+
+        case .fetchAuthorBooks(let authorId):
+            // `/book?authorId=` is the author's whole bibliography, keep only the library
+            authorItems = try await dependencies.api.chaptarr.authorBooks(authorId, instance)
+                .filter { $0.monitored || $0.hasFiles }
+                .sorted { ($0.releaseDate ?? .distantFuture) < ($1.releaseDate ?? .distantFuture) }
 
         case .get(let book):
             let item = try await dependencies.api.chaptarr.book(book.id, instance)

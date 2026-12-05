@@ -240,6 +240,7 @@
         }
       }
     },
+    "%lld of %lld Books" : {},
     "%lld Page" : {
       "comment" : "Number of pages in a book",
       "localizations" : {
@@ -914,6 +915,7 @@
     "Author" : {
       "comment" : "Media grid sorting"
     },
+    "Authors" : {},
     "Automatic" : {
       "comment" : "Appearance that adapts to the system",
       "localizations" : {
@@ -3373,6 +3375,7 @@
         }
       }
     },
+    "No Authors" : {},
     "No Books Match" : {},
     "No books match the selected format and filter." : {},
     "No Events" : {
@@ -5074,6 +5077,7 @@
         }
       }
     },
+    "Section" : {},
     "Seeders" : {
       "comment" : "Release filter",
       "localizations" : {

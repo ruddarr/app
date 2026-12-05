@@ -123,6 +123,12 @@ struct BooksDestination: View {
                     .environment(instance)
                     .environment(settings)
             }
+        case .author(let id):
+            if let author = instance.books.authors.first(where: { $0.id == id }) {
+                AuthorView(author: author)
+                    .environment(instance)
+                    .environment(settings)
+            }
         case .editions(let id):
             if let book = instance.books.byId(id) {
                 BookEditionsView(book: book)
