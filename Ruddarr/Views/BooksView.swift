@@ -4,6 +4,7 @@ enum BooksPath: Hashable {
     case search(String = "")
     case preview(Data?)
     case book(Book.ID)
+    case releases(Book.ID)
     case metadata(Book.ID)
 }
 

@@ -66,6 +66,7 @@ class Books {
         case get(Book)
         case add(Book)
         case delete(Book, Bool, Bool)
+        case download(String, Int, Book.ID?)
         case command(InstanceCommand)
     }
 
@@ -152,6 +153,10 @@ class Books {
 
     func delete(_ book: Book, addExclusion: Bool, deleteFiles: Bool) async -> Bool {
         await request(.delete(book, addExclusion, deleteFiles))
+    }
+
+    func download(guid: String, indexerId: Int, bookId: Book.ID?) async -> Bool {
+        await request(.download(guid, indexerId, bookId))
     }
 
     func command(_ command: InstanceCommand) async -> Bool {
@@ -273,6 +278,10 @@ class Books {
             cachedItems.removeAll { $0.id == book.id }
             itemsCount -= 1
             cachedSeries[book.authorId] = nil
+
+        case .download(let guid, let indexerId, let bookId):
+            let payload = DownloadReleaseCommand(guid: guid, indexerId: indexerId, bookId: bookId)
+            _ = try await dependencies.api.instance.downloadRelease(payload, instance)
 
         case .command(let command):
             _ = try await dependencies.api.instance.command(command, instance)

@@ -207,7 +207,7 @@ extension BookView {
             .actionButton()
             .actionButtonWidth()
 
-            Button { } label: {
+            NavigationLink(value: BooksPath.releases(book.id)) {
                 ButtonLabel(text: String(localized: "Interactive"), icon: "person.fill")
             }
             .actionButton()

@@ -39,6 +39,12 @@ extension ChaptarrAPI {
                 .appending(queryItems: [.init(name: "term", value: query)])
 
             return try await API.request(url: url, instance: instance, timeout: .sluggish)
+        }, releases: { bookId, instance in
+            let url = try await instance.apiURL("release")
+                .appending(queryItems: [.init(name: "bookId", value: String(bookId))])
+
+            let search: BookReleaseSearch = try await API.request(url: url, instance: instance, timeout: .releaseSearch)
+            return search.releases
         }, book: { bookId, instance in
             let url = try await instance.apiURL("book").appending(path: String(bookId))
 

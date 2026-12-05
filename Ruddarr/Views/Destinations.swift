@@ -117,6 +117,12 @@ struct BooksDestination: View {
                     .environment(instance)
                     .environment(settings)
             }
+        case .releases(let id):
+            if let book = instance.books.byId(id) {
+                BookReleasesView(book: book)
+                    .environment(instance)
+                    .environment(settings)
+            }
         case .metadata(let id):
             if let book = instance.books.byId(id) {
                 BookMetadataView(book: book)

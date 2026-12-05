@@ -323,6 +323,10 @@ extension ChaptarrAPI {
             try await Task.sleep(for: .seconds(1))
 
             return loadPreviewData(filename: "book-lookup")
+        }, releases: { _, _ in
+            try await Task.sleep(for: .seconds(2))
+
+            return []
         }, book: { bookId, _ in
             let books: [Book] = loadPreviewData(filename: "books")
             try await Task.sleep(for: .seconds(1))

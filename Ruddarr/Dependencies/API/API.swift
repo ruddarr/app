@@ -57,6 +57,7 @@ struct ChaptarrAPI: Sendable {
     var page: @Sendable (_ instance: Instance, _ query: BookQuery, _ offset: Int, _ pageSize: Int) async throws -> BooksPage
     var search: @Sendable (_ instance: Instance, _ term: String) async throws -> [Book]
     var lookup: @Sendable (_ instance: Instance, _ query: String) async throws -> [Book]
+    var releases: @Sendable (Book.ID, Instance) async throws -> [BookRelease]
 
     var book: @Sendable (Book.ID, Instance) async throws -> Book
     var series: @Sendable (Int, Instance) async throws -> [BookSeries]
