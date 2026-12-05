@@ -39,7 +39,7 @@ struct BookEditionsView: View {
         }
         .overlay {
             if !fetched {
-                ProgressView().tint(.secondary)
+                Loading()
             }
         }
         .sensoryAlert(

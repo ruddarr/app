@@ -137,22 +137,23 @@ struct BooksView: View {
                 Text(error.recoverySuggestionFallback)
             }.tint(nil)
             .overlay {
-                if section == .authors {
-                    // `AuthorsView` handles its own empty and loading states
-                } else if notConnectedToInternet {
-                    NoInternet()
-                } else if isLoadingBooks {
-                    Loading()
-                } else if hasNoSearchResults {
-                    NoBookSearchResults(
-                        query: $searchQuery,
-                        sort: $sort,
-                        hiddenByFormat: hiddenByFormat
-                    )
-                } else if hasNoMatchingResults {
-                    noMatchingResults
-                } else if initialLoadingFailed {
-                    contentUnavailable
+                // `AuthorsView` handles its own empty and loading states
+                if section == .books {
+                    if notConnectedToInternet {
+                        NoInternet()
+                    } else if isLoadingBooks {
+                        Loading()
+                    } else if hasNoSearchResults {
+                        NoBookSearchResults(
+                            query: $searchQuery,
+                            sort: $sort,
+                            hiddenByFormat: hiddenByFormat
+                        )
+                    } else if hasNoMatchingResults {
+                        noMatchingResults
+                    } else if initialLoadingFailed {
+                        contentUnavailable
+                    }
                 }
             }
         }

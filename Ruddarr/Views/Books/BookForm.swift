@@ -36,21 +36,21 @@ struct BookForm: View {
             }
 
             Section {
-                qualityProfileField
-                metadataProfileField
+                BookProfileFields(
+                    mediaType: mediaType,
+                    qualityProfileId: $book.audiobookQualityProfileId,
+                    metadataProfileId: $book.audiobookMetadataProfileId,
+                    tags: $book.authorTags
+                )
 
                 Toggle("Monitor New Books", isOn: $book.audiobookMonitorFuture)
                     .tint(settings.theme.safeTint)
-
-                if !instance.tags.isEmpty {
-                    tagsField
-                }
             } header: {
                 Text("Audiobooks", comment: "Media grid format")
             }
 
             if instance.rootFolders.count > 1 {
-                rootFolderField
+                BookRootFolderPicker(path: $book.audiobookRootFolderPath)
             }
         }
         .formStyle(.grouped)
@@ -79,78 +79,6 @@ struct BookForm: View {
         .disabled(true)
     }
 
-    @ViewBuilder
-    var qualityProfileField: some View {
-        if qualityProfiles.isEmpty {
-            LabeledContent("Quality Profile") {
-                Text("Error")
-            }
-        } else {
-            Picker(selection: $book.audiobookQualityProfileId) {
-                ForEach(qualityProfiles) { profile in
-                    Text(profile.name).tag(profile.id)
-                }
-            } label: {
-                ViewThatFits(in: .horizontal) {
-                    Text("Quality Profile")
-                    Text("Quality")
-                }
-            }
-            .tint(.secondary)
-        }
-    }
-
-    @ViewBuilder
-    var metadataProfileField: some View {
-        if metadataProfiles.isEmpty {
-            LabeledContent("Metadata Profile") {
-                Text("Error")
-            }
-        } else {
-            Picker(selection: $book.audiobookMetadataProfileId) {
-                ForEach(metadataProfiles) { profile in
-                    Text(profile.name).tag(profile.id)
-                }
-            } label: {
-                ViewThatFits(in: .horizontal) {
-                    Text("Metadata Profile")
-                    Text("Metadata")
-                }
-            }
-            .tint(.secondary)
-        }
-    }
-
-#if os(macOS)
-    var tagsField: some View {
-        LabeledContent("Tags") {
-            TagMenu(selected: tags(), tags: instance.tags)
-        }
-    }
-#else
-    var tagsField: some View {
-        NavigationLink {
-            TagList(selected: tags(), tags: instance.tags)
-        } label: {
-            LabeledContent("Tags") {
-                Text(book.authorTags.isEmpty ? "None" : "\(book.authorTags.count) Tag")
-            }
-        }
-    }
-#endif
-
-    var rootFolderField: some View {
-        Picker("Root Folder", selection: $book.audiobookRootFolderPath) {
-            ForEach(instance.rootFolders) { folder in
-                folder.labelWithSpace
-                    .tag(folder.path ?? "")
-            }
-        }
-        .pickerStyle(.inline)
-        .tint(settings.theme.tint)
-        .accentColor(settings.theme.tint) // `.tint()` is broken on inline pickers
-    }
-
     func selectDefaultValues() {
         guard !defaultsSet else { return }
         defaultsSet = true
@@ -174,15 +102,8 @@ struct BookForm: View {
            !instance.rootFolders.contains(where: {
                $0.path?.untrailingSlashIt == book.audiobookRootFolderPath
            }) {
-            book.audiobookRootFolderPath = fallback
+            book.audiobookRootFolderPath = fallback.untrailingSlashIt ?? fallback
         }
-    }
-
-    func tags() -> Binding<Set<Tag.ID>> {
-        Binding(
-            get: { Set(book.authorTags) },
-            set: { book.authorTags = Array($0) }
-        )
     }
 }
 

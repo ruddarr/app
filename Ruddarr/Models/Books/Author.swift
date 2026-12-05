@@ -1,7 +1,7 @@
 import Foundation
 
 // A tracked author from `GET /api/v1/author`. Separate from `BookAuthor`, which is sent back when adding books.
-struct Author: Identifiable, Equatable, Codable {
+struct Author: Identifiable, Equatable, Decodable {
     let id: Int
     let authorName: String
     let sortName: String?
@@ -10,23 +10,17 @@ struct Author: Identifiable, Equatable, Codable {
     let audiobookStatistics: Statistics?
     let ebookStatistics: Statistics?
 
-    let audiobookMonitored: Bool?
-    let ebookMonitored: Bool?
-    let audiobookMonitorNewItems: String?
-    let ebookMonitorNewItems: String?
-    let audiobookQualityProfileId: Int?
-    let ebookQualityProfileId: Int?
-    let audiobookMetadataProfileId: Int?
-    let ebookMetadataProfileId: Int?
-    let audiobookRootFolderPath: String?
-    let ebookRootFolderPath: String?
-    let audiobookTags: [Int]?
-    let ebookTags: [Int]?
+    let audiobook: AuthorSettings
+    let ebook: AuthorSettings
 
-    struct Statistics: Equatable, Codable {
+    struct Statistics: Equatable, Decodable {
         let bookCount: Int?
         let availableBookCount: Int?
         let sizeOnDisk: Int?
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, authorName, sortName, overview, images, audiobookStatistics, ebookStatistics
     }
 
     init(from decoder: any Decoder) throws {
@@ -40,31 +34,12 @@ struct Author: Identifiable, Equatable, Codable {
         audiobookStatistics = try? values.decodeIfPresent(Statistics.self, forKey: .audiobookStatistics)
         ebookStatistics = try? values.decodeIfPresent(Statistics.self, forKey: .ebookStatistics)
 
-        audiobookMonitored = try values.decodeIfPresent(Bool.self, forKey: .audiobookMonitored)
-        ebookMonitored = try values.decodeIfPresent(Bool.self, forKey: .ebookMonitored)
-        audiobookMonitorNewItems = try values.decodeIfPresent(String.self, forKey: .audiobookMonitorNewItems)
-        ebookMonitorNewItems = try values.decodeIfPresent(String.self, forKey: .ebookMonitorNewItems)
-        audiobookQualityProfileId = try values.decodeIfPresent(Int.self, forKey: .audiobookQualityProfileId)
-        ebookQualityProfileId = try values.decodeIfPresent(Int.self, forKey: .ebookQualityProfileId)
-        audiobookMetadataProfileId = try values.decodeIfPresent(Int.self, forKey: .audiobookMetadataProfileId)
-        ebookMetadataProfileId = try values.decodeIfPresent(Int.self, forKey: .ebookMetadataProfileId)
-        audiobookRootFolderPath = try values.decodeIfPresent(String.self, forKey: .audiobookRootFolderPath)
-        ebookRootFolderPath = try values.decodeIfPresent(String.self, forKey: .ebookRootFolderPath)
-        audiobookTags = try values.decodeIfPresent([Int].self, forKey: .audiobookTags)
-        ebookTags = try values.decodeIfPresent([Int].self, forKey: .ebookTags)
+        audiobook = try AuthorSettings(from: decoder, mediaType: .audiobook)
+        ebook = try AuthorSettings(from: decoder, mediaType: .ebook)
     }
 
     func settings(_ mediaType: BookSort.BookMediaType) -> AuthorSettings {
-        let ebook = mediaType == .ebook
-
-        return AuthorSettings(
-            monitored: (ebook ? ebookMonitored : audiobookMonitored) ?? false,
-            monitorNewItems: (ebook ? ebookMonitorNewItems : audiobookMonitorNewItems) ?? "none",
-            qualityProfileId: (ebook ? ebookQualityProfileId : audiobookQualityProfileId) ?? 0,
-            metadataProfileId: (ebook ? ebookMetadataProfileId : audiobookMetadataProfileId) ?? 0,
-            rootFolderPath: (ebook ? ebookRootFolderPath : audiobookRootFolderPath) ?? "",
-            tags: (ebook ? ebookTags : audiobookTags) ?? []
-        )
+        mediaType == .ebook ? ebook : audiobook
     }
 
     var remotePoster: String? {
@@ -85,7 +60,8 @@ struct Author: Identifiable, Equatable, Codable {
     }
 }
 
-// The settings of one format, since Chaptarr keeps separate audiobook and eBook settings per author
+// The settings of one format. Chaptarr keeps a set per author for each format, as
+// `audiobookMonitored`, `ebookMonitored` and so on, so the keys are prefixed with the media type.
 struct AuthorSettings: Equatable {
     var monitored: Bool
     var monitorNewItems: String // "all", "none" or "new"
@@ -93,46 +69,63 @@ struct AuthorSettings: Equatable {
     var metadataProfileId: Int
     var rootFolderPath: String
     var tags: [Int]
+
+    private struct Key: CodingKey {
+        let stringValue: String
+        var intValue: Int? { nil }
+
+        init(stringValue: String) { self.stringValue = stringValue }
+        init?(intValue: Int) { nil }
+        init(_ mediaType: BookSort.BookMediaType, _ name: String) { stringValue = mediaType.rawValue + name }
+    }
+
+    init(from decoder: any Decoder, mediaType: BookSort.BookMediaType) throws {
+        let values = try decoder.container(keyedBy: Key.self)
+
+        func value<T: Decodable>(_ name: String) throws -> T? {
+            try values.decodeIfPresent(T.self, forKey: Key(mediaType, name))
+        }
+
+        monitored = try value("Monitored") ?? false
+        monitorNewItems = try value("MonitorNewItems") ?? "none"
+        qualityProfileId = try value("QualityProfileId") ?? 0
+        metadataProfileId = try value("MetadataProfileId") ?? 0
+        rootFolderPath = try value("RootFolderPath") ?? ""
+        tags = try value("Tags") ?? []
+    }
+
+    // Tags aren't prefixed in the editor, they're sent as `tags` with `applyTags`
+    func encode(to encoder: any Encoder, mediaType: BookSort.BookMediaType) throws {
+        var values = encoder.container(keyedBy: Key.self)
+
+        try values.encode(monitored, forKey: Key(mediaType, "Monitored"))
+        try values.encode(monitorNewItems, forKey: Key(mediaType, "MonitorNewItems"))
+        try values.encode(qualityProfileId, forKey: Key(mediaType, "QualityProfileId"))
+        try values.encode(metadataProfileId, forKey: Key(mediaType, "MetadataProfileId"))
+        try values.encode(rootFolderPath, forKey: Key(mediaType, "RootFolderPath"))
+    }
 }
 
 // `PUT /api/v1/author/editor` body, which only changes the fields it's sent
 struct AuthorEditorResource: Encodable {
     let authorIds: [Int]
-    let mediaType: String
-    let tags: [Int]
-    let applyTags: String = "replace"
+    let mediaType: BookSort.BookMediaType
+    let settings: AuthorSettings
     let moveFiles: Bool
 
-    private var audiobookMonitored: Bool?
-    private var audiobookMonitorNewItems: String?
-    private var audiobookQualityProfileId: Int?
-    private var audiobookMetadataProfileId: Int?
-    private var audiobookRootFolderPath: String?
-    private var ebookMonitored: Bool?
-    private var ebookMonitorNewItems: String?
-    private var ebookQualityProfileId: Int?
-    private var ebookMetadataProfileId: Int?
-    private var ebookRootFolderPath: String?
+    enum CodingKeys: String, CodingKey {
+        case authorIds, mediaType, tags, applyTags, moveFiles
+    }
 
-    init(authorId: Int, settings: AuthorSettings, mediaType: BookSort.BookMediaType, moveFiles: Bool = false) {
-        self.authorIds = [authorId]
-        self.moveFiles = moveFiles
-        self.mediaType = mediaType.rawValue
-        self.tags = settings.tags
+    func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
 
-        if mediaType == .ebook {
-            ebookMonitored = settings.monitored
-            ebookMonitorNewItems = settings.monitorNewItems
-            ebookQualityProfileId = settings.qualityProfileId
-            ebookMetadataProfileId = settings.metadataProfileId
-            ebookRootFolderPath = settings.rootFolderPath
-        } else {
-            audiobookMonitored = settings.monitored
-            audiobookMonitorNewItems = settings.monitorNewItems
-            audiobookQualityProfileId = settings.qualityProfileId
-            audiobookMetadataProfileId = settings.metadataProfileId
-            audiobookRootFolderPath = settings.rootFolderPath
-        }
+        try values.encode(authorIds, forKey: .authorIds)
+        try values.encode(mediaType, forKey: .mediaType)
+        try values.encode(settings.tags, forKey: .tags)
+        try values.encode("replace", forKey: .applyTags)
+        try values.encode(moveFiles, forKey: .moveFiles)
+        try settings.encode(to: encoder, mediaType: mediaType)
     }
 }
 

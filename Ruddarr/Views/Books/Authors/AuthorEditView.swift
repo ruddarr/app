@@ -31,37 +31,18 @@ struct AuthorEditView: View {
                 }
                 .tint(.secondary)
 
-                Picker("Quality Profile", selection: $authorSettings.qualityProfileId) {
-                    ForEach(instance.qualityProfiles.filter(mediaType.matches)) { profile in
-                        Text(profile.name).tag(profile.id)
-                    }
-                }
-                .tint(.secondary)
-
-                Picker("Metadata Profile", selection: $authorSettings.metadataProfileId) {
-                    ForEach(instance.metadataProfiles.filter(mediaType.matches)) { profile in
-                        Text(profile.name).tag(profile.id)
-                    }
-                }
-                .tint(.secondary)
-
-                if !instance.tags.isEmpty {
-                    tagsField
-                }
+                BookProfileFields(
+                    mediaType: mediaType,
+                    qualityProfileId: $authorSettings.qualityProfileId,
+                    metadataProfileId: $authorSettings.metadataProfileId,
+                    tags: $authorSettings.tags
+                )
             } header: {
                 mediaType.label
             }
 
             if instance.rootFolders.count > 1 {
-                Picker("Root Folder", selection: $authorSettings.rootFolderPath) {
-                    ForEach(instance.rootFolders) { folder in
-                        folder.labelWithSpace
-                            .tag(folder.path?.untrailingSlashIt ?? "")
-                    }
-                }
-                .pickerStyle(.inline)
-                .tint(settings.theme.tint)
-                .accentColor(settings.theme.tint) // `.tint()` is broken on inline pickers
+                BookRootFolderPicker(path: $authorSettings.rootFolderPath)
             }
         }
         .formStyle(.grouped)
@@ -114,31 +95,6 @@ struct AuthorEditView: View {
             }
             .prominentGlassButtonStyle(!instance.books.isWorking)
         }
-    }
-
-#if os(macOS)
-    var tagsField: some View {
-        LabeledContent("Tags") {
-            TagMenu(selected: tags(), tags: instance.tags)
-        }
-    }
-#else
-    var tagsField: some View {
-        NavigationLink {
-            TagList(selected: tags(), tags: instance.tags)
-        } label: {
-            LabeledContent("Tags") {
-                Text(authorSettings.tags.isEmpty ? "None" : "\(authorSettings.tags.count) Tag")
-            }
-        }
-    }
-#endif
-
-    func tags() -> Binding<Set<Tag.ID>> {
-        Binding(
-            get: { Set(authorSettings.tags) },
-            set: { authorSettings.tags = Array($0) }
-        )
     }
 
     func save(moveFiles: Bool = false) async {

@@ -298,7 +298,7 @@ class Books {
                 .sorted { ($0.releaseDate ?? .distantFuture) < ($1.releaseDate ?? .distantFuture) }
 
         case .updateAuthor(let author, let settings, let mediaType, let moveFiles):
-            let body = AuthorEditorResource(authorId: author.id, settings: settings, mediaType: mediaType, moveFiles: moveFiles)
+            let body = AuthorEditorResource(authorIds: [author.id], mediaType: mediaType, settings: settings, moveFiles: moveFiles)
             _ = try await dependencies.api.chaptarr.updateAuthor(body, instance)
             try await performOperation(.fetchAuthors)
 
