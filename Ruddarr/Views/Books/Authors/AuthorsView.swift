@@ -28,7 +28,7 @@ struct AuthorsView: View {
             _ = await instance.books.fetchAuthors(mediaType)
         }
         .refreshable {
-            await Task { _ = await instance.books.fetchAuthors(mediaType) }.value
+            await Task { _ = await instance.books.fetchAuthors(mediaType, refresh: true) }.value
         }
         .overlay {
             if authors.isEmpty {

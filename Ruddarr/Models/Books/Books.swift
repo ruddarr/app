@@ -52,6 +52,7 @@ class Books {
 
     var authors: [Author] = []
     var authorLibrary: [Author.ID: [Book]] = [:] // the library books of each author, for their counts
+    private var authorLibraryType: BookSort.BookMediaType?
     var authorItems: [Book] = [] // the library books of the author being viewed
     private var cachedSeries: [Int: [BookSeries]] = [:]
 
@@ -67,7 +68,7 @@ class Books {
 
     enum Operation {
         case fetch(BookSort)
-        case fetchAuthors(BookSort.BookMediaType)
+        case fetchAuthors(BookSort.BookMediaType, refresh: Bool)
         case fetchAuthorBooks(Int)
         case updateAuthor(Author, AuthorSettings, BookSort.BookMediaType, Bool)
         case deleteAuthor(Author, Bool, Bool)
@@ -149,8 +150,8 @@ class Books {
         await request(.fetch(sort))
     }
 
-    func fetchAuthors(_ mediaType: BookSort.BookMediaType) async -> Bool {
-        await request(.fetchAuthors(mediaType))
+    func fetchAuthors(_ mediaType: BookSort.BookMediaType, refresh: Bool = false) async -> Bool {
+        await request(.fetchAuthors(mediaType, refresh: refresh))
     }
 
     func fetchAuthorBooks(_ authorId: Int) async -> Bool {
@@ -286,7 +287,7 @@ class Books {
         }
     }
 
-    private func libraryBooks(_ mediaType: BookSort.BookMediaType) async throws -> [Book] {
+    private func loadAuthorLibrary(_ mediaType: BookSort.BookMediaType) async throws {
         var sort = BookSort()
         sort.mediaType = mediaType
 
@@ -296,8 +297,11 @@ class Books {
             let page = try await dependencies.api.chaptarr.page(instance, sort.query, books.count, Self.pageSize)
             books += page.records
 
-            if page.records.isEmpty || books.count >= page.totalCount { return books }
+            if page.records.isEmpty || books.count >= page.totalCount { break }
         }
+
+        authorLibrary = Dictionary(grouping: books.groupingEditionCopies(), by: \.authorId)
+        authorLibraryType = mediaType
     }
 
     // swiftlint:disable:next cyclomatic_complexity
@@ -313,13 +317,14 @@ class Books {
 
             leaveBreadcrumb(.info, category: "books", message: "Fetched books", data: ["count": items.count])
 
-        case .fetchAuthors(let mediaType):
-            async let library = libraryBooks(mediaType)
-
+        case .fetchAuthors(let mediaType, let refresh):
             authors = try await dependencies.api.chaptarr.authors(instance)
                 .sorted { ($0.sortName ?? $0.authorName).localizedStandardCompare($1.sortName ?? $1.authorName) == .orderedAscending }
 
-            authorLibrary = Dictionary(grouping: try await library.groupingEditionCopies(), by: \.authorId)
+            // The library is only for the book counts, so it's loaded once per format or on refresh
+            if refresh || authorLibraryType != mediaType {
+                try await loadAuthorLibrary(mediaType)
+            }
 
         case .fetchAuthorBooks(let authorId):
             // `/book?authorId=` is the author's whole bibliography, keep only the library
@@ -330,7 +335,7 @@ class Books {
         case .updateAuthor(let author, let settings, let mediaType, let moveFiles):
             let body = AuthorEditorResource(authorIds: [author.id], mediaType: mediaType, settings: settings, moveFiles: moveFiles)
             _ = try await dependencies.api.chaptarr.updateAuthor(body, instance)
-            try await performOperation(.fetchAuthors(mediaType))
+            try await performOperation(.fetchAuthors(mediaType, refresh: false))
 
         case .deleteAuthor(let author, let addExclusion, let deleteFiles):
             let body = AuthorDeleteResource(authorIds: [author.id], deleteFiles: deleteFiles, addImportListExclusion: addExclusion)

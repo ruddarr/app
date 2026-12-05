@@ -2,7 +2,7 @@ import SwiftUI
 
 struct BookView: View {
     @Binding var book: Book
-    var selectVersion: ((Book.ID) -> Void)?
+    var selectVersion: (Book.ID) -> Void = { _ in }
 
     @State var series: [BookSeries] = []
     @State private var overview: String = ""
@@ -36,6 +36,8 @@ struct BookView: View {
                     actions
                         .padding(.bottom)
                 }
+
+                let versions = self.versions
 
                 if book.exists, versions.count > 1 {
                     versionsSection(versions)
@@ -71,7 +73,7 @@ struct BookView: View {
         .task(id: book.overview) {
             overview = book.overview?.htmlDecoded ?? ""
         }
-        .task {
+        .task(id: book.id) {
             async let details: Void = loadDetails()
             async let series: Void = loadSeries()
 
@@ -375,7 +377,6 @@ struct BookVersionScreen: View {
     var body: some View {
         if let book = instance.books.binding(for: versionId ?? id) {
             BookView(book: book, selectVersion: { versionId = $0 })
-                .id(versionId ?? id)
         }
     }
 }

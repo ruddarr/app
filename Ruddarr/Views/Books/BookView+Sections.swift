@@ -82,12 +82,11 @@ extension BookView {
                     }
 
                     Button {
-                        withAnimation(.snappy) { selectVersion?(version.id) }
+                        withAnimation(.snappy) { selectVersion(version.id) }
                     } label: {
                         versionRow(version)
                     }
                     .buttonStyle(.plain)
-                    .disabled(selectVersion == nil)
                 }
             }
             .font(.subheadline)
@@ -101,9 +100,10 @@ extension BookView {
     func versionRow(_ version: Book) -> some View {
         let current = version.id == book.id
         let narrator = version.narrator?.trimmed() ?? ""
+        let edition = version.anyEditionOk ? String(localized: "Any Edition") : String(localized: "Specific Edition")
 
         return HStack(spacing: 12) {
-            Text(narrator.isEmpty ? String(localized: "Any Edition") : narrator)
+            Text(narrator.isEmpty ? edition : narrator)
                 .lineLimit(1)
                 .fontWeight(current ? .semibold : .regular)
                 .foregroundStyle(current ? settings.theme.tint : Color.primary)

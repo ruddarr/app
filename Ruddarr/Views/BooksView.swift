@@ -61,12 +61,14 @@ struct BooksView: View {
                 } else {
                     ScrollViewReader { proxy in
                         ScrollView {
-                            mediaGrid
+                            let books = instance.books.cachedItems.groupingEditionCopies()
+
+                            mediaGrid(books)
 
                             loadMoreSentinel
 
-                            if instance.books.cachedItems.count > 42 {
-                                mediaCount
+                            if books.count > 42 {
+                                mediaCount(books.count)
                             }
 
                             if presentSearchSuggestion {
@@ -173,9 +175,9 @@ struct BooksView: View {
         }
     }
 
-    var mediaGrid: some View {
+    func mediaGrid(_ books: [Book]) -> some View {
         MediaGrid(
-            items: instance.books.cachedItems.groupingEditionCopies(),
+            items: books,
             style: settings.grid
         ) { book in
             NavigationLink(value: BooksPath.book(book.id)) {
@@ -197,9 +199,9 @@ struct BooksView: View {
         #endif
     }
 
-    var mediaCount: some View {
+    func mediaCount(_ count: Int) -> some View {
         HStack(spacing: 6) {
-            Text("\(instance.books.cachedItems.groupingEditionCopies().count) Book")
+            Text("\(count) Book")
         }
         .font(.footnote)
         .foregroundStyle(.secondary)
