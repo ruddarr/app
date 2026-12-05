@@ -4,7 +4,11 @@ extension BookView {
     var bookSeries: BookSeries? {
         guard let key = book.foreignBookId, !key.isEmpty else { return nil }
 
-        let listed = series.filter { $0.lists(key) }
+        var listed = series.filter { $0.lists(key) }
+
+        // Translations are series too ("Japanese Split-Volume #7A, 7B"), prefer one with a plain position
+        let numbered = listed.filter { $0.books.contains { $0.foreignBookId == key && Double($0.position) != nil } }
+        if !numbered.isEmpty { listed = numbered }
 
         guard listed.count > 1 else { return listed.first }
 
@@ -14,11 +18,11 @@ extension BookView {
     }
 
     var seriesLabel: String? {
-        if let title = book.seriesTitle?.trimmed(), !title.isEmpty {
-            return title
+        // `seriesTitle` joins every series the book is in, so it's only a fallback
+        guard let bookSeries else {
+            let title = book.seriesTitle?.trimmed() ?? ""
+            return title.isEmpty ? nil : title
         }
-
-        guard let bookSeries else { return nil }
 
         guard let key = book.foreignBookId,
               let entry = bookSeries.books.first(where: { $0.foreignBookId == key }),
