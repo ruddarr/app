@@ -5,3 +5,4 @@ Fixed
 - Fixed buttons ignoring the theme color on macOS
 - Fixed cramped Delete and Edit buttons on macOS
 - Sort custom filters alphabetically
+- Fixed local URLs being skipped when reachable through a Tailscale subnet route
