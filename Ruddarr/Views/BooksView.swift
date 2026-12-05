@@ -13,7 +13,7 @@ struct BooksView: View {
     @Environment(AppSettings.self) var settings
     @Environment(ChaptarrInstance.self) var instance
 
-    @Environment(\.deviceType) private var deviceType
+    @Environment(\.deviceType) var deviceType
 
     @State private var scrollView: ScrollViewProxy?
 
@@ -91,7 +91,7 @@ struct BooksView: View {
             .searchable(
                 text: $searchQuery,
                 isPresented: $searchPresented,
-                placement: .drawerOrToolbar
+                placement: searchPlacement
             )
             .autocorrectionDisabled(true)
             .onChange(of: settings.chaptarrInstanceId, changeInstance)
