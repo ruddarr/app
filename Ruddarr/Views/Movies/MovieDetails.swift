@@ -1,5 +1,4 @@
 import SwiftUI
-import TipKit
 
 struct MovieDetails: View {
     var movie: Movie
@@ -12,6 +11,7 @@ struct MovieDetails: View {
     @Environment(AppSettings.self) var settings
     @Environment(RadarrInstance.self) var instance
     @Environment(\.deviceType) var deviceType
+    @Environment(\.isCompactPhone) var isCompactPhone
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -27,7 +27,7 @@ struct MovieDetails: View {
                     .padding(.bottom)
             }
 
-            if deviceType == .phone {
+            if isCompactPhone {
                 actions
                     .padding(.bottom)
             }
@@ -56,7 +56,7 @@ struct MovieDetails: View {
 
             Spacer()
         }
-        .onAppear {
+        .onChange(of: deviceType, initial: true) {
             descriptionTruncated = deviceType == .phone
         }
     }
@@ -89,9 +89,10 @@ struct MovieDetails: View {
                 }
             }
         }
+        .animation(.snappy, value: movie)
         .sheet(item: $fileSheet) { file in
             MediaFileSheet(file: file, runtime: movie.runtime)
-                .presentationDetents([.fraction(0.8)])
+                .presentationDetents(dynamic: [.fraction(0.8)])
                 .presentationBackground(.sheetBackground)
         }
     }
@@ -106,7 +107,7 @@ struct MovieDetails: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: deviceType == .phone ? .center : .leading)
+        .frame(maxWidth: .infinity, alignment: isCompactPhone ? .center : .leading)
     }
 
     var movieActions: some View {
@@ -123,8 +124,6 @@ struct MovieDetails: View {
             .actionButton()
             .actionButtonWidth()
             .allowsHitTesting(!instance.movies.isWorking)
-            .onAppear(perform: triggerTipIfJustAdded)
-            .popoverTip(NoAutomaticSearchTip())
 
             NavigationLink(value: MoviesPath.releases(movie.id)) {
                 ButtonLabel(text: String(localized: "Interactive"), icon: "person.fill")
@@ -153,7 +152,7 @@ struct MovieDetails: View {
                 Button {
                     openURL(trailerUrl)
                 } label: {
-                    let label: LocalizedStringKey = deviceType == .phone ? "Trailer" : "Watch Trailer"
+                    let label: LocalizedStringKey = isCompactPhone ? "Trailer" : "Watch Trailer"
 
                     ButtonLabel(text: label, icon: "play.fill")
                 }
@@ -169,16 +168,6 @@ struct MovieDetails: View {
         instance.qualityProfiles.first(
             where: { $0.id == movie.qualityProfileId }
         )?.name ?? String(localized: "Unknown")
-    }
-
-    func triggerTipIfJustAdded() {
-        Task {
-            try? await Task.sleep(for: .seconds(1))
-
-            if movie.added.timeIntervalSinceNow > -30 {
-                await NoAutomaticSearchTip.mediaAdded.donate()
-            }
-        }
     }
 
     func dispatchSearch() async {

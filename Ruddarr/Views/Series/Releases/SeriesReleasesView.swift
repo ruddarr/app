@@ -8,12 +8,14 @@ struct SeriesReleasesView: View {
     @State private var releases: [(release: SeriesRelease, runtime: Int)] = []
     @State private var fetched: (Series.ID?, Season.ID?, Episode.ID?) = (nil, nil, nil)
     @State private var selectedRelease: SeriesRelease?
+    @State private var searchPresented = false
 
     @AppStorage("seriesReleaseSort", store: dependencies.store) private var sort: SeriesReleaseSort = .init()
 
     @Environment(AppSettings.self) private var settings
     @Environment(SonarrInstance.self) private var instance
     @Environment(\.deviceType) private var deviceType
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         List {
@@ -26,6 +28,9 @@ struct SeriesReleasesView: View {
                         .environment(settings)
                 }
                 .buttonStyle(.plain)
+                #if os(macOS)
+                    .padding(.vertical, 4)
+                #endif
             }
 
             if hasHiddenReleases {
@@ -33,7 +38,7 @@ struct SeriesReleasesView: View {
             }
         }
         .listStyle(.inset)
-        .searchable(text: $sort.search, placement: .drawerOrToolbar)
+        .searchable(text: $sort.search, isPresented: $searchPresented)
         .toolbar {
             toolbarButtons
         }
@@ -53,10 +58,13 @@ struct SeriesReleasesView: View {
             isPresented: instance.releases.errorBinding,
             error: instance.releases.error
         ) { _ in
-            Button("OK") { instance.releases.error = nil }
+            Button("OK") {
+                instance.releases.error = nil
+                dismiss()
+            }
         } message: { error in
             Text(error.recoverySuggestionFallback)
-        }.tint(nil)
+        }.untintedAlerts()
         .overlay {
             if instance.releases.isSearching {
                 SearchingIndicator()
@@ -71,7 +79,8 @@ struct SeriesReleasesView: View {
                 release: release,
                 seriesId: series.id,
                 seasonId: seasonId,
-                episodeId: episodeId
+                episodeId: episodeId,
+                searchPresented: $searchPresented
             )
             .environment(instance)
             .environment(settings)
@@ -159,13 +168,17 @@ extension SeriesReleasesView {
                 protocolPicker
             }
 
-            indexersPicker
+            if !instance.releases.indexers.isEmpty {
+                indexersPicker
+            }
 
             if !instance.releases.releaseGroups.isEmpty {
                 releaseGroupPicker
             }
 
-            qualityPicker
+            if !instance.releases.qualities.isEmpty {
+                qualityPicker
+            }
 
             if !instance.releases.languages.isEmpty {
                 languagePicker
@@ -185,14 +198,7 @@ extension SeriesReleasesView {
                 Toggle("Original", systemImage: "character.bubble", isOn: $sort.originalLanguage)
             }
         } label: {
-            if sort.hasFilter {
-                Image("filters.badge")
-                    .offset(y: 3)
-                    .symbolRenderingMode(.palette)
-                    .foregroundStyle(.tint, .primary)
-            } else {
-                Image(systemName: "line.3.horizontal.decrease")
-            }
+            ToolbarFilterLabel(active: sort.hasFilter, tint: settings.theme.tint)
         }
         .menuIndicator(.hidden)
     }
@@ -215,7 +221,7 @@ extension SeriesReleasesView {
                 }.pickerStyle(.inline)
             }
         } label: {
-            Image(systemName: "arrow.up.arrow.down")
+            Label("Sort By", systemImage: "arrow.up.arrow.down")
                 .imageScale(.medium)
         }
         .tint(.primary)
@@ -337,7 +343,9 @@ extension SeriesReleasesView {
     var seasonPackPicker: some View {
         Picker("Season Pack", selection: $sort.seasonPack) {
             ForEach(SeriesReleaseSort.SeasonPack.allCases) { item in
-                Label(item.label, systemImage: item.icon).tag(Optional.some(item))
+                if item != .multiSeason || instance.releases.hasMultiSeasonPacks {
+                    Label(item.label, systemImage: item.icon).tag(Optional.some(item))
+                }
             }
         }
         .pickerStyle(.inline)

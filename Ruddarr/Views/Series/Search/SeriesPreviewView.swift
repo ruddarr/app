@@ -18,9 +18,10 @@ struct SeriesPreviewView: View {
         ScrollView {
             SeriesDetails(series: $series)
                 .padding(.top)
-                .scenePadding(.horizontal)
+                .containerHorizontalMargins()
                 .environment(settings)
         }
+        .scrollContainerMargins()
         .safeNavigationBarTitleDisplayMode(.inline)
         .toolbar {
             toolbarNextButton
@@ -33,7 +34,7 @@ struct SeriesPreviewView: View {
         } message: { error in
             Text(error.recoverySuggestionFallback)
         }
-        .tint(nil)
+        .untintedAlerts()
         .sheet(isPresented: $presentingForm) {
             NavigationStack {
                 SeriesForm(series: $series)
@@ -44,10 +45,17 @@ struct SeriesPreviewView: View {
                     #if os(iOS)
                         .padding(.top, -25)
                     #endif
+                    .horizontalToolbarOnly()
             }
-            .presentationDetents(dynamic: [deviceType == .phone ? .medium : .large])
+            .environment(instance)
+            .environment(settings)
+            .presentationDetents(dynamic: [deviceType == .phone ? formDetent : .large])
             .presentationBackground(.sheetBackground)
         }
+    }
+
+    var formDetent: PresentationDetent {
+        instance.rootFolders.count > 1 && !instance.tags.isEmpty ? .fraction(0.6) : .medium
     }
 
     @ToolbarContentBuilder
@@ -131,6 +139,11 @@ struct SeriesPreviewView: View {
         ])
 
         maybeAskForReview()
+
+        if let options = series.addOptions, options.monitor != .none, options.search != .none {
+            try? await Task.sleep(for: .seconds(1))
+            dependencies.toast.show(.episodeSearchQueued)
+        }
     }
 }
 

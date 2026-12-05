@@ -44,7 +44,7 @@ struct MediaEventSheet: View {
                         .padding(.top, 12)
                         .padding(.bottom)
 
-                    if event.eventType == .grabbed {
+                    if [.grabbed, .downloadFailed, .downloadIgnored].contains(event.eventType) {
                         grabbedDetails
                     }
 
@@ -63,6 +63,7 @@ struct MediaEventSheet: View {
                     .tint(.primary)
                 }
             }
+            .horizontalToolbarOnly()
         }
         .displayToasts()
     }
@@ -127,7 +128,7 @@ struct MediaEventSheet: View {
 
         if let string = event.data("nzbInfoUrl"),
            let url = URL(string: string),
-           let domain = url.host
+           let domain = url.host(percentEncoded: false)
         {
             data.append(row(String(localized: "Link"), Link(domain, destination: url).contextMenu {
                 LinkContextMenu(url)

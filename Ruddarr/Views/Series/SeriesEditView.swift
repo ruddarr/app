@@ -18,9 +18,6 @@ struct SeriesEditView: View {
 
     var body: some View {
         SeriesForm(series: $series)
-            #if os(iOS)
-                .padding(.top, -20)
-            #endif
             .navigationTitle(series.title)
             .safeNavigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -51,7 +48,7 @@ struct SeriesEditView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             }
-            .tint(nil)
+            .untintedAlerts()
     }
 
     @ToolbarContentBuilder

@@ -31,21 +31,3 @@ struct DeleteFileTip: Tip {
         Text("Long-press any file to delete it.")
     }
 }
-
-struct NoAutomaticSearchTip: Tip {
-    static let mediaAdded = Event(id: "mediaAdded")
-
-    var title: Text {
-        Text("No Automatic Search")
-    }
-
-    var message: Text? {
-        Text("\(Ruddarr.name) does not start an automatic search when adding media, but you can.")
-    }
-
-    var rules: [Rule] {
-        #Rule(Self.mediaAdded) {
-            $0.donations.count > 0
-        }
-    }
-}

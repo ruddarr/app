@@ -1,8 +1,46 @@
 import SwiftUI
 
-struct Bullet: View {
-    var body: some View {
-        Text(verbatim: "•")
+extension ToolbarContent {
+    @ToolbarContentBuilder
+    func preferVerticalToolbar() -> some ToolbarContent {
+        #if os(iOS)
+            if #available(iOS 27.1, *) {
+                axisBehavior(.verticalPreferred)
+            } else {
+                self
+            }
+        #else
+            self
+        #endif
+    }
+
+    @ToolbarContentBuilder
+    func priority(_ priority: ToolbarItemPriority) -> some ToolbarContent {
+        if #available(iOS 27.0, macOS 26.1, *) {
+            visibilityPriority(priority == .high ? .high : .low)
+        } else {
+            self
+        }
+    }
+}
+
+enum ToolbarItemPriority {
+    case low
+    case high
+}
+
+extension View {
+    @ViewBuilder
+    func horizontalToolbarOnly() -> some View {
+        #if os(iOS)
+            if #available(iOS 27.1, *) {
+                toolbarVerticalBehavior(.disabled)
+            } else {
+                self
+            }
+        #else
+            self
+        #endif
     }
 }
 
@@ -19,6 +57,41 @@ struct ToolbarFilterBadge: View {
     }
 }
 
+struct ToolbarFilterLabel: View {
+    var active: Bool
+    var tint: Color
+
+    var body: some View {
+        Group {
+            if active {
+                Image("filters.badge")
+                    .offset(y: 3)
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(tint, Color.primary)
+            } else {
+                Image(systemName: "line.3.horizontal.decrease")
+            }
+        }
+        .background {
+            Text("Filter").opacity(0)
+        }
+        .accessibilityLabel("Filter")
+    }
+}
+
+struct ToolbarIconLabel: View {
+    var title: Text
+    var systemImage: String
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .background {
+                title.opacity(0)
+            }
+            .accessibilityLabel(title)
+    }
+}
+
 struct MonitorBookmark: View {
     var monitored: Bool
     var loading: Bool = false
@@ -28,6 +101,7 @@ struct MonitorBookmark: View {
     var body: some View {
         Image(systemName: "bookmark")
             .symbolVariant(monitored ? .fill : .none)
+            .accessibilityLabel(monitored ? "Unmonitor" : "Monitor")
             .symbolEffect(.pulse, isActive: pulsing)
             .animation(.snappy, value: monitored)
             .task(id: loading) {
@@ -50,9 +124,13 @@ struct ToolbarMonitorButton: View {
     var loading: Bool = false
 
     var body: some View {
-        MonitorBookmark(monitored: monitored, loading: loading)
-            .font(.subheadline)
-            .tint(.primary)
+        Label {
+            Text(monitored ? "Unmonitor" : "Monitor")
+        } icon: {
+            MonitorBookmark(monitored: monitored, loading: loading)
+        }
+        .font(.subheadline)
+        .tint(.primary)
     }
 }
 
@@ -65,13 +143,15 @@ struct RowMonitorButton: View {
     var body: some View {
         MonitorBookmark(monitored: monitored, loading: loading)
             .foregroundStyle(colorScheme == .dark ? .lightGray : .darkGray)
-            .overlay(Rectangle().padding(18))
+            .overlay {
+                Rectangle().padding(18)
+            }
     }
 }
 
 struct ToolbarActionButton: View {
     var body: some View {
-        Image(systemName: "ellipsis")
+        Label("More", systemImage: "ellipsis")
     }
 }
 
@@ -81,6 +161,7 @@ struct ToolbarActionButton: View {
 
     VStack(spacing: 32) {
         ToolbarMonitorButton(monitored: monitored, loading: loading)
+            .labelStyle(.iconOnly)
         RowMonitorButton(monitored: monitored, loading: loading)
 
         VStack(spacing: 12) {

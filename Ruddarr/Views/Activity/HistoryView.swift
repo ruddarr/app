@@ -38,8 +38,9 @@ struct HistoryView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical)
-            .scenePadding(.horizontal)
+            .containerHorizontalMargins()
         }
+        .scrollContainerMargins()
         .navigationTitle("History")
         .safeNavigationBarTitleDisplayMode(.inline)
         .task {
@@ -50,10 +51,12 @@ struct HistoryView: View {
             filtersMenu
         }
         .refreshable {
-            await Task { await history.fetch(1, displayedEventType) }.value
+            page = 1
+            await Task { await history.fetch(page, displayedEventType) }.value
         }
         .onChange(of: displayedEventType) {
-            Task { await history.fetch(1, displayedEventType) }
+            page = 1
+            Task { await history.fetch(page, displayedEventType) }
         }
         .sensoryAlert(
             isPresented: history.errorBinding,
@@ -63,7 +66,7 @@ struct HistoryView: View {
         } message: { error in
             Text(error.recoverySuggestionFallback)
         }
-        .tint(nil)
+        .untintedAlerts()
         .sheet(item: $selectedEvent) { event in
             MediaEventSheet(event: event, instanceId: event.instanceId)
                 .environment(settings)
@@ -115,14 +118,10 @@ struct HistoryView: View {
                 }
                 .pickerStyle(.inline)
             } label: {
-                if displayedInstance != .all || displayedEventType != .all {
-                    Image("filters.badge")
-                        .offset(y: 3)
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(settings.theme.tint, .primary)
-                } else {
-                    Image(systemName: "line.3.horizontal.decrease")
-                }
+                ToolbarFilterLabel(
+                    active: displayedInstance != .all || displayedEventType != .all,
+                    tint: settings.theme.tint
+                )
             }
             .menuIndicator(.hidden)
         }

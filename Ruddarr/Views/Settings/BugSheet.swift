@@ -36,6 +36,7 @@ struct BugSheet: View {
                     .disabled(!canBeSent)
                 }
             }
+            .horizontalToolbarOnly()
         }
     }
 
@@ -61,7 +62,7 @@ struct BugSheet: View {
                 .overlay(alignment: .bottomTrailing) {
                     Text(verbatim: "\(text.count) / \(minimumLength)")
                         .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .opacity(text.count < minimumLength ? 1 : 0)
                 }
                 #if os(macOS)
@@ -115,11 +116,14 @@ extension View {
 private struct BugSheetViewModifier: ViewModifier {
     @State private var isPresented: Bool = false
 
+    @Environment(AppSettings.self) private var settings
+
     func body(content: Content) -> some View {
         content
             .environment(\.presentBugSheet, $isPresented)
             .sheet(isPresented: $isPresented) {
                 BugSheet()
+                    .environment(settings)
                     .presentationDetents(dynamic: [.medium])
                     .presentationBackground(.sheetBackground)
             }

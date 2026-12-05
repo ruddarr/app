@@ -15,7 +15,7 @@ struct SeasonView: View {
 
     @Environment(AppSettings.self) private var settings
     @Environment(SonarrInstance.self) private var instance
-    @Environment(\.deviceType) private var deviceType
+    @Environment(\.isCompactPhone) private var isCompactPhone
 
     var body: some View {
         ScrollView {
@@ -28,9 +28,10 @@ struct SeasonView: View {
 
                 episodesList
             }
-            .scenePadding(.horizontal)
+            .containerHorizontalMargins()
             .viewBottomPadding()
         }
+        .scrollContainerMargins()
         .refreshable {
             await Task { await reload() }.value
         }
@@ -39,7 +40,7 @@ struct SeasonView: View {
         #endif
         .toolbar {
             CalendarSheetAwareToolbar(deeplink: deeplink)
-            toolbarMonitorButton
+            toolbarMonitorButton.preferVerticalToolbar()
             toolbarMenu
         }
         .task {
@@ -76,7 +77,7 @@ struct SeasonView: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("This will permanently erase all episode files of this season.")
-        }.tint(nil)
+        }.untintedAlerts()
     }
 
     var deeplink: URL? {
@@ -168,7 +169,7 @@ struct SeasonView: View {
             .actionButtonWidth()
         }
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: deviceType == .phone ? .center : .leading)
+        .frame(maxWidth: .infinity, alignment: isCompactPhone ? .center : .leading)
     }
 
     var episodesList: some View {

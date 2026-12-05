@@ -6,12 +6,14 @@ struct MovieReleasesView: View {
     @State private var releases: [MovieRelease] = []
     @State private var fetched: Movie.ID?
     @State private var selectedRelease: MovieRelease?
+    @State private var searchPresented = false
 
     @AppStorage("movieReleaseSort", store: dependencies.store) private var sort: MovieReleaseSort = .init()
 
     @Environment(AppSettings.self) private var settings
     @Environment(RadarrInstance.self) private var instance
     @Environment(\.deviceType) private var deviceType
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         List {
@@ -24,6 +26,9 @@ struct MovieReleasesView: View {
                         .environment(settings)
                 }
                 .buttonStyle(.plain)
+                #if os(macOS)
+                    .padding(.vertical, 4)
+                #endif
             }
 
             if hasHiddenReleases {
@@ -31,7 +36,7 @@ struct MovieReleasesView: View {
             }
         }
         .listStyle(.inset)
-        .searchable(text: $sort.search, placement: .drawerOrToolbar)
+        .searchable(text: $sort.search, isPresented: $searchPresented)
         .toolbar {
             toolbarButtons
         }
@@ -50,10 +55,13 @@ struct MovieReleasesView: View {
             isPresented: instance.releases.errorBinding,
             error: instance.releases.error
         ) { _ in
-            Button("OK") { instance.releases.error = nil }
+            Button("OK") {
+                instance.releases.error = nil
+                dismiss()
+            }
         } message: { error in
             Text(error.recoverySuggestionFallback)
-        }.tint(nil)
+        }.untintedAlerts()
         .overlay {
             if instance.releases.isSearching {
                 SearchingIndicator()
@@ -64,7 +72,7 @@ struct MovieReleasesView: View {
             }
         }
         .sheet(item: $selectedRelease) { release in
-            MovieReleaseSheet(release: release, movie: movie)
+            MovieReleaseSheet(release: release, movie: movie, searchPresented: $searchPresented)
                 .presentationDetents(dynamic: [deviceType == .phone ? .medium : .large])
                 .presentationBackground(.systemBackground)
                 .environment(instance)
@@ -143,13 +151,17 @@ extension MovieReleasesView {
                 protocolPicker
             }
 
-            indexersPicker
+            if !instance.releases.indexers.isEmpty {
+                indexersPicker
+            }
 
             if !instance.releases.releaseGroups.isEmpty {
                 releaseGroupPicker
             }
 
-            qualityPicker
+            if !instance.releases.qualities.isEmpty {
+                qualityPicker
+            }
 
             if !instance.releases.languages.isEmpty {
                 languagePicker
@@ -177,14 +189,7 @@ extension MovieReleasesView {
                 )
             }
         } label: {
-            if sort.hasFilter {
-                Image("filters.badge")
-                    .offset(y: 3)
-                    .symbolRenderingMode(.palette)
-                    .foregroundStyle(.tint, .primary)
-            } else{
-                Image(systemName: "line.3.horizontal.decrease")
-            }
+            ToolbarFilterLabel(active: sort.hasFilter, tint: settings.theme.tint)
         }
         .menuIndicator(.hidden)
     }
@@ -207,7 +212,7 @@ extension MovieReleasesView {
                 }.pickerStyle(.inline)
             }
         } label: {
-            Image(systemName: "arrow.up.arrow.down")
+            Label("Sort By", systemImage: "arrow.up.arrow.down")
                 .imageScale(.medium)
         }
         .tint(.primary)

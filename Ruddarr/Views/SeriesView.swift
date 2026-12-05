@@ -16,7 +16,7 @@ struct SeriesView: View {
     @Environment(AppSettings.self) var settings
     @Environment(SonarrInstance.self) var instance
 
-    @Environment(\.deviceType) private var deviceType
+    @Environment(\.deviceType) var deviceType
 
     @State private var scrollView: ScrollViewProxy?
 
@@ -30,6 +30,8 @@ struct SeriesView: View {
     @State private var lastFetch: Date = .distantPast
 
     @State private var navigationTask: Task<Void, Never>?
+
+    @State private var seriesToDelete: Series?
 
     var body: some View {
         // swiftlint:disable:next closure_body_length
@@ -50,6 +52,7 @@ struct SeriesView: View {
                                 SeriesSearchSuggestion(query: $searchQuery, sort: $sort)
                             }
                         }
+                        .scrollContainerMargins()
                         .onAppear {
                             scrollView = proxy
                         }
@@ -94,7 +97,7 @@ struct SeriesView: View {
             .searchable(
                 text: $searchQuery,
                 isPresented: $searchPresented,
-                placement: .drawerOrToolbar
+                placement: searchPlacement
             )
             .autocorrectionDisabled(true)
             .onChange(of: settings.sonarrInstanceId, changeInstance)
@@ -102,6 +105,7 @@ struct SeriesView: View {
             .onChange(of: sort, handleFilterChange)
             .onChange(of: searchQuery, handleQueryChange)
             .onChange(of: instance.series.items, updateDisplayedSeries)
+            .onChange(of: instance.customFilters, updateCustomFilter)
             .task(id: searchRequest) {
                 guard let searchRequest, await searchRequest.waitForDebounce() else { return }
                 updateDisplayedSeries()
@@ -110,7 +114,18 @@ struct SeriesView: View {
                 Button("OK") { error = nil }
             } message: { error in
                 Text(error.recoverySuggestionFallback)
-            }.tint(nil)
+            }.untintedAlerts()
+            .sheet(item: $seriesToDelete) { series in
+                MediaDeleteSheet(label: "Delete Series") { exclude, delete in
+                    Task {
+                        await deleteSeries(series, exclude: exclude, delete: delete)
+                        seriesToDelete = nil
+                    }
+                }
+                .environment(settings)
+                .presentationDetents(dynamic: [deviceType == .phone ? .fraction(0.33) : .medium])
+                .presentationBackground(.sheetBackground)
+            }
             .overlay {
                 if notConnectedToInternet {
                     NoInternet()
@@ -141,9 +156,10 @@ struct SeriesView: View {
             .buttonStyle(.plain)
             .id(series.id)
         }
-        .animation(.snappy, value: instance.series.cachedItems.map(\.id))
+        .gridAnimation(value: instance.series.cachedItems.map(\.id))
+        .environment(\.deleteSeries, $seriesToDelete)
         .viewBottomPadding()
-        .scenePadding(.horizontal)
+        .containerHorizontalMargins()
         #if os(iOS)
             .padding(.top, searchPresented ? 7 : 0)
         #elseif os(macOS)
@@ -278,7 +294,16 @@ struct SeriesView: View {
         }
 
         scrollToTop()
-        searchRequest = SearchRequest(query: searchQuery, isDebounced: true)
+        searchRequest = SearchRequest(query: searchQuery, isDebounced: true, debounce: .milliseconds(100))
+    }
+
+    func deleteSeries(_ series: Series, exclude: Bool, delete: Bool) async {
+        guard await instance.series.delete(series, addExclusion: exclude, deleteFiles: delete) else {
+            instance.series.error = nil
+            return
+        }
+
+        dependencies.toast.show(.seriesDeleted)
     }
 
     func becameActive() {
@@ -367,7 +392,6 @@ struct SeriesView: View {
     dependencies.api.sonarr.fetch = { _ in
         throw API.Error.notConnectedToInternet
     }
-
     dependencies.router.selectedTab = .series
 
     return ContentView()

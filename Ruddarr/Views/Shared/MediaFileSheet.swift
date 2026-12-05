@@ -34,6 +34,7 @@ struct MediaFileSheet: View {
                     .tint(.primary)
                 }
             }
+            .horizontalToolbarOnly()
             .ignoresSafeArea(edges: .bottom)
         }
     }
@@ -131,7 +132,14 @@ struct MediaFileSheet: View {
 
     @ViewBuilder
     var audioMetadata: some View {
-        if let media = file.mediaInfo {
+        if let streams = file.mediaInfo?.audioStreams, !streams.isEmpty {
+            Section {
+                tracks(streams.map { ($0.label, $0.displayTitle, $0.detail) })
+            } header: {
+                headline("Audio")
+                    .padding(.bottom, 4)
+            }
+        } else if let media = file.mediaInfo {
             Section {
                 VStack(spacing: 6) {
                     row(
@@ -141,17 +149,17 @@ struct MediaFileSheet: View {
                     Divider()
                     row(
                         String(localized: "Channels", comment: "Audio channel count"),
-                        "\(media.audioChannels)"
+                        media.audioChannels.map { "\($0)" } ?? "--"
                     )
                     Divider()
                     row(
                         String(localized: "Bitrate", comment: "Audio/video bitrate"),
-                        formatBitrate(media.audioBitrate) ?? "--"
+                        media.audioBitrate.flatMap { formatBitrate($0) } ?? "--"
                     )
                     Divider()
                     row(
                         String(localized: "Streams", comment: "Audio stream count"),
-                        "\(media.audioStreamCount)"
+                        media.audioStreamCount.map { "\($0)" } ?? "--"
                     )
                     Divider()
 
@@ -183,7 +191,14 @@ struct MediaFileSheet: View {
 
     @ViewBuilder
     var textMetadata: some View {
-        if let media = file.mediaInfo, let codes = media.subtitleCodes {
+        if let media = file.mediaInfo, let streams = media.subtitleStreams, !streams.isEmpty {
+            Section {
+                tracks(streams.map { ($0.label, nil, $0.detail) })
+            } header: {
+                headline("Subtitles")
+                    .padding(.bottom, 4)
+            }
+        } else if let media = file.mediaInfo, let codes = media.subtitleCodes {
             Section {
                 VStack(spacing: 6) {
                     row(
@@ -205,6 +220,18 @@ struct MediaFileSheet: View {
         }
     }
 
+    func tracks(_ tracks: [(label: String, title: String?, detail: String)]) -> some View {
+        VStack(spacing: 6) {
+            ForEach(Array(tracks.enumerated()), id: \.offset) { index, track in
+                if index > 0 {
+                    Divider()
+                }
+
+                row(track.label, track.detail, title: track.title)
+            }
+        }
+    }
+
     func headline(_ title: LocalizedStringKey) -> some View {
         Text(title)
             .font(.title2.bold())
@@ -212,10 +239,17 @@ struct MediaFileSheet: View {
             .padding(.top)
     }
 
-    func row(_ label: String, _ value: String) -> some View {
+    func row(_ label: String, _ value: String, title: String? = nil) -> some View {
         HStack(alignment: .top) {
-            Text(label)
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label)
+
+                if let title {
+                    Text(title)
+                        .font(.caption)
+                }
+            }
+            .foregroundStyle(.secondary)
 
             Spacer()
             Spacer()

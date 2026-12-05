@@ -18,7 +18,9 @@ struct CalendarView: View {
     @State var displayedInstance: String = .all
     @State var displayedMediaType: CalendarMediaType = .all
 
-    @Environment(AppSettings.self) private var settings
+    @Environment(AppSettings.self) var settings
+    @Environment(RadarrInstance.self) private var radarrInstance
+    @Environment(SonarrInstance.self) private var sonarrInstance
     @Environment(\.deviceType) private var deviceType
 
     private let firstWeekday = Calendar.current.firstWeekday
@@ -38,7 +40,8 @@ struct CalendarView: View {
                     calendarScrollView
                 }
             }
-            .scenePadding(.horizontal)
+            .containerHorizontalMargins()
+            .scrollContainerMargins()
             .scrollIndicators(.never)
             .safeNavigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -54,7 +57,7 @@ struct CalendarView: View {
                 }
             }
             .task {
-                await load()
+                await Task { await load() }.value
             }
             .sensoryAlert(
                 isPresented: $alertPresented,
@@ -63,7 +66,7 @@ struct CalendarView: View {
                 Button("OK") { calendar.error = nil }
             } message: { error in
                 Text(error.recoverySuggestionFallback)
-            }.tint(nil)
+            }.untintedAlerts()
             .overlay {
                 if notConnectedToInternet {
                     NoInternet()
@@ -76,6 +79,9 @@ struct CalendarView: View {
             #if os(iOS)
                 .sheet(item: $selectedMedia) { selection in
                     CalendarDetailSheet(selection: selection)
+                        .environment(radarrInstance)
+                        .environment(sonarrInstance)
+                        .environment(settings)
                         .presentationDetents(dynamic: deviceType == .pad ? [.large] : [.fraction(0.7), .large])
                         .presentationSizing(.page)
                         .presentationDragIndicator(.visible)

@@ -65,7 +65,7 @@ struct InstanceView: View {
         .formStyle(.grouped)
         .toolbar {
             #if os(iOS)
-                toolbarWebButton
+                toolbarWebButton.preferVerticalToolbar()
                 ToolbarSpacer(.fixed, placement: .primaryAction)
             #endif
 
@@ -240,7 +240,7 @@ struct InstanceView: View {
                         .controlSize(.small)
                         .tint(.secondary)
                 case .loaded, .failed:
-                    Image(systemName: "safari")
+                    Label("Open in \(instance.type.rawValue)", systemImage: "safari")
                 }
             }
             .disabled(!webAccessState.isLoaded)
@@ -268,7 +268,9 @@ struct InstanceView: View {
             NavigationLink(value: SettingsView.Path.editInstance(instance.id)) {
                 Label("Edit", systemImage: "pencil")
                     .hideIconOnMac()
-            }.tint(.primary)
+            }
+            .toolbarTextButtonOnMac()
+            .tint(.primary)
         }
     }
 

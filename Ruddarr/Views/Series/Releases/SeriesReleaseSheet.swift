@@ -5,6 +5,7 @@ struct SeriesReleaseSheet: View {
     var seriesId: Series.ID
     var seasonId: Season.ID?
     var episodeId: Episode.ID?
+    @Binding var searchPresented: Bool
 
     @Environment(AppSettings.self) private var settings
     @Environment(SonarrInstance.self) private var instance
@@ -46,6 +47,7 @@ struct SeriesReleaseSheet: View {
                     .tint(.primary)
                 }
             }
+            .horizontalToolbarOnly()
             .sensoryAlert(
                 isPresented: instance.series.errorBinding,
                 error: instance.series.error
@@ -63,7 +65,7 @@ struct SeriesReleaseSheet: View {
             } message: {
                 Text("The release for this series/episode could not be determined and it may not import automatically. Do you want to grab \"\(release.title)\"?")
             }
-            .tint(nil)
+            .untintedAlerts()
         }
         .displayToasts()
     }
@@ -192,6 +194,16 @@ struct SeriesReleaseSheet: View {
                         release.leechers ?? 0
                     ))
                 }
+
+                if let date = release.history?.grabbed {
+                    Divider()
+                    row("Grabbed", value: date.formatted(date: .long, time: .shortened))
+                }
+
+                if let date = release.history?.failed {
+                    Divider()
+                    row("Failed", value: date.formatted(date: .long, time: .shortened))
+                }
             }
             .padding(.bottom)
         } header: {
@@ -235,6 +247,7 @@ struct SeriesReleaseSheet: View {
             return
         }
 
+        searchPresented = false
         dismiss()
 
         if let inCalendarSheet {
@@ -256,7 +269,8 @@ struct SeriesReleaseSheet: View {
 
     return SeriesReleaseSheet(
         release: release,
-        seriesId: release.seriesId ?? 0
+        seriesId: release.seriesId ?? 0,
+        searchPresented: .constant(false)
     )
         .withAppState()
 }

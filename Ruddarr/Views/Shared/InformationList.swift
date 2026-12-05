@@ -3,10 +3,10 @@ import SwiftUI
 struct Information: View {
     var items: [InformationItem]
 
-    @Environment(\.deviceType) private var deviceType
+    @Environment(\.isCompactPhone) private var isCompactPhone
 
     var body: some View {
-        if deviceType == .phone {
+        if isCompactPhone {
             informationList
         } else {
             informationGrid
@@ -35,6 +35,7 @@ struct Information: View {
                 }
             }
         }
+        .animation(.snappy, value: items)
     }
 
     var informationGrid: some View {
@@ -62,6 +63,7 @@ struct Information: View {
                 .padding(.bottom)
             }
         }
+        .animation(.snappy, value: items)
     }
 }
 

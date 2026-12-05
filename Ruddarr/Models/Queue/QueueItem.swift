@@ -39,7 +39,7 @@ struct QueueItem: Codable, Identifiable, Equatable {
     let type: ReleaseProtocol
 
     let size: Float
-    let sizeleft: Float
+    let sizeleft: Float?
     let timeleft: String?
 
     let languages: [MediaLanguage]?
@@ -200,8 +200,14 @@ struct QueueItem: Codable, Identifiable, Equatable {
     }
 
     var progressLabel: String {
-        guard sizeleft > 0 else { return 100.formatted(.percent) }
-        return ((size - sizeleft) / size).formatted(.percent.precision(.fractionLength(1)))
+        let remaining = sizeleft ?? size
+        let progress = remaining > 0 ? (size - remaining) / size : 1
+
+        guard progress < 0.9995 else {
+            return 100.formatted(.percent)
+        }
+
+        return progress.formatted(.percent.precision(.fractionLength(1)))
     }
 
     var remainingLabel: String? {

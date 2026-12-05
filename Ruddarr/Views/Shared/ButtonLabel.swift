@@ -44,7 +44,7 @@ struct ButtonLabel: View {
         Label {
             if let label {
                 label
-                    .font(size == .small ? .caption : .callout)
+                    .font(labelFont)
                     .minimumScaleFactor(0.75)
             }
         } icon: {
@@ -74,6 +74,14 @@ struct ButtonLabel: View {
         return size == .small ? smallIconHeight : regularIconHeight
     }
 
+    private var labelFont: Font {
+        #if os(macOS)
+            size == .small ? .caption : .body
+        #else
+            size == .small ? .caption : .callout
+        #endif
+    }
+
     private var iconFont: Font {
         let iconOnly = label == nil
         switch size {
@@ -85,9 +93,9 @@ struct ButtonLabel: View {
 
 extension View {
     func actionButton() -> some View {
-        buttonStyle(.borderedProminent)
+        buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
-            .tint(.buttonFill)
+            .tint(nil)
     }
 
     func prominentActionButton(_ tint: Color) -> some View {
@@ -106,11 +114,11 @@ extension View {
 }
 
 struct ActionButtonSpacer: View {
-    @Environment(\.deviceType) private var deviceType
+    @Environment(\.isCompactPhone) private var isCompactPhone
 
     @ViewBuilder
     var body: some View {
-        if deviceType == .phone {
+        if isCompactPhone {
             Color.clear.frame(maxWidth: .infinity)
         }
     }
@@ -130,10 +138,11 @@ struct ButtonProgressView: View {
 
 private struct ActionButtonWidth: ViewModifier {
     @Environment(\.deviceType) private var deviceType
+    @Environment(\.isCompactPhone) private var isCompactPhone
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if deviceType == .phone {
+        if isCompactPhone {
             content.frame(maxWidth: .infinity)
         } else {
             content
@@ -162,10 +171,10 @@ struct MacMenuButtonLabelModifier: ViewModifier {
         #if os(macOS)
             content
                 .padding(.vertical, 4)
-                .background(
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(.tertiarySystemFill)
-                )
+                .background {
+                    Capsule()
+                        .fill(.secondarySystemFill)
+                }
         #else
             content
         #endif

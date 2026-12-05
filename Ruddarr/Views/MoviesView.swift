@@ -15,7 +15,7 @@ struct MoviesView: View {
     @Environment(AppSettings.self) var settings
     @Environment(RadarrInstance.self) var instance
 
-    @Environment(\.deviceType) private var deviceType
+    @Environment(\.deviceType) var deviceType
 
     @State private var scrollView: ScrollViewProxy?
 
@@ -27,6 +27,8 @@ struct MoviesView: View {
     @State private var alertPresented = false
 
     @State private var lastFetch: Date = .distantPast
+
+    @State private var movieToDelete: Movie?
 
     var body: some View {
         // swiftlint:disable:next closure_body_length
@@ -47,6 +49,7 @@ struct MoviesView: View {
                                 MovieSearchSuggestion(query: $searchQuery, sort: $sort)
                             }
                         }
+                        .scrollContainerMargins()
                         .onAppear {
                             scrollView = proxy
                         }
@@ -91,7 +94,7 @@ struct MoviesView: View {
             .searchable(
                 text: $searchQuery,
                 isPresented: $searchPresented,
-                placement: .drawerOrToolbar
+                placement: searchPlacement
             )
             .autocorrectionDisabled(true)
             .onChange(of: settings.radarrInstanceId, changeInstance)
@@ -99,6 +102,7 @@ struct MoviesView: View {
             .onChange(of: sort, handleFilterChange)
             .onChange(of: searchQuery, handleQueryChange)
             .onChange(of: instance.movies.items, updateDisplayedMovies)
+            .onChange(of: instance.customFilters, updateCustomFilter)
             .task(id: searchRequest) {
                 guard let searchRequest, await searchRequest.waitForDebounce() else { return }
                 updateDisplayedMovies()
@@ -107,7 +111,18 @@ struct MoviesView: View {
                 Button("OK") { error = nil }
             } message: { error in
                 Text(error.recoverySuggestionFallback)
-            }.tint(nil)
+            }.untintedAlerts()
+            .sheet(item: $movieToDelete) { movie in
+                MediaDeleteSheet(label: "Delete Movie") { exclude, delete in
+                    Task {
+                        await deleteMovie(movie, exclude: exclude, delete: delete)
+                        movieToDelete = nil
+                    }
+                }
+                .environment(settings)
+                .presentationDetents(dynamic: [deviceType == .phone ? .fraction(0.33) : .medium])
+                .presentationBackground(.sheetBackground)
+            }
             .overlay {
                 if notConnectedToInternet {
                     NoInternet()
@@ -138,9 +153,10 @@ struct MoviesView: View {
             .buttonStyle(.plain)
             .id(movie.id)
         }
-        .animation(.snappy, value: instance.movies.cachedItems.map(\.id))
+        .gridAnimation(value: instance.movies.cachedItems.map(\.id))
+        .environment(\.deleteMovie, $movieToDelete)
         .viewBottomPadding()
-        .scenePadding(.horizontal)
+        .containerHorizontalMargins()
         #if os(iOS)
             .padding(.top, searchPresented ? 7 : 0)
         #elseif os(macOS)
@@ -267,7 +283,16 @@ struct MoviesView: View {
         }
 
         scrollToTop()
-        searchRequest = SearchRequest(query: searchQuery, isDebounced: true)
+        searchRequest = SearchRequest(query: searchQuery, isDebounced: true, debounce: .milliseconds(100))
+    }
+
+    func deleteMovie(_ movie: Movie, exclude: Bool, delete: Bool) async {
+        guard await instance.movies.delete(movie, addExclusion: exclude, deleteFiles: delete) else {
+            instance.movies.error = nil
+            return
+        }
+
+        dependencies.toast.show(.movieDeleted)
     }
 
     func becameActive() {

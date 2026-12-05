@@ -12,6 +12,7 @@ extension CalendarView {
             }
             .tint(.primary)
         }
+        .priority(.low)
     }
 
     @ToolbarContentBuilder
@@ -35,6 +36,7 @@ extension CalendarView {
                 .contentTransition(.symbolEffect)
                 .disabled(isRetrying)
             }
+            .priority(.high)
 
             ToolbarSpacer(placement: .primaryAction)
         }
@@ -71,14 +73,10 @@ extension CalendarView {
                     }
                 }
             } label: {
-                if displayedMediaType != .all || onlyPremieres || onlyMonitored || hideSpecials {
-                    Image("filters.badge")
-                        .offset(y: 3)
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.tint, .primary)
-                } else {
-                    Image(systemName: "line.3.horizontal.decrease")
-                }
+                ToolbarFilterLabel(
+                    active: displayedMediaType != .all || onlyPremieres || onlyMonitored || hideSpecials,
+                    tint: settings.theme.tint
+                )
             }
             .menuIndicator(.hidden)
         }

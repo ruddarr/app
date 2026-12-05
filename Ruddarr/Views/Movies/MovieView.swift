@@ -17,16 +17,17 @@ struct MovieView: View {
         ScrollView {
             MovieDetails(movie: movie)
                 .padding(.top)
-                .scenePadding(.horizontal)
+                .containerHorizontalMargins()
                 .environment(settings)
         }
+        .scrollContainerMargins()
         .refreshable {
             await Task { await reload() }.value
         }
         .safeNavigationBarTitleDisplayMode(.inline)
         .toolbar {
             CalendarSheetAwareToolbar(deeplink: movie.deeplink)
-            toolbarMonitorButton
+            toolbarMonitorButton.preferVerticalToolbar()
             toolbarMenu
         }
         .onBecomeActive {
@@ -39,7 +40,7 @@ struct MovieView: View {
             Button("OK") { instance.movies.error = nil }
         } message: { error in
             Text(error.recoverySuggestionFallback)
-        }.tint(nil)
+        }.untintedAlerts()
         .sheet(isPresented: $showDeleteConfirmation) {
             MediaDeleteSheet(label: "Delete Movie") { exclude, delete in
                 Task {
@@ -47,6 +48,7 @@ struct MovieView: View {
                     showDeleteConfirmation = false
                 }
             }
+            .environment(settings)
             .presentationDetents(dynamic: [deviceType == .phone ? .fraction(0.33) : .medium])
             .presentationBackground(.sheetBackground)
         }
@@ -93,9 +95,11 @@ struct MovieView: View {
                 .sheet(isPresented: $showEditForm) {
                     MovieEditView(movie: $movie)
                         .environment(instance)
+                        .environment(settings)
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
                                 Button("Close") { showEditForm = false }
+                                    .tint(.primary)
                             }
                         }
                 }
@@ -190,7 +194,9 @@ extension MovieView {
     }
 
     func deleteMovie(exclude: Bool, delete: Bool) async {
-        _ = await instance.movies.delete(movie, addExclusion: exclude, deleteFiles: delete)
+        guard await instance.movies.delete(movie, addExclusion: exclude, deleteFiles: delete) else {
+            return
+        }
 
         if let inCalendarSheet {
             inCalendarSheet.dismiss()

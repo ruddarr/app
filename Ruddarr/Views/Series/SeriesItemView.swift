@@ -19,16 +19,17 @@ struct SeriesDetailView: View {
         ScrollView {
             SeriesDetails(series: $series)
                 .padding(.top)
-                .scenePadding(.horizontal)
+                .containerHorizontalMargins()
                 .environment(settings)
         }
+        .scrollContainerMargins()
         .refreshable {
             await Task { await reload() }.value
         }
         .safeNavigationBarTitleDisplayMode(.inline)
         .toolbar {
             CalendarSheetAwareToolbar(deeplink: deeplink)
-            toolbarMonitorButton
+            toolbarMonitorButton.preferVerticalToolbar()
             toolbarMenu
         }
         .onAppear {
@@ -50,7 +51,7 @@ struct SeriesDetailView: View {
             Button("OK") { instance.series.error = nil }
         } message: { error in
             Text(error.recoverySuggestionFallback)
-        }.tint(nil)
+        }.untintedAlerts()
         .sheet(isPresented: $showDeleteConfirmation) {
             MediaDeleteSheet(label: "Delete Series") { exclude, delete in
                 Task {
@@ -58,6 +59,7 @@ struct SeriesDetailView: View {
                     showDeleteConfirmation = false
                 }
             }
+            .environment(settings)
             .presentationDetents(dynamic: [deviceType == .phone ? .fraction(0.33) : .medium])
             .presentationBackground(.sheetBackground)
         }
@@ -107,9 +109,11 @@ struct SeriesDetailView: View {
                 .sheet(isPresented: $showEditForm) {
                     SeriesEditView(series: $series)
                         .environment(instance)
+                        .environment(settings)
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
                                 Button("Close") { showEditForm = false }
+                                    .tint(.primary)
                             }
                         }
                 }
@@ -207,7 +211,9 @@ extension SeriesDetailView {
     }
 
     func deleteSeries(exclude: Bool, delete: Bool) async {
-        _ = await instance.series.delete(series, addExclusion: exclude, deleteFiles: delete)
+        guard await instance.series.delete(series, addExclusion: exclude, deleteFiles: delete) else {
+            return
+        }
 
         if let inCalendarSheet {
             inCalendarSheet.dismiss()

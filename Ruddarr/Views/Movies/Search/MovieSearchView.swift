@@ -24,7 +24,7 @@ struct MovieSearchView: View {
                         .padding(.top, deviceType == .pad ? 32 : 12)
                 }
                 .viewBottomPadding()
-                .scenePadding(.horizontal)
+                .containerHorizontalMargins()
                 .opacity(discovery.movies.isEmpty ? 0 : 1)
                 .animation(.easeIn, value: discovery.movies)
                 .animation(.snappy, value: hideLibraryItems)
@@ -38,15 +38,15 @@ struct MovieSearchView: View {
                     }.buttonStyle(.plain)
                 }
                 .padding(.top, 12)
-                .scenePadding(.horizontal)
+                .containerHorizontalMargins()
                 .viewBottomPadding()
             }
         }
+        .scrollContainerMargins()
         .scrollDismissesKeyboard(.immediately)
         .searchable(
             text: $searchQuery,
             isPresented: $searchPresented,
-            placement: .drawerOrToolbar(.always),
             prompt: Text(
                 "e.g. \("Interstellar, tmdb:157336, imdb:tt0816692")",
                 comment: "Placeholder in the search field on the Add Movie/Series screens (translate only \"e.g.\", short form of \"for example\")"

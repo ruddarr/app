@@ -3,6 +3,7 @@ import SwiftUI
 struct MovieReleaseSheet: View {
     var release: MovieRelease
     var movie: Movie
+    @Binding var searchPresented: Bool
 
     @Environment(AppSettings.self) private var settings
     @Environment(RadarrInstance.self) private var instance
@@ -44,6 +45,7 @@ struct MovieReleaseSheet: View {
                     .tint(.primary)
                 }
             }
+            .horizontalToolbarOnly()
             .sensoryAlert(
                 isPresented: instance.movies.errorBinding,
                 error: instance.movies.error
@@ -60,7 +62,7 @@ struct MovieReleaseSheet: View {
                 Button("Cancel", role: .cancel) { }
             } message: {
                 Text("The release for this movie could not be determined and it may not import automatically. Do you want to grab \"\(release.title)\"?")
-            }.tint(nil)
+            }.untintedAlerts()
         }
         .displayToasts()
     }
@@ -191,6 +193,16 @@ struct MovieReleaseSheet: View {
                         release.leechers ?? 0
                     ))
                 }
+
+                if let date = release.history?.grabbed {
+                    Divider()
+                    row("Grabbed", value: date.formatted(date: .long, time: .shortened))
+                }
+
+                if let date = release.history?.failed {
+                    Divider()
+                    row("Failed", value: date.formatted(date: .long, time: .shortened))
+                }
             }
             .padding(.bottom)
         } header: {
@@ -224,6 +236,7 @@ struct MovieReleaseSheet: View {
             return
         }
 
+        searchPresented = false
         dismiss()
 
         if let inCalendarSheet {
@@ -246,7 +259,7 @@ struct MovieReleaseSheet: View {
 
     Text(verbatim: "Sheet")
         .sheet(isPresented: .constant(true)) {
-            MovieReleaseSheet(release: release, movie: movies[1])
+            MovieReleaseSheet(release: release, movie: movies[1], searchPresented: .constant(false))
                 .presentationDetents([.medium])
                 .presentationBackground(.sheetBackground)
         }

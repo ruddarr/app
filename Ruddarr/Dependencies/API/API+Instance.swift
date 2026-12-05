@@ -7,9 +7,12 @@ extension InstanceAPI {
 
             return try await API.request(method: .post, url: url, body: command.payload, instance: instance)
         }, downloadRelease: { payload, instance in
-            let url = try await instance.apiURL("release")
+            try await instance.withAPIVersion { version in
+                let url = try await instance.baseURL()
+                    .appending(path: "/api/\(version)/release")
 
-            return try await API.request(method: .post, url: url, body: payload, instance: instance, timeout: .sluggish)
+                return try await API.request(method: .post, url: url, body: payload, instance: instance, timeout: .sluggish)
+            }
         }, status: { instance in
             let url = try await instance.apiURL("system/status")
 
@@ -30,6 +33,12 @@ extension InstanceAPI {
             let url = try await instance.apiURL("tag")
 
             return try await API.request(url: url, instance: instance)
+        }, customFilters: { instance in
+            let url = try await instance.apiURL("customfilter")
+
+            let filters: [LossyDecoded<CustomFilter>] = try await API.request(url: url, instance: instance)
+            return filters.compactMap(\.wrappedValue)
+                .sorted { $0.sortLabel.localizedStandardCompare($1.sortLabel) == .orderedAscending }
         }, queue: { instance in
             let url = try await instance.apiURL("queue")
                 .appending(queryItems: [
@@ -93,5 +102,21 @@ extension InstanceAPI {
 
             return try await API.request(method: .delete, url: url, instance: instance)
         })
+    }
+}
+
+extension Instance {
+    /// Calls `request` with `v5` on Sonarr v5 and later, otherwise with the instance type's default version (`v3`, or `v1` for Chaptarr).
+    /// Runs `request` again with `v3` on the empty 404 a Sonarr without v5 returns, in case the stored version is stale.
+    func withAPIVersion<Response>(_ request: (_ version: String) async throws -> Response) async throws -> Response {
+        if type == .sonarr, let major = version?.split(separator: ".").first.flatMap({ Int($0) }), major >= 5 {
+            do {
+                return try await request("v5")
+            } catch API.Error.badStatusCode(code: 404) {
+                return try await request("v3")
+            }
+        }
+
+        return try await request(type.apiVersion)
     }
 }

@@ -2,16 +2,25 @@ import SwiftUI
 import Sentry
 
 extension SeriesView {
+    var searchPlacement: SearchFieldPlacement {
+        #if os(iOS)
+            deviceType == .phone ? .navigationBarDrawer : .automatic
+        #else
+            .automatic
+        #endif
+    }
+
     @ToolbarContentBuilder
     var toolbarSearchButton: some ToolbarContent {
         if !instance.isVoid {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink(value: SeriesPath.search()) {
-                    Image(systemName: "plus")
+                    Label("Add Series", systemImage: "plus")
                 }
                 .tint(.primary)
                 .keyboardShortcut("n", modifiers: .command)
             }
+            .priority(.high)
         }
     }
 
@@ -50,15 +59,25 @@ extension SeriesView {
                     Label("Root Folder", systemImage: "folder")
                 }
             }.pickerStyle(.menu)
-        } label: {
-            if sort.filter != .all || sort.folder != .all {
-                Image("filters.badge")
-                    .offset(y: 3)
-                    .symbolRenderingMode(.palette)
-                    .foregroundStyle(.tint, .primary)
-            } else {
-                Image(systemName: "line.3.horizontal.decrease")
+
+            let filters = instance.customFilters ?? [sort.customFilter].compactMap { $0 }
+
+            if !filters.isEmpty {
+                Picker(selection: $sort.customFilter) {
+                    Text("None").tag(CustomFilter?.none)
+
+                    ForEach(filters) { filter in
+                        Text(filter.label).tag(Optional(filter))
+                    }
+                } label: {
+                    Label(sort.customFilter?.label ?? String(localized: "Custom Filters"), systemImage: "slider.vertical.3")
+                }.pickerStyle(.menu)
             }
+        } label: {
+            ToolbarFilterLabel(
+                active: sort.isFiltered,
+                tint: settings.theme.tint
+            )
         }
     }
 
@@ -78,8 +97,7 @@ extension SeriesView {
                 }.pickerStyle(.inline)
             }
         } label: {
-            Image(systemName: "arrow.up.arrow.down")
-                .imageScale(.medium)
+            ToolbarIconLabel(title: Text("Sort By"), systemImage: "arrow.up.arrow.down")
         }
     }
 
@@ -127,7 +145,10 @@ extension SeriesView {
                 }
                 .pickerStyle(.inline)
             } label: {
-                Image(systemName: "internaldrive")
+                ToolbarIconLabel(
+                    title: Text(settings.sonarrInstance?.label ?? String(localized: "Instance")),
+                    systemImage: "internaldrive"
+                )
             }
             .tint(.primary)
         }
@@ -148,6 +169,7 @@ extension SeriesView {
             }
 
             instance.switchTo(newInstance)
+            sort.customFilter = nil
 
             await fetchSeriesWithAlert()
 
@@ -155,5 +177,10 @@ extension SeriesView {
                 settings.saveInstanceMetadata(model)
             }
         }
+    }
+
+    func updateCustomFilter() {
+        guard let filters = instance.customFilters, let selected = sort.customFilter else { return }
+        sort.customFilter = filters.first { $0.id == selected.id }
     }
 }

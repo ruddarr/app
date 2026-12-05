@@ -18,6 +18,7 @@ struct EpisodeView: View {
     @Environment(SonarrInstance.self) var instance
 
     @Environment(\.deviceType) private var deviceType
+    @Environment(\.isCompactPhone) private var isCompactPhone
     @Environment(\.inCalendarSheet) private var inCalendarSheet
 
     var startOfToday = Calendar.current.startOfDay(for: Date())
@@ -48,13 +49,14 @@ struct EpisodeView: View {
                 }
             }
             .padding(.vertical)
-            .scenePadding(.horizontal)
+            .containerHorizontalMargins()
         }
+        .scrollContainerMargins()
         .navigationTitle(navigationTitle)
         .safeNavigationBarTitleDisplayMode(.inline)
         .toolbar {
             CalendarSheetAwareToolbar(deeplink: episode.deeplink)
-            toolbarMonitorButton
+            toolbarMonitorButton.preferVerticalToolbar()
             toolbarMenu
         }
         .refreshable {
@@ -183,7 +185,7 @@ struct EpisodeView: View {
 
             Spacer()
         }
-        .onAppear {
+        .onChange(of: deviceType, initial: true) {
             descriptionTruncated = deviceType == .phone
         }
     }
@@ -252,7 +254,7 @@ struct EpisodeView: View {
             .actionButtonWidth()
         }
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: deviceType == .phone ? .center : .leading)
+        .frame(maxWidth: .infinity, alignment: isCompactPhone ? .center : .leading)
     }
 
     var deleteFileButton: some View {
@@ -289,7 +291,7 @@ struct EpisodeView: View {
         }
         .sheet(item: $fileSheet) { file in
             MediaFileSheet(file: file, runtime: episode.runtime ?? series.runtime)
-                .presentationDetents([.fraction(0.8)])
+                .presentationDetents(dynamic: [.fraction(0.8)])
                 .presentationBackground(.sheetBackground)
         }
         .alert(
@@ -302,7 +304,7 @@ struct EpisodeView: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("This will permanently erase the episode file.")
-        }.tint(nil)
+        }.untintedAlerts()
     }
 }
 

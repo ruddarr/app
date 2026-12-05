@@ -43,6 +43,28 @@ extension View {
         self.modifier(ViewBottomPadding())
     }
 
+    @ViewBuilder
+    func containerHorizontalMargins() -> some View {
+        if #available(iOS 27.1, macOS 9999, *) {
+            self // margins are added to the `ScrollView` by `scrollContainerMargins()`
+        } else {
+            scenePadding(.horizontal)
+        }
+    }
+
+    func scrollContainerMargins() -> some View {
+        modifier(ScrollContainerMargins())
+    }
+
+    @ViewBuilder
+    func gridAnimation(value: some Equatable) -> some View {
+        if #available(iOS 27.0, *) {
+            animation(.snappy, value: value)
+        } else {
+            self
+        }
+    }
+
     func prominentGlassButtonStyle(_ condition: Bool) -> some View {
         modifier(ProminentGlassButtonStyle(condition: condition))
     }
@@ -51,19 +73,28 @@ extension View {
         modifier(HideIconOnMac())
     }
 
+    func untintedAlerts() -> some View {
+        #if os(macOS)
+            self
+        #else
+            tint(nil)
+        #endif
+    }
+
+    func toolbarTextButtonOnMac() -> some View {
+        #if os(macOS)
+            buttonStyle(ToolbarTextButtonStyle())
+        #else
+            self
+        #endif
+    }
+
     func macPreviewFrame() -> some View {
         modifier(MacPreviewFrame())
     }
 
     func presentationDetents(dynamic: Set<PresentationDetent>) -> some View {
         self.modifier(DynamicPresentationDetents(detents: dynamic))
-    }
-
-    func presentationDetents(
-        dynamic: Set<PresentationDetent>,
-        selection: Binding<PresentationDetent>
-    ) -> some View {
-        self.modifier(DynamicPresentationDetents(detents: dynamic, selection: selection))
     }
 
     func sensoryAlert<E: LocalizedError, A: View, M: View>(
@@ -111,6 +142,7 @@ private struct WithAppStateModifier: ViewModifier {
             .preferredColorScheme(settings.appearance.preferredColorScheme)
             .environment(settings)
             .environment(\.deviceType, Platform.deviceType)
+            .modifier(FoldedModifier())
             .environment(radarrInstance)
             .environment(sonarrInstance)
             .environment(chaptarrInstance)
@@ -122,6 +154,49 @@ private struct WithAppStateModifier: ViewModifier {
             .onChange(of: settings.instances) {
                 Queue.shared.instances = settings.instances
             }
+    }
+}
+
+private struct FoldedModifier: ViewModifier {
+    @State private var isFolded = false
+
+    func body(content: Content) -> some View {
+        #if os(iOS)
+            if #available(iOS 27.1, *) {
+                content
+                    .environment(\.isFolded, isFolded)
+                    .onHingeChange { _, context in
+                        isFolded = context.hinge?.status == .closed
+                    }
+            } else {
+                content
+            }
+        #else
+            content
+        #endif
+    }
+}
+
+private struct ScrollContainerMargins: ViewModifier {
+    @State private var margins = EdgeInsets()
+
+    func body(content: Content) -> some View {
+        #if os(iOS)
+            if #available(iOS 27.1, *) {
+                content
+                    .contentMargins(.horizontal, margins, for: .scrollContent)
+                    .frame(maxWidth: .infinity)
+                    .onGeometryChange(for: EdgeInsets.self) { proxy in
+                        proxy.contentMargins(for: .container, edges: .horizontal)
+                    } action: { value in
+                        if value.leading > 0 || value.trailing > 0 { margins = value }
+                    }
+            } else {
+                content // margins are added to the content by `containerHorizontalMargins()`
+            }
+        #else
+            content // margins are added to the content by `containerHorizontalMargins()`
+        #endif
     }
 }
 
@@ -159,6 +234,16 @@ struct HideIconOnMac: ViewModifier {
     }
 }
 
+#if os(macOS)
+    struct ToolbarTextButtonStyle: PrimitiveButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            Button(role: configuration.role, action: configuration.trigger) {
+                configuration.label.padding(.horizontal, 8)
+            }
+        }
+    }
+#endif
+
 struct MacPreviewFrame: ViewModifier {
     func body(content: Content) -> some View {
         #if os(macOS)
@@ -171,87 +256,63 @@ struct MacPreviewFrame: ViewModifier {
 
 private struct DynamicPresentationDetents: ViewModifier {
     var detents: Set<PresentationDetent>
-    var selection: Binding<PresentationDetent>?
 
-    @Environment(\.sizeCategory) private var sizeCategory
+    @Environment(\.isFolded) private var isFolded
 
-    @ViewBuilder
     func body(content: Content) -> some View {
-        if let selection {
-            content.presentationDetents(adjustedDetents, selection: selection)
-        } else {
-            content.presentationDetents(adjustedDetents)
-        }
+        content.presentationDetents(Set(detents.map(adaptive)))
     }
 
-    var adjustedDetents: Set<PresentationDetent> {
-        Set(detents.map {
-            switch $0 {
-            case .medium: medium
-            case .fraction(0.25): quarter
-            case .fraction(0.33): third
-            case .fraction(0.7): seventy
-            default: $0
-            }
-        })
-    }
-
-    var medium: PresentationDetent {
-        switch sizeCategory {
-        case .extraSmall, .small, .medium, .large, .extraLarge:
-            .medium
-        default:
-            .fraction(0.8)
-        }
-    }
-
-    var quarter: PresentationDetent {
-        switch sizeCategory {
-        case .extraSmall, .small, .medium, .large, .extraLarge:
-            .fraction(0.25)
-        default:
-            .fraction(0.35)
-        }
-    }
-
-    var third: PresentationDetent {
-        switch sizeCategory {
-        case .extraSmall, .small, .medium, .large, .extraLarge:
-            .fraction(0.33)
-        default:
-            .fraction(0.45)
-        }
-    }
-
-    var seventy: PresentationDetent {
-        switch sizeCategory {
-        case .extraSmall, .small, .medium, .large, .extraLarge:
-            .fraction(0.7)
-        default:
-            .fraction(0.9)
+    func adaptive(_ detent: PresentationDetent) -> PresentationDetent {
+        switch detent {
+        case .fraction(0.25): .custom(QuarterDetent.self)
+        case .fraction(0.33): .custom(ThirdDetent.self)
+        case _ where isFolded: .large
+        case .medium: .custom(MediumDetent.self)
+        case .fraction(0.6): .custom(SixtyDetent.self)
+        case .fraction(0.7): .custom(SeventyDetent.self)
+        default: detent
         }
     }
 }
 
-extension SearchFieldPlacement {
-    enum DrawerDisplayMode { case automatic, always }
+private protocol AdaptiveDetent: CustomPresentationDetent {
+    static var fraction: CGFloat { get }
+    static var expandedFraction: CGFloat { get }
+}
 
-    static var drawerOrToolbar: SearchFieldPlacement {
-        // This used to be `.navigationBarDrawer(displayMode: .automatic)`
-        // but that started crashing in iOS 26.4
-        .toolbar
-    }
+extension AdaptiveDetent {
+    static func height(in context: Context) -> CGFloat? {
+        let isShortPhone = Platform.deviceType == .phone && context.maxDetentValue < 700
+        let expanded = context.dynamicTypeSize > .xLarge || isShortPhone
 
-    static func drawerOrToolbar(_ displayMode: DrawerDisplayMode) -> SearchFieldPlacement {
-        #if os(macOS)
-            return .toolbar
-        #else
-            return switch displayMode {
-            case .automatic: .navigationBarDrawer(displayMode: .automatic)
-            case .always: .navigationBarDrawer(displayMode: .always)
-            }
-        #endif
+        return context.maxDetentValue * (expanded ? expandedFraction : fraction)
     }
+}
+
+private struct QuarterDetent: AdaptiveDetent {
+    static let fraction: CGFloat = 0.25
+    static let expandedFraction: CGFloat = 0.35
+}
+
+private struct ThirdDetent: AdaptiveDetent {
+    static let fraction: CGFloat = 0.33
+    static let expandedFraction: CGFloat = 0.45
+}
+
+private struct MediumDetent: AdaptiveDetent {
+    static let fraction: CGFloat = 0.5
+    static let expandedFraction: CGFloat = 0.8
+}
+
+private struct SixtyDetent: AdaptiveDetent {
+    static let fraction: CGFloat = 0.6
+    static let expandedFraction: CGFloat = 0.9
+}
+
+private struct SeventyDetent: AdaptiveDetent {
+    static let fraction: CGFloat = 0.7
+    static let expandedFraction: CGFloat = 0.9
 }
 
 enum NavigationBarItemTitleDisplayMode {

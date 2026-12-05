@@ -18,9 +18,6 @@ struct MovieEditView: View {
 
     var body: some View {
         MovieForm(movie: $movie)
-            #if os(iOS)
-                .padding(.top, -20)
-            #endif
             .navigationTitle(movie.title)
             .safeNavigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -50,7 +47,7 @@ struct MovieEditView: View {
                     Task { await updateMovie() }
                 }
                 Button("Cancel", role: .cancel) {}
-            }.tint(nil)
+            }.untintedAlerts()
     }
 
     @ToolbarContentBuilder

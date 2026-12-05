@@ -1,5 +1,4 @@
 import SwiftUI
-import TipKit
 
 struct SeriesDetails: View {
     @Binding var series: Series
@@ -11,6 +10,7 @@ struct SeriesDetails: View {
     @Environment(AppSettings.self) var settings
     @Environment(SonarrInstance.self) var instance
     @Environment(\.deviceType) var deviceType
+    @Environment(\.isCompactPhone) var isCompactPhone
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -25,7 +25,7 @@ struct SeriesDetails: View {
                     .padding(.bottom)
             }
 
-            if deviceType == .phone && !series.exists {
+            if isCompactPhone && !series.exists {
                 actions
                     .padding(.bottom)
             }
@@ -58,7 +58,7 @@ struct SeriesDetails: View {
 
             Spacer()
         }
-        .onAppear {
+        .onChange(of: deviceType, initial: true) {
             descriptionTruncated = deviceType == .phone
         }
     }
@@ -86,6 +86,8 @@ struct SeriesDetails: View {
                 )
             }
         }
+        .animation(.snappy, value: series)
+        .animation(.snappy, value: nextEpisode)
     }
 
     var actions: some View {
@@ -97,7 +99,7 @@ struct SeriesDetails: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: deviceType == .phone ? .center : .leading)
+        .frame(maxWidth: .infinity, alignment: isCompactPhone ? .center : .leading)
     }
 
     var seriesActions: some View {
@@ -114,8 +116,6 @@ struct SeriesDetails: View {
             .actionButton()
             .actionButtonWidth()
             .allowsHitTesting(!instance.series.isWorking)
-            .onAppear(perform: triggerTipIfJustAdded)
-            .popoverTip(NoAutomaticSearchTip())
 
             ActionButtonSpacer()
         }
@@ -159,6 +159,7 @@ struct SeriesDetails: View {
                     }.buttonStyle(.plain)
                 }
             }
+            .animation(.snappy, value: series.seasons)
         } header: {
             Text("Seasons")
                 .font(.title2.bold())
@@ -169,16 +170,6 @@ struct SeriesDetails: View {
     var nextEpisode: Episode? {
         guard let nextAiring = series.nextAiring else { return nil }
         return instance.episodes.items.first { $0.airDateUtc == nextAiring }
-    }
-
-    func triggerTipIfJustAdded() {
-        Task {
-            try? await Task.sleep(for: .seconds(1))
-
-            if series.added.timeIntervalSinceNow > -30 {
-                await NoAutomaticSearchTip.mediaAdded.donate()
-            }
-        }
     }
 
     func dispatchSearch() async {

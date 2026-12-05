@@ -4,6 +4,7 @@ import TipKit
 struct MovieMetadataView: View {
     @Binding var movie: Movie
 
+    @Environment(AppSettings.self) private var settings
     @Environment(RadarrInstance.self) private var instance
 
     @State private var videoExpanded: Bool = false
@@ -14,13 +15,14 @@ struct MovieMetadataView: View {
 
     var body: some View {
         ScrollView {
-            Group {
+            VStack(alignment: .leading) {
                 files
                 history
             }
             .padding(.vertical)
-            .scenePadding(.horizontal)
+            .containerHorizontalMargins()
         }
+        .scrollContainerMargins()
         .navigationTitle(movie.title)
         .safeNavigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -67,7 +69,7 @@ struct MovieMetadataView: View {
         }
         .sheet(item: $fileSheet) { file in
             MediaFileSheet(file: file, runtime: movie.runtime)
-                .presentationDetents([.fraction(0.8)])
+                .presentationDetents(dynamic: [.fraction(0.8)])
                 .presentationBackground(.sheetBackground)
         }
     }
@@ -97,6 +99,7 @@ struct MovieMetadataView: View {
         }
         .sheet(item: $eventSheet) { event in
             MediaEventSheet(event: event)
+                .environment(settings)
                 .presentationDetents(
                     dynamic: event.eventType == .grabbed ? [.medium] : [.fraction(0.25)]
                 )
@@ -151,7 +154,7 @@ struct MovieFilesFile: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("This will permanently erase the movie file.")
-        }.tint(nil)
+        }.untintedAlerts()
     }
 
     func deleteFile() async {

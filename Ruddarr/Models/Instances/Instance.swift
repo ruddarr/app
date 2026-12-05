@@ -160,11 +160,15 @@ enum InstanceType: String, Identifiable, CaseIterable, Codable {
     case chaptarr = "Chaptarr"
     var id: Self { self }
 
-    var apiPath: String {
+    var apiVersion: String {
         switch self {
-        case .radarr, .sonarr: "/api/v3"
-        case .chaptarr: "/api/v1"
+        case .radarr, .sonarr: "v3"
+        case .chaptarr: "v1"
         }
+    }
+
+    var apiPath: String {
+        "/api/\(apiVersion)"
     }
 }
 

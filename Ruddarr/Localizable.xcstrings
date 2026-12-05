@@ -34,16 +34,6 @@
         }
       }
     },
-    "%@ does not start an automatic search when adding media, but you can." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ does not start an automatic search when adding media, but you can."
-          }
-        }
-      }
-    },
     "%@ free" : {
       "comment" : "%@ = Available disk space",
       "localizations" : {
@@ -459,8 +449,7 @@
         }
       }
     },
-    "Add Book" : {
-    },
+    "Add Book" : {},
     "Add Exclusion" : {
       "localizations" : {
         "en" : {
@@ -1039,26 +1028,19 @@
         }
       }
     },
-    "Book" : {
-    },
+    "Book" : {},
     "Book Converted" : {
       "comment" : "Title of history event type"
     },
     "Book Deleted" : {
       "comment" : "Title of history event type"
     },
-    "Book file conversion failed." : {
-    },
-    "Book file metadata tags were updated." : {
-    },
-    "Book file was converted." : {
-    },
-    "Book file was renamed." : {
-    },
-    "Book has no files." : {
-    },
-    "Book has no history." : {
-    },
+    "Book file conversion failed." : {},
+    "Book file metadata tags were updated." : {},
+    "Book file was converted." : {},
+    "Book file was renamed." : {},
+    "Book has no files." : {},
+    "Book has no history." : {},
     "Book Imported" : {
       "comment" : "Title of history event type"
     },
@@ -1068,8 +1050,7 @@
     "Book Retagged" : {
       "comment" : "Title of history event type"
     },
-    "Book Search Queued" : {
-    },
+    "Book Search Queued" : {},
     "Books" : {
       "comment" : "Localized name of Apple's Books app\nPlural. Tab/sidebar menu item",
       "localizations" : {
@@ -1175,8 +1156,7 @@
         }
       }
     },
-    "Clear Filter" : {
-    },
+    "Clear Filter" : {},
     "Clear Filters" : {
       "localizations" : {
         "en" : {
@@ -1379,6 +1359,16 @@
         }
       }
     },
+    "Custom Filters" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom Filters"
+          }
+        }
+      }
+    },
     "Custom Format" : {
       "localizations" : {
         "en" : {
@@ -1417,6 +1407,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Custom Score"
+          }
+        }
+      }
+    },
+    "Cutoff Unmet" : {
+      "comment" : "Series search option",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutoff Unmet"
           }
         }
       }
@@ -1657,6 +1658,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Displayed storage reflects the available and total disk space."
+          }
+        }
+      }
+    },
+    "Do you come here often?" : {
+      "comment" : "Release search taunt",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you come here often?"
+          }
+        }
+      }
+    },
+    "Don't look away." : {
+      "comment" : "Release search taunt",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't look away."
           }
         }
       }
@@ -2043,8 +2066,7 @@
         }
       }
     },
-    "File was not found on disk so it was unlinked from the book in the database." : {
-    },
+    "File was not found on disk so it was unlinked from the book in the database." : {},
     "File was not found on disk so it was unlinked from the episode in the database." : {
       "localizations" : {
         "en" : {
@@ -2141,6 +2163,17 @@
     },
     "Format" : {
       "comment" : "Audiobook or eBook"
+    },
+    "Forced" : {
+      "comment" : "Subtitles shown only for foreign dialogue and on-screen text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forced"
+          }
+        }
+      }
     },
     "Framerate" : {
       "comment" : "Video frame rate",
@@ -2493,6 +2526,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Information"
+          }
+        }
+      }
+    },
+    "Inhale 4. Hold 4. Exhale 4. Hold 4." : {
+      "comment" : "Release search taunt",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhale 4. Hold 4. Exhale 4. Hold 4."
           }
         }
       }
@@ -2931,12 +2975,23 @@
       }
     },
     "Missing" : {
-      "comment" : "(Single word) Episode state label\nMedia grid filter\nState of media item",
+      "comment" : "(Single word) Episode state label\nMedia grid filter\nSeries search option\nState of media item",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Missing"
+          }
+        }
+      }
+    },
+    "Missing & Cutoff Unmet" : {
+      "comment" : "Series search option",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missing & Cutoff Unmet"
           }
         }
       }
@@ -3022,6 +3077,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Monochrome"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
           }
         }
       }
@@ -3219,6 +3284,16 @@
         }
       }
     },
+    "Multi-Season Pack" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multi-Season Pack"
+          }
+        }
+      }
+    },
     "Multilingual" : {
       "localizations" : {
         "en" : {
@@ -3294,20 +3369,8 @@
         }
       }
     },
-    "No Automatic Search" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Automatic Search"
-          }
-        }
-      }
-    },
-    "No Books Match" : {
-    },
-    "No books match the selected format and filter." : {
-    },
+    "No Books Match" : {},
+    "No books match the selected format and filter." : {},
     "No Events" : {
       "localizations" : {
         "en" : {
@@ -3480,7 +3543,7 @@
       }
     },
     "None" : {
-      "comment" : "Movie monitoring option\nSeries monitoring option",
+      "comment" : "Movie monitoring option\nSeries monitoring option\nSeries search option",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4822,6 +4885,17 @@
         }
       }
     },
+    "SDH" : {
+      "comment" : "Subtitles for the deaf and hard of hearing",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SDH"
+          }
+        }
+      }
+    },
     "Search" : {
       "comment" : "Source of the release",
       "localizations" : {
@@ -5168,8 +5242,7 @@
         }
       }
     },
-    "Some files were imported, others were not." : {
-    },
+    "Some files were imported, others were not." : {},
     "Some releases are hidden by the selected filters." : {
       "localizations" : {
         "en" : {
@@ -5238,6 +5311,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standard"
+          }
+        }
+      }
+    },
+    "Start Search" : {
+      "comment" : "Label of option to start a search after adding a movie or series",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Search"
           }
         }
       }
@@ -5431,12 +5515,34 @@
         }
       }
     },
+    "The book was better. And faster." : {
+      "comment" : "Release search taunt",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The book was better. And faster."
+          }
+        }
+      }
+    },
     "The credentials will be encoded and added as an \"Authorization\" header." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The credentials will be encoded and added as an \"Authorization\" header."
+          }
+        }
+      }
+    },
+    "The indexers would like you to say please." : {
+      "comment" : "Release search taunt",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The indexers would like you to say please."
           }
         }
       }
@@ -5471,6 +5577,17 @@
         }
       }
     },
+    "This was more fun with elevator music." : {
+      "comment" : "Release search taunt",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This was more fun with elevator music."
+          }
+        }
+      }
+    },
     "This will permanently erase all episode files of this season." : {
       "localizations" : {
         "en" : {
@@ -5481,8 +5598,7 @@
         }
       }
     },
-    "This will permanently erase the book file." : {
-    },
+    "This will permanently erase the book file." : {},
     "This will permanently erase the episode file." : {
       "localizations" : {
         "en" : {
@@ -5581,6 +5697,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Translate the App"
+          }
+        }
+      }
+    },
+    "Triple tap to wait in silence." : {
+      "comment" : "Release search taunt",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triple tap to wait in silence."
           }
         }
       }
@@ -5700,6 +5827,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unknown event."
+          }
+        }
+      }
+    },
+    "Unmonitor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unmonitor"
           }
         }
       }
@@ -6067,6 +6204,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yesterday"
+          }
+        }
+      }
+    },
+    "Your popcorn is getting cold." : {
+      "comment" : "Release search taunt",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your popcorn is getting cold."
           }
         }
       }

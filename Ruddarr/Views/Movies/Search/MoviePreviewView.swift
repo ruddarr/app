@@ -18,9 +18,10 @@ struct MoviePreviewView: View {
         ScrollView {
             MovieDetails(movie: movie)
                 .padding(.top)
-                .scenePadding(.horizontal)
+                .containerHorizontalMargins()
                 .environment(settings)
         }
+        .scrollContainerMargins()
         .safeNavigationBarTitleDisplayMode(.inline)
         .toolbar {
             toolbarNextButton
@@ -32,7 +33,7 @@ struct MoviePreviewView: View {
             Button("OK") { instance.movies.error = nil }
         } message: { error in
             Text(error.recoverySuggestionFallback)
-        }.tint(nil)
+        }.untintedAlerts()
         .sheet(isPresented: $presentingForm) {
             NavigationStack {
                 MovieForm(movie: $movie)
@@ -43,7 +44,10 @@ struct MoviePreviewView: View {
                     #if os(iOS)
                         .padding(.top, -25)
                     #endif
+                    .horizontalToolbarOnly()
             }
+            .environment(instance)
+            .environment(settings)
             .presentationDetents(dynamic: [deviceType == .phone ? .medium : .large])
             .presentationBackground(.sheetBackground)
         }
@@ -130,6 +134,11 @@ struct MoviePreviewView: View {
         ])
 
         maybeAskForReview()
+
+        if movie.monitored, movie.addOptions?.searchForMovie == true {
+            try? await Task.sleep(for: .seconds(1))
+            dependencies.toast.show(.movieSearchQueued)
+        }
     }
 }
 

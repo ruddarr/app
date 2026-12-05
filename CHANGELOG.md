@@ -8,18 +8,75 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Added
 - Added support for Chaptarr instances
+- Option to search right after adding a movie or series
+
+### Fixed
+- Fixed buttons ignoring the theme color on macOS
+- Fixed cramped Delete and Edit buttons on macOS
+- Sort custom filters alphabetically
+
+## 2.2.0 - 2026-11-30
+### Added
+- Added support for Custom Filters
+- Support modern audio and subtitle tracks
+- Support Sonarr multi-season packs
+- Show the Subtitles flag and icon on Sonarr releases
+- Show release details for failed and ignored history events
+- Show when a release was previously grabbed or failed
+- Improved x265, H.266, VC1 and VVC codec replacements
+- Open the exact movie on Letterboxd instead of a search
 
 ### Changed
+- Faster searching in large movie and series libraries
+- Show filter, sort and instance buttons together on folded iPhone Duo
+- Various layout refinements for macOS
+
 ### Fixed
+- Fixed a freeze when opening some movies and series on iPhone
+- Fixed movie root folder showing as unknown in the calendar
+- Fixed History skipping a page after refreshing or changing the event type
+
+## 2.1.2 - 2026-11-02
+### Fixed
+- Hide Indexer and Quality filters until search finished
+- Fixed grids not scrolling to the end on iOS 27.1 and later
+- Fixed the color of active filter badges  
+- Fixed crash when downloading a release using the search field
+
+## 2.1.1 - 2026-10-29
+### Changed
+- Various layout refinements for iPhone Duo
+- Show size on disk in media details when it fits
+- Use the system button style for action buttons on iOS
+
+### Fixed
+- Prevent a rare crash on iOS 26 when the library grid changes
+- Prevent a rare crash when opening sheets and detail screens
+
+## 2.1.0 - 2026-10-23
+### Added
+- Support iPhone Duo
+- Monitor and delete movies and series from the library context menu
+
+### Changed
+- Adapt sheet heights to shorter displays
+- Improved toast and search field placement
+- Improved sidebar on iPadOS
+- Animate rows being added on movie and series details
+
+### Fixed
+- Dismiss release search screen when search fails
+- Drop the decimal when a queue task reaches 100%
+- Prevent deleted queue tasks from reappearing during refreshes
+- Prevent a crash while checking instance connections in Settings
 
 ## 2.0.1 - 2026-08-19
-### Added
 ### Changed
-- Deleted tasks remaining in the queue until the next refresh
-- Collapse descriptions when tapping again
+- Collapse descriptions when tapping them again
+- Remove deleted tasks from queue instantaneously 
 
 ### Fixed
-- Fixed a false connection failure when during cold start
+- Fixed a false connection failure during cold start
 - Fixed a stale movie files being shown after a successful refresh
 
 ## 2.0.0 - 2026-08-12
