@@ -22,7 +22,7 @@ extension ChaptarrAPI {
                 .init(name: "include", value: "author"),
             ]
 
-            if query.includeUnmonitored { items.append(.init(name: "includeUnmonitored", value: "true")) }
+            if query.library { items.append(.init(name: "library", value: "true")) }
             if let monitored = query.monitored { items.append(.init(name: "monitored", value: String(monitored))) }
             if let downloaded = query.downloaded { items.append(.init(name: "downloaded", value: String(downloaded))) }
             if let missing = query.missing { items.append(.init(name: "missing", value: String(missing))) }
@@ -109,9 +109,10 @@ extension ChaptarrAPI {
 
             return try await API.request(url: url, instance: instance)
         }, calendar: { start, end, instance in
+            // `unmonitored=true` would return every tracked author's upcoming books, not only the library
             let url = try await instance.apiURL("calendar")
                 .appending(queryItems: [
-                    .init(name: "unmonitored", value: "true"),
+                    .init(name: "unmonitored", value: "false"),
                     .init(name: "includeAuthor", value: "true"),
                     .init(name: "start", value: start.formatted(.iso8601)),
                     .init(name: "end", value: end.formatted(.iso8601)),

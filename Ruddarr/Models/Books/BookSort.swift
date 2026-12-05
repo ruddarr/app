@@ -5,7 +5,7 @@ struct BookQuery: Equatable, Sendable {
     var sortKey: String
     var sortDirection: String
     var mediaType: String
-    var includeUnmonitored: Bool = false
+    var library: Bool = false
     var monitored: Bool?
     var downloaded: Bool?
     var missing: Bool?
@@ -24,11 +24,12 @@ struct BookSort: Hashable {
             mediaType: mediaType.rawValue
         )
 
+        // Chaptarr tracks every book by every author, the library is books that are monitored or have files
         switch filter {
-        case .all: query.includeUnmonitored = true
+        case .all: query.library = true
         case .monitored: query.monitored = true
-        case .unmonitored: query.monitored = false
-        case .downloaded: query.includeUnmonitored = true; query.downloaded = true
+        case .unmonitored: query.library = true; query.monitored = false
+        case .downloaded: query.library = true; query.downloaded = true
         case .missing: query.missing = true
         }
 
@@ -49,11 +50,11 @@ struct BookSort: Hashable {
 
         return switch filter {
         case .all:
-            true
+            book.monitored || book.hasFiles
         case .monitored:
             book.monitored
         case .unmonitored:
-            !book.monitored
+            !book.monitored && book.hasFiles
         case .downloaded:
             book.hasFiles
         case .missing:
