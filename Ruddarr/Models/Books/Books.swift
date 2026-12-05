@@ -68,6 +68,8 @@ class Books {
         case fetch(BookSort)
         case fetchAuthors
         case fetchAuthorBooks(Int)
+        case updateAuthor(Author, AuthorSettings, BookSort.BookMediaType, Bool)
+        case deleteAuthor(Author, Bool, Bool)
         case get(Book)
         case add(Book)
         case delete(Book, Bool, Bool)
@@ -141,6 +143,16 @@ class Books {
 
     func fetchAuthorBooks(_ authorId: Int) async -> Bool {
         await request(.fetchAuthorBooks(authorId))
+    }
+
+    func updateAuthor(
+        _ author: Author, _ settings: AuthorSettings, _ mediaType: BookSort.BookMediaType, moveFiles: Bool = false
+    ) async -> Bool {
+        await request(.updateAuthor(author, settings, mediaType, moveFiles))
+    }
+
+    func deleteAuthor(_ author: Author, addExclusion: Bool, deleteFiles: Bool) async -> Bool {
+        await request(.deleteAuthor(author, addExclusion, deleteFiles))
     }
 
     func series(_ authorId: Int) -> [BookSeries]? {
@@ -283,6 +295,22 @@ class Books {
             authorItems = try await dependencies.api.chaptarr.authorBooks(authorId, instance)
                 .filter { $0.monitored || $0.hasFiles }
                 .sorted { ($0.releaseDate ?? .distantFuture) < ($1.releaseDate ?? .distantFuture) }
+
+        case .updateAuthor(let author, let settings, let mediaType, let moveFiles):
+            let body = AuthorEditorResource(authorId: author.id, settings: settings, mediaType: mediaType, moveFiles: moveFiles)
+            _ = try await dependencies.api.chaptarr.updateAuthor(body, instance)
+            try await performOperation(.fetchAuthors)
+
+        case .deleteAuthor(let author, let addExclusion, let deleteFiles):
+            let body = AuthorDeleteResource(authorIds: [author.id], deleteFiles: deleteFiles, addImportListExclusion: addExclusion)
+            _ = try await dependencies.api.chaptarr.deleteAuthor(body, instance)
+
+            let count = items.count
+            authors.removeAll { $0.id == author.id }
+            items.removeAll { $0.authorId == author.id }
+            cachedItems.removeAll { $0.authorId == author.id }
+            itemsCount -= count - items.count
+            cachedSeries[author.id] = nil
 
         case .get(let book):
             let item = try await dependencies.api.chaptarr.book(book.id, instance)

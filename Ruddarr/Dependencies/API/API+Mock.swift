@@ -345,6 +345,14 @@ extension ChaptarrAPI {
             try await Task.sleep(for: .seconds(1))
 
             return books.filter { $0.authorId == authorId }
+        }, updateAuthor: { _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return API.Empty()
+        }, deleteAuthor: { _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return API.Empty()
         }, files: { _, _ in
             try await Task.sleep(for: .seconds(1))
 

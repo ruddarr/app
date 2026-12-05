@@ -8,6 +8,8 @@ enum InstanceCommand {
     case episodeSearch(_ ids: [Episode.ID])
 
     case refreshBook(_ book: Book.ID)
+    case refreshAuthor(_ author: Author.ID)
+    case authorSearch(_ author: Author.ID)
     case bookSearch(_ ids: [Book.ID])
 
     case refreshDownloads
@@ -30,6 +32,10 @@ enum InstanceCommand {
             SonarrPayload(name: "EpisodeSearch", episodeIds: ids)
         case .refreshBook(let book):
             ChaptarrPayload(name: "RefreshBook", bookId: book)
+        case .refreshAuthor(let author):
+            ChaptarrPayload(name: "RefreshAuthor", authorId: author)
+        case .authorSearch(let author):
+            ChaptarrPayload(name: "AuthorSearch", authorId: author)
         case .bookSearch(let ids):
             ChaptarrPayload(name: "BookSearch", bookIds: ids)
         case .refreshDownloads:
@@ -73,11 +79,13 @@ enum InstanceCommand {
 
     struct ChaptarrPayload: Payload {
         let name: String
+        let authorId: Int?
         let bookId: Int?
         let bookIds: [Int]?
 
-        init(name: String, bookId: Int? = nil, bookIds: [Int]? = nil) {
+        init(name: String, authorId: Int? = nil, bookId: Int? = nil, bookIds: [Int]? = nil) {
             self.name = name
+            self.authorId = authorId
             self.bookId = bookId
             self.bookIds = bookIds
         }

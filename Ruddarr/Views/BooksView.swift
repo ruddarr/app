@@ -7,6 +7,7 @@ enum BooksPath: Hashable {
     case releases(Book.ID)
     case editions(Book.ID)
     case author(Int)
+    case editAuthor(Int)
     case metadata(Book.ID)
 }
 

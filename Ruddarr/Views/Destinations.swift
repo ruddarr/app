@@ -97,6 +97,8 @@ struct SeriesDestination: View {
 struct BooksDestination: View {
     var path: BooksPath
 
+    @AppStorage("bookSort", store: dependencies.store) private var sort: BookSort = .init()
+
     @Environment(AppSettings.self) private var settings
     @Environment(ChaptarrInstance.self) private var instance
 
@@ -126,6 +128,12 @@ struct BooksDestination: View {
         case .author(let id):
             if let author = instance.books.authors.first(where: { $0.id == id }) {
                 AuthorView(author: author)
+                    .environment(instance)
+                    .environment(settings)
+            }
+        case .editAuthor(let id):
+            if let author = instance.books.authors.first(where: { $0.id == id }) {
+                AuthorEditView(author: author, mediaType: sort.mediaType)
                     .environment(instance)
                     .environment(settings)
             }

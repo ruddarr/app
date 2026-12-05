@@ -7,9 +7,13 @@ struct AuthorView: View {
 
     @State private var overview: String = ""
     @State private var fetched: Bool = false
+    @State private var togglingMonitor: Bool = false
+    @State private var showEditForm: Bool = false
+    @State private var showDeleteConfirmation: Bool = false
 
     @Environment(AppSettings.self) private var settings
     @Environment(ChaptarrInstance.self) private var instance
+    @Environment(\.deviceType) private var deviceType
 
     var body: some View {
         ScrollView {
@@ -38,6 +42,29 @@ struct AuthorView: View {
             .scenePadding(.horizontal)
         }
         .safeNavigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            toolbarMonitorButton
+            toolbarMenu
+        }
+        .sensoryAlert(
+            isPresented: instance.books.errorBinding,
+            error: instance.books.error
+        ) { _ in
+            Button("OK") { instance.books.error = nil }
+        } message: { error in
+            Text(error.recoverySuggestionFallback)
+        }.tint(nil)
+        .sheet(isPresented: $showDeleteConfirmation) {
+            MediaDeleteSheet(label: "Delete Author") { exclude, delete in
+                Task {
+                    await deleteAuthor(exclude: exclude, delete: delete)
+                    showDeleteConfirmation = false
+                }
+            }
+            .environment(settings)
+            .presentationDetents(dynamic: [deviceType == .phone ? .fraction(0.33) : .medium])
+            .presentationBackground(.sheetBackground)
+        }
         .task(id: author.overview) {
             // HTML decoding spins a run loop, so it must not happen while rendering
             overview = author.overview?.htmlDecoded ?? ""
@@ -57,6 +84,105 @@ struct AuthorView: View {
                 ContentUnavailableView("No Books Match", systemImage: "books.vertical")
             }
         }
+    }
+
+    @ToolbarContentBuilder
+    var toolbarMonitorButton: some ToolbarContent {
+        ToolbarItem(placement: .automatic) {
+            Button {
+                Task { await toggleMonitor() }
+            } label: {
+                ToolbarMonitorButton(monitored: author.settings(sort.mediaType).monitored, loading: togglingMonitor)
+            }
+            .allowsHitTesting(!togglingMonitor)
+            #if os(iOS)
+                .buttonStyle(.plain)
+            #endif
+        }
+    }
+
+    @ToolbarContentBuilder
+    var toolbarMenu: some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            Menu {
+                Section {
+                    Button("Refresh", systemImage: "arrow.triangle.2.circlepath") {
+                        Task { await command(.refreshAuthor(author.id), toast: .refreshQueued) }
+                    }
+
+                    Button("Search Monitored", systemImage: "magnifyingglass") {
+                        Task { await command(.authorSearch(author.id), toast: .monitoredSearchQueued) }
+                    }
+                }
+
+                Section {
+                    editAction
+
+                    Button("Delete", systemImage: "trash", role: .destructive) {
+                        showDeleteConfirmation = true
+                    }.tint(.red)
+                }
+            } label: {
+                ToolbarActionButton()
+            }
+            .tint(.primary)
+            .menuIndicator(.hidden)
+            #if os(macOS)
+                .sheet(isPresented: $showEditForm) {
+                    NavigationStack {
+                        AuthorEditView(author: author, mediaType: sort.mediaType)
+                            .environment(instance)
+                            .environment(settings)
+                            .toolbar {
+                                ToolbarItem(placement: .cancellationAction) {
+                                    Button("Close") { showEditForm = false }
+                                        .tint(.primary)
+                                }
+                            }
+                    }
+                }
+            #endif
+        }
+    }
+
+    var editAction: some View {
+        #if os(macOS)
+            Button("Edit", systemImage: "pencil") {
+                showEditForm = true
+            }
+        #else
+            NavigationLink(value: BooksPath.editAuthor(author.id)) {
+                Label("Edit", systemImage: "pencil")
+            }
+        #endif
+    }
+
+    func toggleMonitor() async {
+        togglingMonitor = true
+        defer { togglingMonitor = false }
+
+        var changes = author.settings(sort.mediaType)
+        changes.monitored.toggle()
+
+        guard await instance.books.updateAuthor(author, changes, sort.mediaType) else { return }
+
+        dependencies.toast.show(changes.monitored ? .monitored : .unmonitored)
+    }
+
+    func command(_ command: InstanceCommand, toast: Toast.PresetMessage) async {
+        guard await instance.books.command(command) else { return }
+
+        dependencies.toast.show(toast)
+    }
+
+    func deleteAuthor(exclude: Bool, delete: Bool) async {
+        guard await instance.books.deleteAuthor(author, addExclusion: exclude, deleteFiles: delete) else { return }
+
+        if !dependencies.router.booksPath.isEmpty {
+            dependencies.router.booksPath.removeLast()
+        }
+
+        dependencies.toast.show(.authorDeleted)
     }
 
     var books: [Book] {

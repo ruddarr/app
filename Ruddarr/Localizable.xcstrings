@@ -915,6 +915,7 @@
     "Author" : {
       "comment" : "Media grid sorting"
     },
+    "Author Deleted" : {},
     "Authors" : {},
     "Automatic" : {
       "comment" : "Appearance that adapts to the system",
@@ -1479,6 +1480,7 @@
         }
       }
     },
+    "Delete Author" : {},
     "Delete Book" : {},
     "Delete File" : {
       "localizations" : {
@@ -3107,6 +3109,7 @@
         }
       }
     },
+    "Move the author files to \"%@\"?" : {},
     "Move the movie files to \"%@\"?" : {
       "localizations" : {
         "en" : {
@@ -3335,6 +3338,7 @@
         }
       }
     },
+    "New Books" : {},
     "New Seasons" : {
       "localizations" : {
         "en" : {
