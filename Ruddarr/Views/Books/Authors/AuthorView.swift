@@ -207,3 +207,13 @@ struct AuthorView: View {
         }
     }
 }
+
+#Preview {
+    let authors: [Author] = PreviewData.load(name: "authors")
+
+    NavigationStack {
+        AuthorView(author: authors.first { $0.id == 100 } ?? authors[0])
+    }
+    .withChaptarrInstance()
+    .withAppState()
+}

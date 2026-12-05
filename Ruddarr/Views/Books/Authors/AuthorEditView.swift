@@ -151,3 +151,13 @@ struct AuthorEditView: View {
         dismiss()
     }
 }
+
+#Preview {
+    let authors: [Author] = PreviewData.load(name: "authors")
+
+    NavigationStack {
+        AuthorEditView(author: authors[0], mediaType: .audiobook)
+    }
+    .withChaptarrInstance()
+    .withAppState()
+}

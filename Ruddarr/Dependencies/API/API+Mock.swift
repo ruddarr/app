@@ -326,7 +326,7 @@ extension ChaptarrAPI {
         }, releases: { _, _ in
             try await Task.sleep(for: .seconds(2))
 
-            return []
+            return loadPreviewData(filename: "book-releases")
         }, book: { bookId, _ in
             let books: [Book] = loadPreviewData(filename: "books")
             try await Task.sleep(for: .seconds(1))
@@ -339,7 +339,7 @@ extension ChaptarrAPI {
         }, authors: { _ in
             try await Task.sleep(for: .seconds(1))
 
-            return []
+            return loadPreviewData(filename: "authors")
         }, authorBooks: { authorId, _ in
             let books: [Book] = loadPreviewData(filename: "books")
             try await Task.sleep(for: .seconds(1))
@@ -360,7 +360,7 @@ extension ChaptarrAPI {
         }, editions: { _, _ in
             try await Task.sleep(for: .seconds(1))
 
-            return []
+            return loadPreviewData(filename: "book-editions")
         }, selectEdition: { _, _, _ in
             try await Task.sleep(for: .seconds(1))
 

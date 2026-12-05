@@ -274,6 +274,7 @@ class Books {
         }
     }
 
+    // swiftlint:disable:next cyclomatic_complexity
     private func performOperation(_ operation: Operation) async throws {
         switch operation {
         case .fetch(let sort):

@@ -117,3 +117,11 @@ struct AuthorPoster: View {
         }
     }
 }
+
+#Preview {
+    NavigationStack {
+        AuthorsView(mediaType: .audiobook)
+    }
+    .withChaptarrInstance()
+    .withAppState()
+}

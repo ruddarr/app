@@ -58,7 +58,6 @@ struct ChaptarrAPI: Sendable {
     var search: @Sendable (_ instance: Instance, _ term: String) async throws -> [Book]
     var lookup: @Sendable (_ instance: Instance, _ query: String) async throws -> [Book]
     var releases: @Sendable (Book.ID, Instance) async throws -> [BookRelease]
-
     var book: @Sendable (Book.ID, Instance) async throws -> Book
     var series: @Sendable (Int, Instance) async throws -> [BookSeries]
     var authors: @Sendable (Instance) async throws -> [Author]
@@ -73,7 +72,6 @@ struct ChaptarrAPI: Sendable {
     var monitor: @Sendable ([Book.ID], Bool, Instance) async throws -> API.Empty
     var delete: @Sendable (Book, Bool, Bool, Instance) async throws -> API.Empty
     var deleteFile: @Sendable (BookFile, Instance) async throws -> API.Empty
-
     var metadataProfiles: @Sendable (Instance) async throws -> [InstanceMetadataProfile]
 
     var calendar: @Sendable (Date, Date, Instance) async throws -> [Book]
