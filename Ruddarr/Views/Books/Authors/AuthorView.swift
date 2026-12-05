@@ -27,12 +27,14 @@ struct AuthorView: View {
                         .textSelection(.enabled)
                 }
 
-                if !fetched {
-                    Loading()
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 48)
-                } else if books.isEmpty {
-                    ContentUnavailableView("No Books Match", systemImage: "books.vertical")
+                if books.isEmpty {
+                    if fetched {
+                        ContentUnavailableView("No Books Match", systemImage: "books.vertical")
+                    } else {
+                        Loading()
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 48)
+                    }
                 }
 
                 MediaGrid(items: books, style: settings.grid) { book in

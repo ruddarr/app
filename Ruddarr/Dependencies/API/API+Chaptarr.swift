@@ -64,7 +64,17 @@ extension ChaptarrAPI {
             let url = try await instance.apiURL("book")
                 .appending(queryItems: [.init(name: "authorId", value: String(authorId))])
 
+            // `/book?authorId=` doesn't embed the author, which the book screen needs for the root folder
+            let authorURL = try await instance.apiURL("author").appending(path: String(authorId))
+            async let author: BookAuthor = API.request(url: authorURL, instance: instance)
+
             var books: [Book] = try await API.request(url: url, instance: instance, timeout: .slow)
+            let fetchedAuthor = try await author
+
+            for index in books.indices {
+                books[index].attach(author: fetchedAuthor)
+            }
+
             books.stamp(instance.id)
             return books
         }, updateAuthor: { body, instance in
