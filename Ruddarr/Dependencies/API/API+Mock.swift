@@ -349,6 +349,10 @@ extension ChaptarrAPI {
             try await Task.sleep(for: .seconds(1))
 
             return API.Empty()
+        }, delete: { _, _, _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return API.Empty()
         }, deleteFile: { _, _ in
             try await Task.sleep(for: .seconds(1))
 

@@ -82,6 +82,7 @@ extension Toast {
         case bookSearchQueued
         case monitoredSearchQueued
         case movieDeleted
+        case bookDeleted
         case seriesDeleted
         case seasonDeleted
         case fileDeleted
@@ -115,6 +116,8 @@ extension Toast {
             notice(text: String(localized: "Monitored Search Queued"), icon: "checkmark.circle.fill")
         case .movieDeleted:
             notice(text: String(localized: "Movie Deleted"), icon: "checkmark.circle.fill")
+        case .bookDeleted:
+            notice(text: String(localized: "Book Deleted"), icon: "checkmark.circle.fill")
         case .seriesDeleted:
             notice(text: String(localized: "Series Deleted"), icon: "checkmark.circle.fill")
         case .seasonDeleted:

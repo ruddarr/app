@@ -65,6 +65,7 @@ class Books {
         case fetch(BookSort)
         case get(Book)
         case add(Book)
+        case delete(Book, Bool, Bool)
         case command(InstanceCommand)
     }
 
@@ -147,6 +148,10 @@ class Books {
 
     func add(_ book: Book) async -> Bool {
         await request(.add(book))
+    }
+
+    func delete(_ book: Book, addExclusion: Bool, deleteFiles: Bool) async -> Bool {
+        await request(.delete(book, addExclusion, deleteFiles))
     }
 
     func command(_ command: InstanceCommand) async -> Bool {
@@ -260,6 +265,14 @@ class Books {
             items.append(added)
             itemsCount = items.count
             cachedSeries[added.authorId] = nil
+
+        case .delete(let book, let addExclusion, let deleteFiles):
+            _ = try await dependencies.api.chaptarr.delete(book, addExclusion, deleteFiles, instance)
+
+            items.removeAll { $0.id == book.id }
+            cachedItems.removeAll { $0.id == book.id }
+            itemsCount -= 1
+            cachedSeries[book.authorId] = nil
 
         case .command(let command):
             _ = try await dependencies.api.instance.command(command, instance)

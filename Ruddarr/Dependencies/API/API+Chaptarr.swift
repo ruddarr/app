@@ -73,6 +73,15 @@ extension ChaptarrAPI {
             let body = BooksMonitorResource(bookIds: ids, monitored: monitored)
 
             return try await API.request(method: .put, url: url, body: body, instance: instance)
+        }, delete: { book, addExclusion, deleteFiles, instance in
+            let url = try await instance.apiURL("book")
+                .appending(path: String(book.id))
+                .appending(queryItems: [
+                    .init(name: "deleteFiles", value: deleteFiles ? "true" : "false"),
+                    .init(name: "addImportListExclusion", value: addExclusion ? "true" : "false"),
+                ])
+
+            return try await API.request(method: .delete, url: url, instance: instance)
         }, deleteFile: { file, instance in
             let url = try await instance.apiURL("bookfile")
                 .appending(path: String(file.id))

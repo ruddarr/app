@@ -9,10 +9,12 @@ struct BookView: View {
     @State var seriesExpanded: Bool = false
     @State private var descriptionTruncated = true
     @State private var togglingMonitor: Bool = false
+    @State private var showDeleteConfirmation = false
 
     @Environment(AppSettings.self) var settings
     @Environment(ChaptarrInstance.self) var instance
     @Environment(\.deviceType) var deviceType
+    @Environment(\.inCalendarSheet) private var inCalendarSheet
 
     var body: some View {
         ScrollView {
@@ -76,6 +78,17 @@ struct BookView: View {
         } message: { error in
             Text(error.recoverySuggestionFallback)
         }.tint(nil)
+        .sheet(isPresented: $showDeleteConfirmation) {
+            MediaDeleteSheet(label: "Delete Book") { exclude, delete in
+                Task {
+                    await deleteBook(exclude: exclude, delete: delete)
+                    showDeleteConfirmation = false
+                }
+            }
+            .environment(settings)
+            .presentationDetents(dynamic: [deviceType == .phone ? .fraction(0.33) : .medium])
+            .presentationBackground(.sheetBackground)
+        }
     }
 
     @ToolbarContentBuilder
@@ -106,12 +119,26 @@ struct BookView: View {
                 Section {
                     BookLinks(book: book)
                 }
+
+                if book.exists {
+                    Section {
+                        if inCalendarSheet == nil {
+                            deleteAction
+                        }
+                    }
+                }
             } label: {
                 ToolbarActionButton()
             }
             .tint(.primary)
             .menuIndicator(.hidden)
         }
+    }
+
+    var deleteAction: some View {
+        Button("Delete", systemImage: "trash", role: .destructive) {
+            showDeleteConfirmation = true
+        }.tint(.red)
     }
 
     var refreshAction: some View {
@@ -129,6 +156,16 @@ struct BookView: View {
             try? await Task.sleep(for: .seconds(3))
             _ = await instance.books.get(book)
         }
+    }
+
+    func deleteBook(exclude: Bool, delete: Bool) async {
+        guard await instance.books.delete(book, addExclusion: exclude, deleteFiles: delete) else { return }
+
+        if !dependencies.router.booksPath.isEmpty {
+            dependencies.router.booksPath.removeLast()
+        }
+
+        dependencies.toast.show(.bookDeleted)
     }
 
     func toggleMonitor() async {

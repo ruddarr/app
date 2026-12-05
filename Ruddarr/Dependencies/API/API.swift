@@ -64,6 +64,7 @@ struct ChaptarrAPI: Sendable {
     var history: @Sendable (Int, Book.ID, Instance) async throws -> [MediaHistoryEvent]
     var add: @Sendable (Book, Instance) async throws -> Book
     var monitor: @Sendable ([Book.ID], Bool, Instance) async throws -> API.Empty
+    var delete: @Sendable (Book, Bool, Bool, Instance) async throws -> API.Empty
     var deleteFile: @Sendable (BookFile, Instance) async throws -> API.Empty
 
     var metadataProfiles: @Sendable (Instance) async throws -> [InstanceMetadataProfile]

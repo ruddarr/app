@@ -1476,6 +1476,7 @@
         }
       }
     },
+    "Delete Book" : {},
     "Delete File" : {
       "localizations" : {
         "en" : {
