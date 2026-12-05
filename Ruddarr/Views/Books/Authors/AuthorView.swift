@@ -193,7 +193,7 @@ struct AuthorView: View {
     }
 
     var books: [Book] {
-        instance.books.authorItems.filter(sort.mediaType.matches)
+        instance.books.authorItems.filter(sort.mediaType.matches).groupingEditionCopies()
     }
 
     var header: some View {
@@ -207,7 +207,7 @@ struct AuthorView: View {
                     .font(.title2.bold())
                     .kerning(-0.5)
 
-                Text(author.booksLabel(sort.mediaType))
+                Text(author.booksLabel(fetched ? books : instance.books.authorLibrary[author.id] ?? [], sort.mediaType))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }

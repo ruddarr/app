@@ -2,6 +2,7 @@ import SwiftUI
 
 struct BookView: View {
     @Binding var book: Book
+    var selectVersion: ((Book.ID) -> Void)?
 
     @State var series: [BookSeries] = []
     @State private var overview: String = ""
@@ -33,6 +34,11 @@ struct BookView: View {
 
                 if deviceType == .phone, book.exists {
                     actions
+                        .padding(.bottom)
+                }
+
+                if book.exists, versions.count > 1 {
+                    versionsSection(versions)
                         .padding(.bottom)
                 }
 
@@ -354,6 +360,22 @@ struct BookView: View {
         }
         .onAppear {
             descriptionTruncated = deviceType == .phone
+        }
+    }
+}
+
+// Picking another version swaps the book in place instead of pushing another screen
+struct BookVersionScreen: View {
+    var id: Book.ID
+
+    @State private var versionId: Book.ID?
+
+    @Environment(ChaptarrInstance.self) private var instance
+
+    var body: some View {
+        if let book = instance.books.binding(for: versionId ?? id) {
+            BookView(book: book, selectVersion: { versionId = $0 })
+                .id(versionId ?? id)
         }
     }
 }

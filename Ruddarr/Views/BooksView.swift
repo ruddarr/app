@@ -175,7 +175,7 @@ struct BooksView: View {
 
     var mediaGrid: some View {
         MediaGrid(
-            items: instance.books.cachedItems,
+            items: instance.books.cachedItems.groupingEditionCopies(),
             style: settings.grid
         ) { book in
             NavigationLink(value: BooksPath.book(book.id)) {
@@ -199,7 +199,7 @@ struct BooksView: View {
 
     var mediaCount: some View {
         HStack(spacing: 6) {
-            Text("\(instance.books.cachedItems.count) Book")
+            Text("\(instance.books.cachedItems.groupingEditionCopies().count) Book")
         }
         .font(.footnote)
         .foregroundStyle(.secondary)

@@ -114,11 +114,9 @@ struct BooksDestination: View {
                     .environment(settings)
             }
         case .book(let id):
-            if let book = instance.books.binding(for: id) {
-                BookView(book: book)
-                    .environment(instance)
-                    .environment(settings)
-            }
+            BookVersionScreen(id: id)
+                .environment(instance)
+                .environment(settings)
         case .releases(let id):
             if let book = instance.books.byId(id) {
                 BookReleasesView(book: book)

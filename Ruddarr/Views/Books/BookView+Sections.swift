@@ -69,13 +69,64 @@ extension BookView {
         }
     }
 
+    var versions: [Book] {
+        instance.books.versions(of: book)
+    }
+
+    func versionsSection(_ versions: [Book]) -> some View {
+        Section {
+            VStack(spacing: 12) {
+                ForEach(Array(versions.enumerated()), id: \.element.id) { index, version in
+                    if index > 0 {
+                        Divider()
+                    }
+
+                    Button {
+                        withAnimation(.snappy) { selectVersion?(version.id) }
+                    } label: {
+                        versionRow(version)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(selectVersion == nil)
+                }
+            }
+            .font(.subheadline)
+            .padding(.top, 8)
+        } header: {
+            Text("Versions")
+                .font(.title2.bold())
+        }
+    }
+
+    func versionRow(_ version: Book) -> some View {
+        let current = version.id == book.id
+        let narrator = version.narrator?.trimmed() ?? ""
+
+        return HStack(spacing: 12) {
+            Text(narrator.isEmpty ? String(localized: "Any Edition") : narrator)
+                .lineLimit(1)
+                .fontWeight(current ? .semibold : .regular)
+                .foregroundStyle(current ? settings.theme.tint : Color.primary)
+
+            Spacer()
+
+            Text(version.stateLabel)
+                .foregroundStyle(.secondary)
+
+            Image(systemName: "checkmark")
+                .foregroundStyle(settings.theme.tint)
+                .opacity(current ? 1 : 0)
+        }
+        .contentShape(Rectangle())
+    }
+
     func seriesList(_ series: BookSeries) -> some View {
         let library = Dictionary(
             instance.books.items.compactMap { book -> (String, Book)? in
                 guard let key = book.foreignBookId, !key.isEmpty else { return nil }
                 return (key, book)
             },
-            uniquingKeysWith: { first, _ in first }
+            uniquingKeysWith: { first, second in first.isEditionCopy ? second : first }
         )
 
         return VStack(spacing: 12) {

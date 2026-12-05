@@ -13,9 +13,8 @@ struct Author: Identifiable, Equatable, Decodable {
     let audiobook: AuthorSettings
     let ebook: AuthorSettings
 
+    // Its book counts only include monitored books, so they're counted from the library instead
     struct Statistics: Equatable, Decodable {
-        let bookCount: Int?
-        let availableBookCount: Int?
         let sizeOnDisk: Int?
     }
 
@@ -50,11 +49,10 @@ struct Author: Identifiable, Equatable, Decodable {
         mediaType == .ebook ? ebookStatistics : audiobookStatistics
     }
 
-    func booksLabel(_ mediaType: BookSort.BookMediaType, size showSize: Bool = true) -> String {
-        let stats = statistics(mediaType)
-        let label = String(localized: "\(stats?.availableBookCount ?? 0) of \(stats?.bookCount ?? 0) Books")
+    func booksLabel(_ books: [Book], _ mediaType: BookSort.BookMediaType, size showSize: Bool = true) -> String {
+        let label = String(localized: "\(books.filter(\.hasFiles).count) of \(books.count) Books")
 
-        guard showSize, let size = stats?.sizeOnDisk, size > 0 else { return label }
+        guard showSize, let size = statistics(mediaType)?.sizeOnDisk, size > 0 else { return label }
 
         return "\(label) · \(formatBytes(size))"
     }

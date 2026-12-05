@@ -12,8 +12,8 @@ struct AuthorsView: View {
             MediaGrid(items: authors, style: settings.grid) { author in
                 NavigationLink(value: BooksPath.author(author.id)) {
                     switch settings.grid {
-                    case .posters: AuthorGridPoster(author: author, mediaType: mediaType)
-                    case .cards: AuthorGridCard(author: author, mediaType: mediaType)
+                    case .posters: AuthorGridPoster(author: author, label: label(author, size: false))
+                    case .cards: AuthorGridCard(author: author, label: label(author))
                     }
                 }
                 .buttonStyle(.plain)
@@ -24,11 +24,11 @@ struct AuthorsView: View {
                 .padding(.vertical)
             #endif
         }
-        .task {
-            _ = await instance.books.fetchAuthors()
+        .task(id: mediaType) {
+            _ = await instance.books.fetchAuthors(mediaType)
         }
         .refreshable {
-            await Task { _ = await instance.books.fetchAuthors() }.value
+            await Task { _ = await instance.books.fetchAuthors(mediaType) }.value
         }
         .overlay {
             if authors.isEmpty {
@@ -41,6 +41,10 @@ struct AuthorsView: View {
         }
     }
 
+    func label(_ author: Author, size: Bool = true) -> String {
+        author.booksLabel(instance.books.authorLibrary[author.id] ?? [], mediaType, size: size)
+    }
+
     var authors: [Author] {
         let query = searchQuery.trimmed()
         guard !query.isEmpty else { return instance.books.authors }
@@ -51,7 +55,7 @@ struct AuthorsView: View {
 
 struct AuthorGridPoster: View {
     var author: Author
-    var mediaType: BookSort.BookMediaType
+    var label: String
 
     var body: some View {
         AuthorPoster(author: author)
@@ -61,7 +65,7 @@ struct AuthorGridPoster: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(author.authorName)
                             .font(.subheadline.weight(.semibold))
-                        Text(author.booksLabel(mediaType, size: false))
+                        Text(label)
                             .font(.caption)
                     }
                     .lineLimit(1)
@@ -77,7 +81,7 @@ struct AuthorGridPoster: View {
 
 struct AuthorGridCard: View {
     var author: Author
-    var mediaType: BookSort.BookMediaType
+    var label: String
 
     @Environment(\.deviceType) private var deviceType
 
@@ -93,7 +97,7 @@ struct AuthorGridCard: View {
                 Text(author.authorName)
                     .font(.headline)
 
-                Text(author.booksLabel(mediaType))
+                Text(label)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }

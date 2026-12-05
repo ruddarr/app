@@ -51,6 +51,7 @@ class Books {
     var cachedItems: [Book] = []
 
     var authors: [Author] = []
+    var authorLibrary: [Author.ID: [Book]] = [:] // the library books of each author, for their counts
     var authorItems: [Book] = [] // the library books of the author being viewed
     private var cachedSeries: [Int: [BookSeries]] = [:]
 
@@ -66,7 +67,7 @@ class Books {
 
     enum Operation {
         case fetch(BookSort)
-        case fetchAuthors
+        case fetchAuthors(BookSort.BookMediaType)
         case fetchAuthorBooks(Int)
         case updateAuthor(Author, AuthorSettings, BookSort.BookMediaType, Bool)
         case deleteAuthor(Author, Bool, Bool)
@@ -110,6 +111,17 @@ class Books {
         items.first { $0.id == id } ?? cachedItems.first { $0.id == id } ?? authorItems.first { $0.id == id }
     }
 
+    // The book and its edition copies, the book first
+    func versions(of book: Book) -> [Book] {
+        guard let key = book.versionKey else { return [book] }
+
+        var seen: Set<Book.ID> = []
+
+        return (items + cachedItems + authorItems)
+            .filter { $0.versionKey == key && seen.insert($0.id).inserted }
+            .sorted { !$0.isEditionCopy && $1.isEditionCopy }
+    }
+
     func binding(for id: Book.ID) -> Binding<Book>? {
         guard let displayed = byId(id) else { return nil }
 
@@ -137,8 +149,8 @@ class Books {
         await request(.fetch(sort))
     }
 
-    func fetchAuthors() async -> Bool {
-        await request(.fetchAuthors)
+    func fetchAuthors(_ mediaType: BookSort.BookMediaType) async -> Bool {
+        await request(.fetchAuthors(mediaType))
     }
 
     func fetchAuthorBooks(_ authorId: Int) async -> Bool {
@@ -274,6 +286,20 @@ class Books {
         }
     }
 
+    private func libraryBooks(_ mediaType: BookSort.BookMediaType) async throws -> [Book] {
+        var sort = BookSort()
+        sort.mediaType = mediaType
+
+        var books: [Book] = []
+
+        while true {
+            let page = try await dependencies.api.chaptarr.page(instance, sort.query, books.count, Self.pageSize)
+            books += page.records
+
+            if page.records.isEmpty || books.count >= page.totalCount { return books }
+        }
+    }
+
     // swiftlint:disable:next cyclomatic_complexity
     private func performOperation(_ operation: Operation) async throws {
         switch operation {
@@ -287,9 +313,13 @@ class Books {
 
             leaveBreadcrumb(.info, category: "books", message: "Fetched books", data: ["count": items.count])
 
-        case .fetchAuthors:
+        case .fetchAuthors(let mediaType):
+            async let library = libraryBooks(mediaType)
+
             authors = try await dependencies.api.chaptarr.authors(instance)
                 .sorted { ($0.sortName ?? $0.authorName).localizedStandardCompare($1.sortName ?? $1.authorName) == .orderedAscending }
+
+            authorLibrary = Dictionary(grouping: try await library.groupingEditionCopies(), by: \.authorId)
 
         case .fetchAuthorBooks(let authorId):
             // `/book?authorId=` is the author's whole bibliography, keep only the library
@@ -300,7 +330,7 @@ class Books {
         case .updateAuthor(let author, let settings, let mediaType, let moveFiles):
             let body = AuthorEditorResource(authorIds: [author.id], mediaType: mediaType, settings: settings, moveFiles: moveFiles)
             _ = try await dependencies.api.chaptarr.updateAuthor(body, instance)
-            try await performOperation(.fetchAuthors)
+            try await performOperation(.fetchAuthors(mediaType))
 
         case .deleteAuthor(let author, let addExclusion, let deleteFiles):
             let body = AuthorDeleteResource(authorIds: [author.id], deleteFiles: deleteFiles, addImportListExclusion: addExclusion)
