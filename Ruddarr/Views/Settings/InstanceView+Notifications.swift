@@ -302,11 +302,7 @@ extension InstanceView {
 
         await Notifications.requestAuthorization()
 
-        #if os(macOS)
-            NSApplication.shared.registerForRemoteNotifications()
-        #else
-            UIApplication.shared.registerForRemoteNotifications()
-        #endif
+        Notifications.registerForRemoteNotifications()
 
         await setAppNotificationsStatus()
     }
