@@ -21,6 +21,15 @@ actor Notifications {
         return settings.authorizationStatus
     }
 
+    @MainActor
+    static func registerForRemoteNotifications() {
+        #if os(macOS)
+            NSApplication.shared.registerForRemoteNotifications()
+        #else
+            UIApplication.shared.registerForRemoteNotifications()
+        #endif
+    }
+
     static func registerDevice(_ token: String) async {
         do {
             let account = dependencies.cloudkit == .live
@@ -107,6 +116,10 @@ actor Notifications {
 
             if !entitledToService {
                 return
+            }
+
+            if await authorizationStatus() == .authorized {
+                await registerForRemoteNotifications()
             }
 
             for instance in instances {

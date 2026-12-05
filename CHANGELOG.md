@@ -11,9 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Option to search right after adding a movie or series
 
 ### Fixed
+- Fixed notifications stopping after 30 days
 - Fixed buttons ignoring the theme color on macOS
 - Fixed cramped Delete and Edit buttons on macOS
 - Sort custom filters alphabetically
+- Fixed local URLs being skipped when reachable through a Tailscale subnet route
 
 ## 2.2.0 - 2026-11-30
 ### Added

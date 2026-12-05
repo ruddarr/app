@@ -58,7 +58,7 @@ struct ResolverProbeTests {
     @Test func claimRequiresALANAndThrottlesRetries() {
         var state = ResolverRouting.State()
 
-        // No LAN → no router that could route into the server's VLAN → nothing to probe.
+        // No LAN and no tailnet → nothing that could route into the server's VLAN → nothing to probe.
         #expect(ResolverRouting.claimProbesNeeded(&state, [routed], snapshot: away, resolved: [:], now: t0).isEmpty)
 
         // Claimed once; an immediate retry sees it attempted <30s ago and skips.
@@ -72,6 +72,25 @@ struct ResolverProbeTests {
         // A verified base is done for this network — never re-claimed.
         ResolverRouting.recordProbe(&state, base: routed, epoch: state.epoch, outcome: ProbeOutcome(reachable: true, latency: 0.012), now: t0.addingTimeInterval(34))
         #expect(ResolverRouting.claimProbesNeeded(&state, [routed], snapshot: home, resolved: [:], now: t0.addingTimeInterval(300)).isEmpty)
+    }
+
+    @Test func liveTailnetProbesSubnetRoutesAwayFromLAN() {
+        var state = ResolverRouting.State()
+        var cellular = away
+        cellular.tailnetUp = true
+
+        let first = ResolverRouting.register(&state, candidates: [remote, routed], snapshot: cellular, fingerprint: cellular.fingerprint, now: t0)
+        #expect(first.ordered == [remote, routed])
+        #expect(first.probes == [routed])
+
+        ResolverRouting.recordProbe(&state, base: routed, epoch: state.epoch, outcome: ProbeOutcome(reachable: true, latency: 0.2), now: t0.addingTimeInterval(1))
+
+        let second = ResolverRouting.register(&state, candidates: [remote, routed], snapshot: cellular, fingerprint: cellular.fingerprint, now: t0.addingTimeInterval(2))
+        #expect(second.ordered == [routed, remote])
+
+        let third = ResolverRouting.register(&state, candidates: [remote, routed], snapshot: away, fingerprint: away.fingerprint, now: t0.addingTimeInterval(3))
+        #expect(third.ordered == [remote, routed])
+        #expect(third.probes.isEmpty)
     }
 
     @Test func onLinkSiblingSuppressesProbes() {
