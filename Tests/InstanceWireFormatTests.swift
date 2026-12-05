@@ -109,6 +109,28 @@ struct InstanceWireFormatTests {
     ]
     """
 
+    // A Chaptarr record. v2.0.0 and later decode the array per element, so a record of an
+    // unknown type is dropped on its own. v1.8.x decodes it strictly and would read the whole
+    // array as `[]`. That risk is accepted: v1.8.x and v2.x share the same minimum OS, so
+    // every affected device can update. The record otherwise matches the existing shape,
+    // and `stats.books` is additive, the same as `alternateURL`.
+    private let chaptarrPayload = """
+    [
+      {
+        "id": "8E9F3A4B-3333-4444-5555-666677778888",
+        "type": "Chaptarr",
+        "mode": { "normal": {} },
+        "label": "Books",
+        "url": "https://chaptarr.example.com",
+        "apiKey": "00ffeeddccbbaa998877665544332211",
+        "headers": [],
+        "rootFolders": [],
+        "qualityProfiles": [],
+        "stats": { "movies": 0, "series": 0, "episodes": 0, "books": 354, "size": 123456789 }
+      }
+    ]
+    """
+
     // Keys `Instance.init(from:)` reads with non-optional `decode(...)`.
     private let requiredKeys = [
         "id", "type", "mode", "label", "url", "apiKey",
@@ -194,5 +216,27 @@ struct InstanceWireFormatTests {
     @Test func alternateURLWhenPresentIsAString() throws {
         let instance = try #require(try instances(alternatePayload).first)
         #expect(instance["alternateURL"] as? String == "https://radarr.tailnet.ts.net")
+    }
+
+    @Test func chaptarrRecordCarriesEveryRequiredKey() throws {
+        let instance = try #require(try instances(chaptarrPayload).first)
+
+        for key in requiredKeys {
+            #expect(instance[key] != nil, "missing required key: \(key)")
+        }
+
+        #expect(instance["type"] as? String == "Chaptarr")
+        #expect(instance["mode"] is [String: Any], "mode must be a single-key object")
+    }
+
+    // `books` is read with `decodeIfPresent ?? 0`, so legacy stats without it still decode.
+    @Test func bookStatsAreAdditive() throws {
+        #expect(!requiredKeys.contains("stats"))
+
+        let golden = try #require(try instances(goldenPayload).first?["stats"] as? [String: Any])
+        #expect(golden["books"] == nil, "legacy fixtures predate the key")
+
+        let chaptarr = try #require(try instances(chaptarrPayload).first?["stats"] as? [String: Any])
+        #expect(chaptarr["books"] as? Int == 354)
     }
 }
