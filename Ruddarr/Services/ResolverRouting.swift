@@ -247,9 +247,10 @@ enum ResolverRouting {
 
     /// Collects off-link private bases worth a fresh `/ping` — skipping verified, in-flight and
     /// recently-failed ones — stamping each as attempted, like `claimHostsNeedingResolution`.
-    /// Probing needs a LAN (no local network, no router to route into the VLAN) and a reason:
-    /// while a sibling is reachable on-link (100) a routed verdict (95) can't change selection,
-    /// so nothing is claimed and the throttle stays unstamped.
+    /// Probing needs a route into the private range — a LAN whose router may reach the VLAN, or
+    /// a live tailnet whose subnet router may advertise it — and a reason: while a sibling is
+    /// reachable on-link (100) a routed verdict (95) can't change selection, so nothing is
+    /// claimed and the throttle stays unstamped.
     static func claimProbesNeeded(
         _ state: inout State,
         _ candidates: [String],
@@ -257,7 +258,7 @@ enum ResolverRouting {
         resolved: [String: ResolvedHost],
         now: Date
     ) -> [String] {
-        guard snapshot.hasLAN else { return [] }
+        guard snapshot.hasLAN || snapshot.tailnetUp else { return [] }
 
         let demoted = activeDemotions(&state, now: now)
         let ranked = NetworkInterfaces.ranking(
