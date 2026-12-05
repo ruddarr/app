@@ -55,7 +55,7 @@ struct BookView: View {
                 toolbarMonitorButton
             }
 
-            if !book.webLinks.isEmpty {
+            if book.exists || !book.webLinks.isEmpty {
                 toolbarMenu
             }
         }
@@ -97,12 +97,37 @@ struct BookView: View {
     var toolbarMenu: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
             Menu {
-                BookLinks(book: book)
+                if book.exists {
+                    Section {
+                        refreshAction
+                    }
+                }
+
+                Section {
+                    BookLinks(book: book)
+                }
             } label: {
                 ToolbarActionButton()
             }
             .tint(.primary)
             .menuIndicator(.hidden)
+        }
+    }
+
+    var refreshAction: some View {
+        Button("Refresh", systemImage: "arrow.triangle.2.circlepath") {
+            Task { await refresh() }
+        }
+    }
+
+    func refresh() async {
+        guard await instance.books.command(.refreshBook(book.id)) else { return }
+
+        dependencies.toast.show(.refreshQueued)
+
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            _ = await instance.books.get(book)
         }
     }
 

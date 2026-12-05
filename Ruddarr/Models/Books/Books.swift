@@ -63,6 +63,7 @@ class Books {
 
     enum Operation {
         case fetch(BookSort)
+        case get(Book)
         case add(Book)
         case command(InstanceCommand)
     }
@@ -138,6 +139,10 @@ class Books {
         cachedSeries[authorId] = fetched
 
         return fetched
+    }
+
+    func get(_ book: Book) async -> Bool {
+        await request(.get(book))
     }
 
     func add(_ book: Book) async -> Bool {
@@ -236,6 +241,17 @@ class Books {
             cachedSeries = [:]
 
             leaveBreadcrumb(.info, category: "books", message: "Fetched books", data: ["count": items.count])
+
+        case .get(let book):
+            let item = try await dependencies.api.chaptarr.book(book.id, instance)
+
+            if let index = items.firstIndex(where: { $0.id == book.id }) {
+                items[index] = item
+            }
+
+            if let index = cachedItems.firstIndex(where: { $0.id == book.id }) {
+                cachedItems[index] = item
+            }
 
         case .add(let book):
             var added = try await dependencies.api.chaptarr.add(book, instance)
