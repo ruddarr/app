@@ -10,6 +10,7 @@ struct BookView: View {
     @State private var descriptionTruncated = true
     @State private var togglingMonitor: Bool = false
     @State private var showDeleteConfirmation = false
+    @State private var showEditionPicker = false
 
     @Environment(AppSettings.self) var settings
     @Environment(ChaptarrInstance.self) var instance
@@ -122,6 +123,8 @@ struct BookView: View {
 
                 if book.exists {
                     Section {
+                        editAction
+
                         if inCalendarSheet == nil {
                             deleteAction
                         }
@@ -132,7 +135,34 @@ struct BookView: View {
             }
             .tint(.primary)
             .menuIndicator(.hidden)
+            #if os(macOS)
+                .sheet(isPresented: $showEditionPicker) {
+                    NavigationStack {
+                        BookEditionsView(book: book)
+                            .environment(instance)
+                            .environment(settings)
+                            .toolbar {
+                                ToolbarItem(placement: .cancellationAction) {
+                                    Button("Close") { showEditionPicker = false }
+                                        .tint(.primary)
+                                }
+                            }
+                    }
+                }
+            #endif
         }
+    }
+
+    var editAction: some View {
+        #if os(macOS)
+            Button("Edit", systemImage: "pencil") {
+                showEditionPicker = true
+            }
+        #else
+            NavigationLink(value: BooksPath.editions(book.id)) {
+                Label("Edit", systemImage: "pencil")
+            }
+        #endif
     }
 
     var deleteAction: some View {

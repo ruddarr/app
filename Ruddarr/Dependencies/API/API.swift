@@ -62,6 +62,8 @@ struct ChaptarrAPI: Sendable {
     var book: @Sendable (Book.ID, Instance) async throws -> Book
     var series: @Sendable (Int, Instance) async throws -> [BookSeries]
     var files: @Sendable (Book.ID, Instance) async throws -> [BookFile]
+    var editions: @Sendable (Book.ID, Instance) async throws -> [BookEditionDetails]
+    var selectEdition: @Sendable (Book, BookEditionDetails?, Instance) async throws -> API.Empty
     var history: @Sendable (Int, Book.ID, Instance) async throws -> [MediaHistoryEvent]
     var add: @Sendable (Book, Instance) async throws -> Book
     var monitor: @Sendable ([Book.ID], Bool, Instance) async throws -> API.Empty

@@ -340,6 +340,14 @@ extension ChaptarrAPI {
             try await Task.sleep(for: .seconds(1))
 
             return loadPreviewData(filename: "book-files")
+        }, editions: { _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return []
+        }, selectEdition: { _, _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return API.Empty()
         }, history: { _, _, _ in
             try await Task.sleep(for: .seconds(1))
 

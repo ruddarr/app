@@ -61,6 +61,17 @@ extension ChaptarrAPI {
                 .appending(queryItems: [.init(name: "bookId", value: String(bookId))])
 
             return try await API.request(url: url, instance: instance)
+        }, editions: { bookId, instance in
+            let url = try await instance.apiURL("edition")
+                .appending(queryItems: [.init(name: "bookId", value: String(bookId))])
+
+            return try await API.request(url: url, instance: instance)
+        }, selectEdition: { book, edition, instance in
+            let url = try await instance.apiURL("book").appending(path: String(book.id))
+
+            let body = BookEditionUpdate(bookId: book.id, monitored: book.monitored, edition: edition)
+
+            return try await API.request(method: .put, url: url, body: body, instance: instance)
         }, history: { authorId, bookId, instance in
             let url = try await instance.apiURL("history/author")
                 .appending(queryItems: [

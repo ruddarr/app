@@ -694,6 +694,7 @@
         }
       }
     },
+    "Any Edition" : {},
     "Any Folder" : {
       "comment" : "Short spelling of Root Folder",
       "localizations" : {
@@ -1828,6 +1829,8 @@
         }
       }
     },
+    "Edition" : {},
+    "Editions" : {},
     "Email" : {
       "localizations" : {
         "en" : {
@@ -4335,6 +4338,7 @@
         }
       }
     },
+    "Pick a specific edition to only download and import that edition." : {},
     "Pilot Episode" : {
       "comment" : "Series monitoring option",
       "localizations" : {
