@@ -27,6 +27,14 @@ struct AuthorView: View {
                         .textSelection(.enabled)
                 }
 
+                if !fetched {
+                    Loading()
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 48)
+                } else if books.isEmpty {
+                    ContentUnavailableView("No Books Match", systemImage: "books.vertical")
+                }
+
                 MediaGrid(items: books, style: settings.grid) { book in
                     NavigationLink(value: BooksPath.book(book.id)) {
                         switch settings.grid {
@@ -70,19 +78,16 @@ struct AuthorView: View {
             overview = author.overview?.htmlDecoded ?? ""
         }
         .task(id: author.id) {
-            instance.books.authorItems = []
+            // The task reruns when returning from a book, so only clear another author's books
+            if instance.books.authorItems.first?.authorId != author.id {
+                instance.books.authorItems = []
+            }
+
             _ = await instance.books.fetchAuthorBooks(author.id)
             fetched = true
         }
         .refreshable {
             await Task { _ = await instance.books.fetchAuthorBooks(author.id) }.value
-        }
-        .overlay {
-            if !fetched {
-                Loading()
-            } else if books.isEmpty {
-                ContentUnavailableView("No Books Match", systemImage: "books.vertical")
-            }
         }
     }
 
