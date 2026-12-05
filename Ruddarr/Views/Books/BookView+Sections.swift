@@ -199,7 +199,9 @@ extension BookView {
 
     var actions: some View {
         HStack(spacing: 20) {
-            Button { } label: {
+            Button {
+                Task { await dispatchSearch() }
+            } label: {
                 ButtonLabel(text: String(localized: "Automatic"), icon: "magnifyingglass")
             }
             .actionButton()

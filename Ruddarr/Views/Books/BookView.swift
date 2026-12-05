@@ -117,6 +117,12 @@ struct BookView: View {
         dependencies.toast.show(monitored ? .monitored : .unmonitored)
     }
 
+    func dispatchSearch() async {
+        guard await instance.books.command(.bookSearch([book.id])) else { return }
+
+        dependencies.toast.show(.bookSearchQueued)
+    }
+
     func loadSeries() async {
         guard book.exists, book.authorId > 0, series.isEmpty else { return }
         guard book.foreignBookId?.isEmpty == false else { return }
