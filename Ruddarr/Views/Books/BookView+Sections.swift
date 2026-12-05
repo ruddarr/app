@@ -18,10 +18,10 @@ extension BookView {
     }
 
     var seriesLabel: String? {
-        // `seriesTitle` joins every series the book is in, so it's only a fallback
+        // Until the series load, pick the same one from `seriesTitle`, which joins them all ("A #7; B #7A, 7B")
         guard let bookSeries else {
-            let title = book.seriesTitle?.trimmed() ?? ""
-            return title.isEmpty ? nil : title
+            let titles = (book.seriesTitle ?? "").components(separatedBy: ";").map { $0.trimmed() }.filter { !$0.isEmpty }
+            return titles.first { Double($0.components(separatedBy: " #").last ?? "") != nil } ?? titles.first
         }
 
         guard let key = book.foreignBookId,
