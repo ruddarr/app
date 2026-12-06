@@ -107,6 +107,9 @@ struct DownloadReleaseCommand: Codable {
     // Sonarr v5
     private(set) var searchInfo: SearchInfo?
 
+    // Chaptarr
+    private(set) var bookId: Int?
+
     struct SearchInfo: Codable {
         var seriesId: Int?
         var seasonNumber: Int?
@@ -128,6 +131,12 @@ struct DownloadReleaseCommand: Codable {
         if seriesId != nil || seasonId != nil {
             self.searchInfo = SearchInfo(seriesId: seriesId, seasonNumber: seasonId)
         }
+    }
+
+    init(guid: String, indexerId: Int, bookId: Int?) {
+        self.guid = guid
+        self.indexerId = indexerId
+        self.bookId = bookId
     }
 
     init(guid: String, indexerId: Int, episodeId: Int?) {

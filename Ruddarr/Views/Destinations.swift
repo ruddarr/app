@@ -102,9 +102,30 @@ struct BooksDestination: View {
 
     var body: some View {
         switch path {
+        case .search(let query):
+            BookSearchView(searchQuery: query)
+                .environment(instance)
+        case .preview(let data):
+            if let data, let book = try? JSONDecoder().decode(Book.self, from: data) {
+                BookPreviewView(book: book)
+                    .environment(instance)
+                    .environment(settings)
+            }
         case .book(let id):
             if let book = instance.books.binding(for: id) {
                 BookView(book: book)
+                    .environment(instance)
+                    .environment(settings)
+            }
+        case .releases(let id):
+            if let book = instance.books.byId(id) {
+                BookReleasesView(book: book)
+                    .environment(instance)
+                    .environment(settings)
+            }
+        case .editions(let id):
+            if let book = instance.books.byId(id) {
+                BookEditionsView(book: book)
                     .environment(instance)
                     .environment(settings)
             }

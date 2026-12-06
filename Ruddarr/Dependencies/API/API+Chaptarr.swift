@@ -5,13 +5,19 @@ struct ChaptarrAPI: Sendable {
     var fetch: @Sendable (Instance) async throws -> [Book]
     var page: @Sendable (_ instance: Instance, _ query: BookQuery, _ offset: Int, _ pageSize: Int) async throws -> BooksPage
     var search: @Sendable (_ instance: Instance, _ term: String) async throws -> [Book]
+    var lookup: @Sendable (_ instance: Instance, _ query: String) async throws -> [Book]
+    var releases: @Sendable (Book.ID, Instance) async throws -> [BookRelease]
     var book: @Sendable (Book.ID, Instance) async throws -> Book
     var series: @Sendable (Int, Instance) async throws -> [BookSeries]
     var files: @Sendable (Book.ID, Instance) async throws -> [BookFile]
+    var editions: @Sendable (Book.ID, Instance) async throws -> [BookEditionDetails]
+    var selectEdition: @Sendable (Book, BookEditionDetails?, Instance) async throws -> API.Empty
     var history: @Sendable (Int, Book.ID, Instance) async throws -> [MediaHistoryEvent]
+    var add: @Sendable (Book, Instance) async throws -> Book
     var monitor: @Sendable ([Book.ID], Bool, Instance) async throws -> API.Empty
     var delete: @Sendable (Book, Bool, Bool, Instance) async throws -> API.Empty
     var deleteFile: @Sendable (BookFile, Instance) async throws -> API.Empty
+    var metadataProfiles: @Sendable (Instance) async throws -> [InstanceMetadataProfile]
 }
 
 extension ChaptarrAPI {
@@ -48,6 +54,17 @@ extension ChaptarrAPI {
             return page
         }, search: { instance, term in
             try await searchLibrary(term, instance)
+        }, lookup: { instance, query in
+            let url = try await instance.apiURL("book/lookup")
+                .appending(queryItems: [.init(name: "term", value: query)])
+
+            return try await API.request(url: url, instance: instance, timeout: .sluggish)
+        }, releases: { bookId, instance in
+            let url = try await instance.apiURL("release")
+                .appending(queryItems: [.init(name: "bookId", value: String(bookId))])
+
+            let search: BookReleaseSearch = try await API.request(url: url, instance: instance, timeout: .releaseSearch)
+            return search.releases
         }, book: { bookId, instance in
             let url = try await instance.apiURL("book").appending(path: String(bookId))
 
@@ -64,6 +81,17 @@ extension ChaptarrAPI {
                 .appending(queryItems: [.init(name: "bookId", value: String(bookId))])
 
             return try await API.request(url: url, instance: instance)
+        }, editions: { bookId, instance in
+            let url = try await instance.apiURL("edition")
+                .appending(queryItems: [.init(name: "bookId", value: String(bookId))])
+
+            return try await API.request(url: url, instance: instance)
+        }, selectEdition: { book, edition, instance in
+            let url = try await instance.apiURL("book").appending(path: String(book.id))
+
+            let body = BookEditionUpdate(bookId: book.id, monitored: book.monitored, edition: edition)
+
+            return try await API.request(method: .put, url: url, body: body, instance: instance)
         }, history: { authorId, bookId, instance in
             let url = try await instance.apiURL("history/author")
                 .appending(queryItems: [
@@ -72,6 +100,10 @@ extension ChaptarrAPI {
                 ])
 
             return try await API.request(url: url, instance: instance)
+        }, add: { book, instance in
+            let url = try await instance.apiURL("book")
+
+            return try await API.request(method: .post, url: url, body: book, instance: instance, timeout: .sluggish)
         }, monitor: { ids, monitored, instance in
             let url = try await instance.apiURL("book/monitor")
 
@@ -92,6 +124,10 @@ extension ChaptarrAPI {
                 .appending(path: String(file.id))
 
             return try await API.request(method: .delete, url: url, instance: instance)
+        }, metadataProfiles: { instance in
+            let url = try await instance.apiURL("metadataprofile")
+
+            return try await API.request(url: url, instance: instance)
         })
     }
 

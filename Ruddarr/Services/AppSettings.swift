@@ -133,6 +133,7 @@ extension AppSettings {
 
         stored.rootFolders = instance.rootFolders
         stored.qualityProfiles = instance.qualityProfiles
+        stored.metadataProfiles = instance.metadataProfiles
         stored.tags = instance.tags
         stored.stats = instance.stats
 

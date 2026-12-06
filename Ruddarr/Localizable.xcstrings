@@ -449,6 +449,7 @@
         }
       }
     },
+    "Add Book" : {},
     "Add Exclusion" : {
       "localizations" : {
         "en" : {
@@ -693,6 +694,7 @@
         }
       }
     },
+    "Any Edition" : {},
     "Any Folder" : {
       "comment" : "Short spelling of Root Folder",
       "localizations" : {
@@ -1061,6 +1063,17 @@
         }
       }
     },
+    "Both" : {
+      "comment" : "Audiobooks and eBooks",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both"
+          }
+        }
+      }
+    },
     "Bug Report Sent" : {
       "localizations" : {
         "en" : {
@@ -1110,6 +1123,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Channels"
+          }
+        }
+      }
+    },
+    "Check the spelling or try [adding the book](%@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the spelling or try [adding the book](%@)."
           }
         }
       }
@@ -1806,6 +1829,8 @@
         }
       }
     },
+    "Edition" : {},
+    "Editions" : {},
     "Email" : {
       "localizations" : {
         "en" : {
@@ -2819,6 +2844,16 @@
         }
       }
     },
+    "Looking to [add a new book](%@)?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking to [add a new book](%@)?"
+          }
+        }
+      }
+    },
     "Looking to [add a new movie](%@)?" : {
       "localizations" : {
         "en" : {
@@ -2902,6 +2937,16 @@
         }
       }
     },
+    "Metadata Profile" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadata Profile"
+          }
+        }
+      }
+    },
     "Midseason Finale" : {
       "localizations" : {
         "en" : {
@@ -2973,6 +3018,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Monitor"
+          }
+        }
+      }
+    },
+    "Monitor New Books" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitor New Books"
           }
         }
       }
@@ -4283,6 +4338,7 @@
         }
       }
     },
+    "Pick a specific edition to only download and import that edition." : {},
     "Pilot Episode" : {
       "comment" : "Series monitoring option",
       "localizations" : {
@@ -5496,6 +5552,7 @@
         }
       }
     },
+    "The release for this book could not be determined and it may not import automatically. Do you want to grab \"%@\"?" : {},
     "The release for this movie could not be determined and it may not import automatically. Do you want to grab \"%@\"?" : {
       "localizations" : {
         "en" : {

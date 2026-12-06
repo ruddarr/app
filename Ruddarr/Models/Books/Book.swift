@@ -23,6 +23,10 @@ struct Book: Identifiable, Equatable, Codable {
     var author: BookAuthor?
 
     var monitored: Bool
+    var audiobookMonitored: Bool
+    var anyEditionOk: Bool
+    var addOptions: BookAddOptions?
+    var editions: [BookEdition]?
 
     let hasFiles: Bool
     let pageCount: Int
@@ -51,6 +55,10 @@ struct Book: Identifiable, Equatable, Codable {
         case authorId
         case author
         case monitored
+        case audiobookMonitored
+        case anyEditionOk
+        case addOptions
+        case editions
         case hasFiles
         case pageCount
         case durationMinutes
@@ -80,6 +88,10 @@ struct Book: Identifiable, Equatable, Codable {
         authorId = try values.decodeIfPresent(Int.self, forKey: .authorId) ?? 0
         author = try? values.decodeIfPresent(BookAuthor.self, forKey: .author)
         monitored = try values.decodeIfPresent(Bool.self, forKey: .monitored) ?? false
+        audiobookMonitored = try values.decodeIfPresent(Bool.self, forKey: .audiobookMonitored) ?? false
+        anyEditionOk = try values.decodeIfPresent(Bool.self, forKey: .anyEditionOk) ?? true
+        addOptions = try? values.decodeIfPresent(BookAddOptions.self, forKey: .addOptions)
+        editions = try values.decodeLossyArrayIfPresent([BookEdition].self, forKey: .editions)
         hasFiles = try values.decodeIfPresent(Bool.self, forKey: .hasFiles) ?? false
         pageCount = try values.decodeIfPresent(Int.self, forKey: .pageCount) ?? 0
         durationMinutes = try values.decodeIfPresent(Double.self, forKey: .durationMinutes)
@@ -250,6 +262,15 @@ struct BookAuthor: Identifiable, Equatable, Codable {
     let rootFolderPath: String?
     var audiobookRootFolderPath: String?
     let ebookRootFolderPath: String?
+
+    var foreignAuthorId: String?
+    var monitored: Bool?
+    var audiobookQualityProfileId: Int?
+    var audiobookMetadataProfileId: Int?
+    var audiobookMonitorExisting: Int?
+    var audiobookMonitorFuture: Bool?
+    var tags: [Int]?
+    var audiobookTags: [Int]?
 }
 
 extension BookAuthor {
@@ -260,6 +281,21 @@ extension BookAuthor {
         self.rootFolderPath = nil
         self.ebookRootFolderPath = nil
     }
+}
+
+struct BookAddOptions: Equatable, Codable {
+    var addType: String?
+    var searchForNewBook: Bool?
+}
+
+struct BookEdition: Equatable, Codable {
+    let bookId: Int?
+    let foreignEditionId: String?
+    let titleSlug: String?
+    let title: String?
+    let isEbook: Bool?
+    let manualAdd: Bool?
+    var monitored: Bool?
 }
 
 struct BookRatings: Equatable, Codable {
@@ -276,5 +312,58 @@ struct BookStatistics: Equatable, Codable {
 extension Book: InstanceScoped {
     mutating func stamp(_ instance: Instance.ID?) {
         instanceId = instance
+    }
+}
+
+extension Book {
+    var audiobookRootFolderPath: String {
+        get { author?.audiobookRootFolderPath ?? "" }
+        set { author?.audiobookRootFolderPath = newValue }
+    }
+
+    var audiobookQualityProfileId: Int {
+        get { author?.audiobookQualityProfileId ?? 0 }
+        set { author?.audiobookQualityProfileId = newValue }
+    }
+
+    var audiobookMetadataProfileId: Int {
+        get { author?.audiobookMetadataProfileId ?? 0 }
+        set { author?.audiobookMetadataProfileId = newValue }
+    }
+
+    var audiobookMonitorFuture: Bool {
+        get { author?.audiobookMonitorFuture ?? false }
+        set { author?.audiobookMonitorFuture = newValue }
+    }
+
+    var authorTags: [Int] {
+        get { author?.audiobookTags ?? [] }
+        set {
+            author?.tags = newValue
+            author?.audiobookTags = newValue
+        }
+    }
+
+    mutating func prepareForAdd(searchForNewBook: Bool) {
+        monitored = true
+        audiobookMonitored = true
+        anyEditionOk = true
+
+        addOptions = BookAddOptions(
+            addType: "manual",
+            searchForNewBook: searchForNewBook
+        )
+
+        if var editions, !editions.isEmpty {
+            for index in editions.indices {
+                editions[index].monitored = index == 0
+            }
+
+            self.editions = editions
+        }
+
+        author?.monitored = true
+
+        author?.audiobookMonitorExisting = 0
     }
 }

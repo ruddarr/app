@@ -11,6 +11,19 @@ extension BooksView {
     }
 
     @ToolbarContentBuilder
+    var toolbarSearchButton: some ToolbarContent {
+        if !instance.isVoid {
+            ToolbarItem(placement: .primaryAction) {
+                NavigationLink(value: BooksPath.search()) {
+                    Image(systemName: "plus")
+                }
+                .tint(.primary)
+                .keyboardShortcut("n", modifiers: .command)
+            }
+        }
+    }
+
+    @ToolbarContentBuilder
     var toolbarViewOptions: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
             toolbarFilterButton

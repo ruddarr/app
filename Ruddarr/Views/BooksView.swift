@@ -1,7 +1,11 @@
 import SwiftUI
 
 enum BooksPath: Hashable {
+    case search(String = "")
+    case preview(Data?)
     case book(Book.ID)
+    case releases(Book.ID)
+    case editions(Book.ID)
     case metadata(Book.ID)
 }
 
@@ -42,6 +46,14 @@ struct BooksView: View {
                             if books.count > 42 {
                                 mediaCount(books.count)
                             }
+
+                            if presentSearchSuggestion {
+                                BookSearchSuggestion(
+                                    query: $searchQuery,
+                                    sort: $sort,
+                                    hiddenByFormat: hiddenByFormat
+                                )
+                            }
                         }
                         .onAppear {
                             scrollView = proxy
@@ -73,6 +85,7 @@ struct BooksView: View {
             }
             .toolbar {
                 toolbarViewOptions
+                toolbarSearchButton
 
                 if settings.chaptarrInstances.count > 1 {
                     if deviceType == .phone { toolbarInstancePicker }
@@ -106,7 +119,11 @@ struct BooksView: View {
                 } else if isLoadingBooks {
                     Loading()
                 } else if hasNoSearchResults {
-                    ContentUnavailableView.search(text: searchQuery)
+                    NoBookSearchResults(
+                        query: $searchQuery,
+                        sort: $sort,
+                        hiddenByFormat: hiddenByFormat
+                    )
                 } else if hasNoMatchingResults {
                     noMatchingResults
                 } else if initialLoadingFailed {
@@ -176,6 +193,10 @@ struct BooksView: View {
 
     var hasNoMatchingResults: Bool {
         instance.books.cachedItems.isEmpty && instance.books.itemsCount > 0
+    }
+
+    var presentSearchSuggestion: Bool {
+        searchPresented && !instance.books.cachedItems.isEmpty
     }
 
     var isLoadingBooks: Bool {

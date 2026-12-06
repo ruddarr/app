@@ -319,6 +319,14 @@ extension ChaptarrAPI {
                 $0.title.localizedCaseInsensitiveContains(term) ||
                 $0.searchableAuthor?.localizedCaseInsensitiveContains(term) == true
             }
+        }, lookup: { _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return loadPreviewData(filename: "book-lookup")
+        }, releases: { _, _ in
+            try await Task.sleep(for: .seconds(2))
+
+            return loadPreviewData(filename: "book-releases")
         }, book: { bookId, _ in
             let books: [Book] = loadPreviewData(filename: "books")
             try await Task.sleep(for: .seconds(1))
@@ -332,10 +340,23 @@ extension ChaptarrAPI {
             try await Task.sleep(for: .seconds(1))
 
             return loadPreviewData(filename: "book-files")
+        }, editions: { _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return loadPreviewData(filename: "book-editions")
+        }, selectEdition: { _, _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return API.Empty()
         }, history: { _, _, _ in
             try await Task.sleep(for: .seconds(1))
 
             return loadPreviewData(filename: "book-history")
+        }, add: { _, _ in
+            let books: [Book] = loadPreviewData(filename: "books")
+            try await Task.sleep(for: .seconds(2))
+
+            return books[0]
         }, monitor: { _, _, _ in
             try await Task.sleep(for: .seconds(1))
 
@@ -348,6 +369,10 @@ extension ChaptarrAPI {
             try await Task.sleep(for: .seconds(1))
 
             return API.Empty()
+        }, metadataProfiles: { _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return loadPreviewData(filename: "metadata-profiles")
         })
     }
 }

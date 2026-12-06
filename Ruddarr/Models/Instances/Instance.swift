@@ -21,6 +21,7 @@ struct Instance: Identifiable, Equatable, Codable {
     var name: String?
     var version: String?
     var stats: InstanceStats?
+    var metadataProfiles: [InstanceMetadataProfile] = []
 
     init(id: UUID = UUID()) {
         self.id = id
@@ -43,6 +44,7 @@ struct Instance: Identifiable, Equatable, Codable {
         name = try values.decodeIfPresent(String.self, forKey: .name)
         version = try values.decodeIfPresent(String.self, forKey: .version)
         stats = try values.decodeIfPresent(InstanceStats.self, forKey: .stats)
+        metadataProfiles = try values.decodeIfPresent([InstanceMetadataProfile].self, forKey: .metadataProfiles) ?? []
     }
 
     var configuration: Instance {
@@ -270,6 +272,14 @@ struct InstanceRootFolder: Identifiable, Equatable, Codable, Hashable {
 struct InstanceQualityProfile: Identifiable, Equatable, Codable {
     let id: Int
     let name: String
+
+    var profileType: String?
+}
+
+struct InstanceMetadataProfile: Identifiable, Equatable, Codable {
+    let id: Int
+    let name: String
+    var profileType: Int?
 }
 
 struct InstanceDiskSpace: Identifiable, Equatable, Codable {

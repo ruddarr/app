@@ -9,6 +9,7 @@ class ChaptarrInstance {
     var isVoid = true
 
     var books: Books
+    var lookup: BookLookup
     var metadata: BookMetadata
 
     init(_ instance: Instance = .chaptarrVoid) {
@@ -20,6 +21,7 @@ class ChaptarrInstance {
 
         self.instance = instance
         self.books = Books(instance)
+        self.lookup = BookLookup(instance)
         self.metadata = BookMetadata(instance)
     }
 
@@ -28,6 +30,7 @@ class ChaptarrInstance {
 
         self.instance = target
         self.books = Books(target)
+        self.lookup = BookLookup(target)
         self.metadata = BookMetadata(target)
     }
 
@@ -39,6 +42,22 @@ class ChaptarrInstance {
         instance.mode.isSlow
     }
 
+    var rootFolders: [InstanceRootFolder] {
+        instance.rootFolders
+    }
+
+    var qualityProfiles: [InstanceQualityProfile] {
+        instance.qualityProfiles
+    }
+
+    var metadataProfiles: [InstanceMetadataProfile] {
+        instance.metadataProfiles
+    }
+
+    var tags: [Tag] {
+        instance.tags
+    }
+
     func fetchMetadata() async -> Instance? {
         if isVoid {
             return nil
@@ -46,6 +65,7 @@ class ChaptarrInstance {
 
         async let rootFolders = dependencies.api.instance.rootFolders(instance)
         async let qualityProfiles = dependencies.api.instance.qualityProfiles(instance)
+        async let metadataProfiles = dependencies.api.chaptarr.metadataProfiles(instance)
         async let tags = dependencies.api.instance.tags(instance)
 
         var updated = false
@@ -66,6 +86,15 @@ class ChaptarrInstance {
             return nil
         } catch {
             leaveBreadcrumb(.error, category: "instance.metadata", message: "Quality profiles fetch failed", data: ["error": error])
+        }
+
+        do {
+            instance.metadataProfiles = try await metadataProfiles
+            updated = true
+        } catch is CancellationError {
+            return nil
+        } catch {
+            leaveBreadcrumb(.error, category: "instance.metadata", message: "Metadata profiles fetch failed", data: ["error": error])
         }
 
         do {

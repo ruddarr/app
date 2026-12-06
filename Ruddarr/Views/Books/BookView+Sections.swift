@@ -210,6 +210,12 @@ extension BookView {
             }
             .actionButton()
             .actionButtonWidth()
+
+            NavigationLink(value: BooksPath.releases(book.id)) {
+                ButtonLabel(text: String(localized: "Interactive"), icon: "person.fill")
+            }
+            .actionButton()
+            .actionButtonWidth()
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: deviceType == .phone ? .center : .leading)

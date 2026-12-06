@@ -99,6 +99,23 @@ struct BookSort: Hashable {
             book.mediaType?.caseInsensitiveCompare(rawValue) == .orderedSame
         }
 
+        var metadataProfileType: Int {
+            switch self {
+            case .audiobook: 1
+            case .ebook: 2
+            }
+        }
+
+        func matches(_ profile: InstanceQualityProfile) -> Bool {
+            guard let type = profile.profileType else { return true }
+            return type.caseInsensitiveCompare(rawValue) == .orderedSame
+        }
+
+        func matches(_ profile: InstanceMetadataProfile) -> Bool {
+            guard let type = profile.profileType, type != 0 else { return true }
+            return type == metadataProfileType
+        }
+
         var label: some View {
             switch self {
             case .ebook: Label(String(localized: "eBooks", comment: "Media grid format"), systemImage: "book")
