@@ -3,14 +3,15 @@ import Sentry
 struct API: Sendable {
     var radarr: RadarrAPI
     var sonarr: SonarrAPI
+    var chaptarr: ChaptarrAPI
     var instance: InstanceAPI
 
     static var live: Self {
-        .init(radarr: .live, sonarr: .live, instance: .live)
+        .init(radarr: .live, sonarr: .live, chaptarr: .live, instance: .live)
     }
 
     static var mock: Self {
-        .init(radarr: .mock, sonarr: .mock, instance: .mock)
+        .init(radarr: .mock, sonarr: .mock, chaptarr: .mock, instance: .mock)
     }
 }
 

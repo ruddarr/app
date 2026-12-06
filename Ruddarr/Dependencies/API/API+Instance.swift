@@ -1,8 +1,8 @@
 import Foundation
 
-/// Endpoints both Radarr and Sonarr serve identically, callable with any `Instance`.
+/// Endpoints Radarr, Sonarr and Chaptarr serve identically, callable with any `Instance`.
 ///
-/// `command` and `downloadRelease` share a route across both apps and discriminate
+/// `command` and `downloadRelease` share a route across the apps and discriminate
 /// on their payload (see `InstanceCommand.payload` and `DownloadReleaseCommand`).
 struct InstanceAPI: Sendable {
     var command: @Sendable (InstanceCommand, Instance) async throws -> API.Empty
@@ -31,8 +31,7 @@ struct InstanceAPI: Sendable {
 extension InstanceAPI {
     static var live: Self {
         .init(command: { command, instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/command")
+            let url = try await instance.apiURL("command")
 
             return try await API.request(method: .post, url: url, body: command.payload, instance: instance)
         }, downloadRelease: { payload, instance in
@@ -43,39 +42,33 @@ extension InstanceAPI {
                 return try await API.request(method: .post, url: url, body: payload, instance: instance, timeout: .sluggish)
             }
         }, status: { instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/system/status")
+            let url = try await instance.apiURL("system/status")
 
             return try await API.request(url: url, instance: instance)
         }, rootFolders: { instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/rootfolder")
+            let url = try await instance.apiURL("rootfolder")
 
             return try await API.request(url: url, instance: instance, timeout: .slow)
         }, qualityProfiles: { instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/qualityprofile")
+            let url = try await instance.apiURL("qualityprofile")
+
             return try await API.request(url: url, instance: instance)
         }, diskSpace: { instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/diskspace")
+            let url = try await instance.apiURL("diskspace")
 
             return try await API.request(url: url, instance: instance)
         }, tags: { instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/tag")
+            let url = try await instance.apiURL("tag")
 
             return try await API.request(url: url, instance: instance)
         }, customFilters: { instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/customfilter")
+            let url = try await instance.apiURL("customfilter")
 
             let filters: [LossyDecoded<CustomFilter>] = try await API.request(url: url, instance: instance)
             return filters.compactMap(\.wrappedValue)
                 .sorted { $0.sortLabel.localizedStandardCompare($1.sortLabel) == .orderedAscending }
         }, queue: { instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/queue")
+            let url = try await instance.apiURL("queue")
                 .appending(queryItems: [
                     .init(name: "includeMovie", value: "true"),
                     .init(name: "includeSeries", value: "true"),
@@ -87,8 +80,7 @@ extension InstanceAPI {
             items.records.stamp(instance.id)
             return items
         }, deleteQueueTask: { task, remove, block, search, instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/queue")
+            let url = try await instance.apiURL("queue")
                 .appending(path: String(task))
                 .appending(queryItems: [
                     .init(name: "removeFromClient", value: remove ? "true" : "false"),
@@ -98,8 +90,7 @@ extension InstanceAPI {
 
             return try await API.request(method: .delete, url: url, instance: instance)
         }, importableFiles: { downloadId, instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/manualimport")
+            let url = try await instance.apiURL("manualimport")
                 .appending(queryItems: [
                     .init(name: "downloadId", value: downloadId),
                     .init(name: "filterExistingFiles", value: "false"),
@@ -107,8 +98,7 @@ extension InstanceAPI {
 
             return try await API.request(url: url, instance: instance, timeout: .sluggish)
         }, history: { type, page, limit, instance in
-            var url = try await instance.baseURL()
-                .appending(path: "/api/v3/history")
+            var url = try await instance.apiURL("history")
                 .appending(queryItems: [
                     .init(name: "page", value: String(page)),
                     .init(name: "pageSize", value: String(limit)),
@@ -122,24 +112,20 @@ extension InstanceAPI {
             history.records.stamp(instance.id)
             return history
         }, notifications: { instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/notification")
+            let url = try await instance.apiURL("notification")
 
             return try await API.request(url: url, instance: instance)
         }, createNotification: { model, instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/notification")
+            let url = try await instance.apiURL("notification")
 
             return try await API.request(method: .post, url: url, body: model, instance: instance)
         }, updateNotification: { model, instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/notification")
+            let url = try await instance.apiURL("notification")
                 .appending(path: String(model.id ?? 0))
 
             return try await API.request(method: .put, url: url, body: model, instance: instance)
         }, deleteNotification: { model, instance in
-            let url = try await instance.baseURL()
-                .appending(path: "/api/v3/notification")
+            let url = try await instance.apiURL("notification")
                 .appending(path: String(model.id ?? 0))
 
             return try await API.request(method: .delete, url: url, instance: instance)
@@ -148,7 +134,7 @@ extension InstanceAPI {
 }
 
 extension Instance {
-    /// Calls `request` with `v5` on Sonarr v5 and later, otherwise with `v3`.
+    /// Calls `request` with `v5` on Sonarr v5 and later, otherwise with the instance type's default version (`v3`, or `v1` for Chaptarr).
     /// Runs `request` again with `v3` on the empty 404 a Sonarr without v5 returns, in case the stored version is stale.
     func withAPIVersion<Response>(_ request: (_ version: String) async throws -> Response) async throws -> Response {
         if type == .sonarr, let major = version?.split(separator: ".").first.flatMap({ Int($0) }), major >= 5 {
@@ -159,6 +145,6 @@ extension Instance {
             }
         }
 
-        return try await request("v3")
+        return try await request(type.apiVersion)
     }
 }

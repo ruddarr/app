@@ -299,3 +299,55 @@ private func modifyCalendarEpisodes(_ items: [Episode], _ instance: Instance) ->
         return episode
     }
 }
+
+extension ChaptarrAPI {
+    static var mock: Self {
+        .init(fetch: { _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return loadPreviewData(filename: "books")
+        }, page: { _, _, offset, pageSize in
+            let books: [Book] = loadPreviewData(filename: "books")
+            try await Task.sleep(for: .milliseconds(400))
+
+            return BooksPage(records: Array(books.dropFirst(offset).prefix(pageSize)), totalCount: books.count)
+        }, search: { _, term in
+            let books: [Book] = loadPreviewData(filename: "books")
+            try await Task.sleep(for: .milliseconds(400))
+
+            return books.filter {
+                $0.title.localizedCaseInsensitiveContains(term) ||
+                $0.searchableAuthor?.localizedCaseInsensitiveContains(term) == true
+            }
+        }, book: { bookId, _ in
+            let books: [Book] = loadPreviewData(filename: "books")
+            try await Task.sleep(for: .seconds(1))
+
+            return books.first(where: { $0.id == bookId })!
+        }, series: { _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return loadPreviewData(filename: "book-series")
+        }, files: { _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return loadPreviewData(filename: "book-files")
+        }, history: { _, _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return loadPreviewData(filename: "book-history")
+        }, monitor: { _, _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return API.Empty()
+        }, delete: { _, _, _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return API.Empty()
+        }, deleteFile: { _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return API.Empty()
+        })
+    }
+}
