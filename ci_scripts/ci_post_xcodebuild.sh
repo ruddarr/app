@@ -30,7 +30,9 @@ if [[ -n $CI_ARCHIVE_PATH ]]; then
         export HOMEBREW_NO_INSTALL_CLEANUP=1
         export HOMEBREW_FAKE_MACOS=26.0 # macOS 27 fix
 
-        retry 5 brew install getsentry/tools/sentry-cli
+        retry 5 brew tap getsentry/tools
+        brew trust --tap getsentry/tools
+        retry 5 brew install getsentry/tools/sentry
     fi
 
     retry 5 sentry-cli \
