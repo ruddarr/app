@@ -23,6 +23,14 @@ extension BooksView {
         }
     }
 
+    var sectionPicker: some View {
+        Picker("Section", selection: $section) {
+            ForEach(BooksSection.allCases, id: \.self) { section in
+                Label(section.label, systemImage: section.icon)
+            }
+        }
+    }
+
     @ToolbarContentBuilder
     var toolbarViewOptions: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
@@ -30,9 +38,11 @@ extension BooksView {
                 .menuIndicator(.hidden)
         }
 
-        ToolbarItem(placement: .navigation) {
-            toolbarSortingButton
-                .menuIndicator(.hidden)
+        if section == .books {
+            ToolbarItem(placement: .navigation) {
+                toolbarSortingButton
+                    .menuIndicator(.hidden)
+            }
         }
     }
 
@@ -47,12 +57,14 @@ extension BooksView {
                 .pickerStyle(.inline)
             }
 
-            Picker("Filter", selection: $sort.filter) {
-                ForEach(BookSort.Filter.allCases) { filter in
-                    filter.label
+            if section == .books {
+                Picker("Filter", selection: $sort.filter) {
+                    ForEach(BookSort.Filter.allCases) { filter in
+                        filter.label
+                    }
                 }
+                .pickerStyle(.inline)
             }
-            .pickerStyle(.inline)
         } label: {
             if sort.filter != .all {
                 Image("filters.badge")

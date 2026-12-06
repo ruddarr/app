@@ -336,6 +336,23 @@ extension ChaptarrAPI {
             try await Task.sleep(for: .seconds(1))
 
             return loadPreviewData(filename: "book-series")
+        }, authors: { _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return loadPreviewData(filename: "authors")
+        }, authorBooks: { authorId, _ in
+            let books: [Book] = loadPreviewData(filename: "books")
+            try await Task.sleep(for: .seconds(1))
+
+            return books.filter { $0.authorId == authorId }
+        }, updateAuthor: { _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return API.Empty()
+        }, deleteAuthor: { _, _ in
+            try await Task.sleep(for: .seconds(1))
+
+            return API.Empty()
         }, files: { _, _ in
             try await Task.sleep(for: .seconds(1))
 
@@ -373,6 +390,10 @@ extension ChaptarrAPI {
             try await Task.sleep(for: .seconds(1))
 
             return loadPreviewData(filename: "metadata-profiles")
+        }, calendar: { _, _, _ in
+            try await Task.sleep(for: .seconds(2))
+
+            return loadPreviewData(filename: "books")
         })
     }
 }

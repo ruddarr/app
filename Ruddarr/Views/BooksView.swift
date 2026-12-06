@@ -6,11 +6,33 @@ enum BooksPath: Hashable {
     case book(Book.ID)
     case releases(Book.ID)
     case editions(Book.ID)
+    case author(Int)
+    case editAuthor(Int)
     case metadata(Book.ID)
+}
+
+enum BooksSection: String, CaseIterable {
+    case books
+    case authors
+
+    var label: String {
+        switch self {
+        case .books: String(localized: "Books")
+        case .authors: String(localized: "Authors")
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .books: "books.vertical"
+        case .authors: "person.2"
+        }
+    }
 }
 
 struct BooksView: View {
     @AppStorage("bookSort", store: dependencies.store) var sort: BookSort = .init()
+    @AppStorage("booksSection", store: dependencies.store) var section: BooksSection = .books
 
     @Environment(AppSettings.self) var settings
     @Environment(ChaptarrInstance.self) var instance
@@ -34,10 +56,12 @@ struct BooksView: View {
             Group {
                 if instance.isVoid {
                     NoInstance(type: "Chaptarr")
+                } else if section == .authors {
+                    AuthorsView(mediaType: sort.mediaType, searchQuery: searchQuery)
                 } else {
                     ScrollViewReader { proxy in
                         ScrollView {
-                            let books = instance.books.cachedItems
+                            let books = instance.books.cachedItems.groupingEditionCopies()
 
                             mediaGrid(books)
 
@@ -70,7 +94,8 @@ struct BooksView: View {
                     .onBecomeActive(perform: becameActive)
                 }
             }
-            .navigationTitle("Books")
+            .navigationTitle(section.label)
+            .toolbarTitleMenu { sectionPicker }
             .safeNavigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: BooksPath.self) {
                 BooksDestination(path: $0)
@@ -114,20 +139,23 @@ struct BooksView: View {
                 Text(error.recoverySuggestionFallback)
             }.tint(nil)
             .overlay {
-                if notConnectedToInternet {
-                    NoInternet()
-                } else if isLoadingBooks {
-                    Loading()
-                } else if hasNoSearchResults {
-                    NoBookSearchResults(
-                        query: $searchQuery,
-                        sort: $sort,
-                        hiddenByFormat: hiddenByFormat
-                    )
-                } else if hasNoMatchingResults {
-                    noMatchingResults
-                } else if initialLoadingFailed {
-                    contentUnavailable
+                // `AuthorsView` handles its own empty and loading states
+                if section == .books {
+                    if notConnectedToInternet {
+                        NoInternet()
+                    } else if isLoadingBooks {
+                        Loading()
+                    } else if hasNoSearchResults {
+                        NoBookSearchResults(
+                            query: $searchQuery,
+                            sort: $sort,
+                            hiddenByFormat: hiddenByFormat
+                        )
+                    } else if hasNoMatchingResults {
+                        noMatchingResults
+                    } else if initialLoadingFailed {
+                        contentUnavailable
+                    }
                 }
             }
         }

@@ -50,6 +50,10 @@ class Books {
 
     var cachedItems: [Book] = []
 
+    var authors: [Author] = []
+    var authorLibrary: [Author.ID: [Book]] = [:] // the library books of each author, for their counts
+    private var authorLibraryType: BookSort.BookMediaType?
+    var authorItems: [Book] = [] // the library books of the author being viewed
     private var cachedSeries: [Int: [BookSeries]] = [:]
 
     var error: API.Error?
@@ -64,6 +68,10 @@ class Books {
 
     enum Operation {
         case fetch(BookSort)
+        case fetchAuthors(BookSort.BookMediaType, refresh: Bool)
+        case fetchAuthorBooks(Int)
+        case updateAuthor(Author, AuthorSettings, BookSort.BookMediaType, Bool)
+        case deleteAuthor(Author, Bool, Bool)
         case get(Book)
         case add(Book)
         case delete(Book, Bool, Bool)
@@ -101,7 +109,18 @@ class Books {
     }
 
     func byId(_ id: Book.ID) -> Book? {
-        items.first { $0.id == id } ?? cachedItems.first { $0.id == id }
+        items.first { $0.id == id } ?? cachedItems.first { $0.id == id } ?? authorItems.first { $0.id == id }
+    }
+
+    // The book and its edition copies, the book first
+    func versions(of book: Book) -> [Book] {
+        guard let key = book.versionKey else { return [book] }
+
+        var seen: Set<Book.ID> = []
+
+        return (items + cachedItems + authorItems)
+            .filter { $0.versionKey == key && seen.insert($0.id).inserted }
+            .sorted { !$0.isEditionCopy && $1.isEditionCopy }
     }
 
     func binding(for id: Book.ID) -> Binding<Book>? {
@@ -119,12 +138,34 @@ class Books {
                 if let index = self?.cachedItems.firstIndex(where: { $0.id == id }) {
                     self?.cachedItems[index] = book
                 }
+
+                if let index = self?.authorItems.firstIndex(where: { $0.id == id }) {
+                    self?.authorItems[index] = book
+                }
             }
         )
     }
 
     func fetch(_ sort: BookSort) async -> Bool {
         await request(.fetch(sort))
+    }
+
+    func fetchAuthors(_ mediaType: BookSort.BookMediaType, refresh: Bool = false) async -> Bool {
+        await request(.fetchAuthors(mediaType, refresh: refresh))
+    }
+
+    func fetchAuthorBooks(_ authorId: Int) async -> Bool {
+        await request(.fetchAuthorBooks(authorId))
+    }
+
+    func updateAuthor(
+        _ author: Author, _ settings: AuthorSettings, _ mediaType: BookSort.BookMediaType, moveFiles: Bool = false
+    ) async -> Bool {
+        await request(.updateAuthor(author, settings, mediaType, moveFiles))
+    }
+
+    func deleteAuthor(_ author: Author, addExclusion: Bool, deleteFiles: Bool) async -> Bool {
+        await request(.deleteAuthor(author, addExclusion, deleteFiles))
     }
 
     func series(_ authorId: Int) -> [BookSeries]? {
@@ -246,6 +287,24 @@ class Books {
         }
     }
 
+    private func loadAuthorLibrary(_ mediaType: BookSort.BookMediaType) async throws {
+        var sort = BookSort()
+        sort.mediaType = mediaType
+
+        var books: [Book] = []
+
+        while true {
+            let page = try await dependencies.api.chaptarr.page(instance, sort.query, books.count, Self.pageSize)
+            books += page.records
+
+            if page.records.isEmpty || books.count >= page.totalCount { break }
+        }
+
+        authorLibrary = Dictionary(grouping: books.groupingEditionCopies(), by: \.authorId)
+        authorLibraryType = mediaType
+    }
+
+    // swiftlint:disable:next cyclomatic_complexity
     private func performOperation(_ operation: Operation) async throws {
         switch operation {
         case .fetch(let sort):
@@ -257,6 +316,37 @@ class Books {
             cachedSeries = [:]
 
             leaveBreadcrumb(.info, category: "books", message: "Fetched books", data: ["count": items.count])
+
+        case .fetchAuthors(let mediaType, let refresh):
+            authors = try await dependencies.api.chaptarr.authors(instance)
+                .sorted { ($0.sortName ?? $0.authorName).localizedStandardCompare($1.sortName ?? $1.authorName) == .orderedAscending }
+
+            // The library is only for the book counts, so it's loaded once per format or on refresh
+            if refresh || authorLibraryType != mediaType {
+                try await loadAuthorLibrary(mediaType)
+            }
+
+        case .fetchAuthorBooks(let authorId):
+            // `/book?authorId=` is the author's whole bibliography, keep only the library
+            authorItems = try await dependencies.api.chaptarr.authorBooks(authorId, instance)
+                .filter { $0.monitored || $0.hasFiles }
+                .sorted { ($0.releaseDate ?? .distantFuture) < ($1.releaseDate ?? .distantFuture) }
+
+        case .updateAuthor(let author, let settings, let mediaType, let moveFiles):
+            let body = AuthorEditorResource(authorIds: [author.id], mediaType: mediaType, settings: settings, moveFiles: moveFiles)
+            _ = try await dependencies.api.chaptarr.updateAuthor(body, instance)
+            try await performOperation(.fetchAuthors(mediaType, refresh: false))
+
+        case .deleteAuthor(let author, let addExclusion, let deleteFiles):
+            let body = AuthorDeleteResource(authorIds: [author.id], deleteFiles: deleteFiles, addImportListExclusion: addExclusion)
+            _ = try await dependencies.api.chaptarr.deleteAuthor(body, instance)
+
+            let count = items.count
+            authors.removeAll { $0.id == author.id }
+            items.removeAll { $0.authorId == author.id }
+            cachedItems.removeAll { $0.authorId == author.id }
+            itemsCount -= count - items.count
+            cachedSeries[author.id] = nil
 
         case .get(let book):
             let item = try await dependencies.api.chaptarr.book(book.id, instance)

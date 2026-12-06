@@ -9,6 +9,10 @@ struct ChaptarrAPI: Sendable {
     var releases: @Sendable (Book.ID, Instance) async throws -> [BookRelease]
     var book: @Sendable (Book.ID, Instance) async throws -> Book
     var series: @Sendable (Int, Instance) async throws -> [BookSeries]
+    var authors: @Sendable (Instance) async throws -> [Author]
+    var authorBooks: @Sendable (Int, Instance) async throws -> [Book]
+    var updateAuthor: @Sendable (AuthorEditorResource, Instance) async throws -> API.Empty
+    var deleteAuthor: @Sendable (AuthorDeleteResource, Instance) async throws -> API.Empty
     var files: @Sendable (Book.ID, Instance) async throws -> [BookFile]
     var editions: @Sendable (Book.ID, Instance) async throws -> [BookEditionDetails]
     var selectEdition: @Sendable (Book, BookEditionDetails?, Instance) async throws -> API.Empty
@@ -18,6 +22,8 @@ struct ChaptarrAPI: Sendable {
     var delete: @Sendable (Book, Bool, Bool, Instance) async throws -> API.Empty
     var deleteFile: @Sendable (BookFile, Instance) async throws -> API.Empty
     var metadataProfiles: @Sendable (Instance) async throws -> [InstanceMetadataProfile]
+
+    var calendar: @Sendable (Date, Date, Instance) async throws -> [Book]
 }
 
 extension ChaptarrAPI {
@@ -76,6 +82,35 @@ extension ChaptarrAPI {
                 .appending(queryItems: [.init(name: "authorId", value: String(authorId))])
 
             return try await API.request(url: url, instance: instance, timeout: .slow)
+        }, authors: { instance in
+            let url = try await instance.apiURL("author")
+
+            return try await API.request(url: url, instance: instance, timeout: .slow)
+        }, authorBooks: { authorId, instance in
+            let url = try await instance.apiURL("book")
+                .appending(queryItems: [.init(name: "authorId", value: String(authorId))])
+
+            // `/book?authorId=` doesn't embed the author, which the book screen needs for the root folder
+            let authorURL = try await instance.apiURL("author").appending(path: String(authorId))
+            async let author: BookAuthor = API.request(url: authorURL, instance: instance)
+
+            var books: [Book] = try await API.request(url: url, instance: instance, timeout: .slow)
+            let fetchedAuthor = try await author
+
+            for index in books.indices {
+                books[index].attach(author: fetchedAuthor)
+            }
+
+            books.stamp(instance.id)
+            return books
+        }, updateAuthor: { body, instance in
+            let url = try await instance.apiURL("author/editor")
+
+            return try await API.request(method: .put, url: url, body: body, instance: instance)
+        }, deleteAuthor: { body, instance in
+            let url = try await instance.apiURL("author/editor")
+
+            return try await API.request(method: .delete, url: url, body: body, instance: instance)
         }, files: { bookId, instance in
             let url = try await instance.apiURL("bookfile")
                 .appending(queryItems: [.init(name: "bookId", value: String(bookId))])
@@ -128,6 +163,19 @@ extension ChaptarrAPI {
             let url = try await instance.apiURL("metadataprofile")
 
             return try await API.request(url: url, instance: instance)
+        }, calendar: { start, end, instance in
+            // `unmonitored=true` would return every tracked author's upcoming books, not only the library
+            let url = try await instance.apiURL("calendar")
+                .appending(queryItems: [
+                    .init(name: "unmonitored", value: "false"),
+                    .init(name: "includeAuthor", value: "true"),
+                    .init(name: "start", value: start.formatted(.iso8601)),
+                    .init(name: "end", value: end.formatted(.iso8601)),
+                ])
+
+            var books: [Book] = try await API.request(url: url, instance: instance, timeout: .slow)
+            books.stamp(instance.id)
+            return books
         })
     }
 
