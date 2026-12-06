@@ -1,0 +1,120 @@
+[
+  {
+    "id": 4289,
+    "title": "Harry Potter",
+    "books": [
+      {
+        "title": "Harry Potter and the Philosopher’s Stone",
+        "position": "1",
+        "foreignBookId": "hc:328491"
+      },
+      {
+        "title": "Harry Potter and the Goblet of Fire",
+        "position": "4",
+        "foreignBookId": "hc:383236"
+      },
+      {
+        "title": "Harry Potter and the Order of the Phoenix",
+        "position": "5",
+        "foreignBookId": "hc:428465"
+      },
+      {
+        "title": "Harry Potter and the Half-Blood Prince",
+        "position": "6",
+        "foreignBookId": "hc:428506"
+      },
+      {
+        "title": "Harry Potter and the Deathly Hallows",
+        "position": "7",
+        "foreignBookId": "hc:382143"
+      },
+      {
+        "title": "Harry Potter: The Prequel",
+        "position": "0.5",
+        "foreignBookId": "hc:454247"
+      },
+      {
+        "title": "Christmas at Hogwarts",
+        "position": "1.5",
+        "foreignBookId": "hc:1558317"
+      },
+      {
+        "title": "Harry Potter and the Chamber of Secrets",
+        "position": "2",
+        "foreignBookId": "gr:6231171"
+      }
+    ]
+  },
+  {
+    "id": 3980,
+    "title": "Chief Inspector Armand Gamache",
+    "books": [
+      {
+        "title": "The Beautiful Mystery",
+        "position": "8",
+        "foreignBookId": "hc:1108227"
+      },
+      {
+        "title": "How the Light Gets In",
+        "position": "9",
+        "foreignBookId": "hc:181081"
+      },
+      {
+        "title": "The Long Way Home",
+        "position": "10",
+        "foreignBookId": "hc:291224"
+      },
+      {
+        "title": "The Nature of the Beast",
+        "position": "11",
+        "foreignBookId": "hc:267978"
+      },
+      {
+        "title": "A Great Reckoning",
+        "position": "12",
+        "foreignBookId": "hc:98243"
+      },
+      {
+        "title": "Glass Houses",
+        "position": "13",
+        "foreignBookId": "hc:437268"
+      }
+    ]
+  },
+  {
+    "id": 2991,
+    "title": "Dune",
+    "books": [
+      {
+        "title": "Dune",
+        "position": "1",
+        "foreignBookId": "hc:312460"
+      },
+      {
+        "title": "Dune Messiah",
+        "position": "2",
+        "foreignBookId": "hc:427393"
+      },
+      {
+        "title": "Children of Dune",
+        "position": "3",
+        "foreignBookId": "hc:427314"
+      },
+      {
+        "title": "God Emperor of Dune",
+        "position": "4",
+        "foreignBookId": "hc:427363"
+      },
+      {
+        "title": "Heretics of Dune",
+        "position": "5",
+        "foreignBookId": "hc:235277"
+      },
+      {
+        "title": "Chapterhouse Dune",
+        "position": "6",
+        "foreignBookId": "hc:439821"
+      }
+    ]
+  }
+]
