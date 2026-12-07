@@ -24,8 +24,7 @@ class Queue {
     var itemsWithIssues: Int = 0
 
     private var revision: Int = 0
-    private var deletedItems: [Instance.ID: Set<QueueItem.ID>] = [:]
-    private var deletedDownloads: [Instance.ID: Set<String>] = [:]
+    private var localChanges: [Instance.ID: LocalChanges] = [:]
 
     let statuses = CurrentValueSubject<[QueueKey: QueueItemStatus], Never>([:])
     private(set) var active: [QueueItem] = []
@@ -68,13 +67,10 @@ class Queue {
                 case .success(let (instanceId, queue)):
                     if fetchRevision == revision {
                         if queue.totalRecords <= queue.records.count {
-                            deletedItems[instanceId]?.formIntersection(queue.records.map(\.id))
-                            deletedDownloads[instanceId]?.formIntersection(queue.records.compactMap(\.downloadId))
+                            localChanges[instanceId]?.prune(queue.records)
                         }
 
-                        items[instanceId] = queue.records.filter {
-                            !isDeleted($0, instanceId: instanceId)
-                        }
+                        items[instanceId] = localChanges[instanceId]?.apply(to: queue.records) ?? queue.records
                     }
                 case .failure(is CancellationError):
                     break
@@ -132,37 +128,28 @@ class Queue {
     }
 
     func markImporting(_ item: QueueItem) {
-        guard let instanceId = item.instanceId, let downloadId = item.downloadId else { return }
-        guard var records = items[instanceId] else { return }
+        guard let instanceId = item.instanceId else { return }
 
-        for index in records.indices where records[index].downloadId == downloadId {
-            records[index].markImporting()
-        }
+        localChanges[instanceId, default: LocalChanges()].markImporting(item)
 
-        items[instanceId] = records
-
-        recomputeDerivedState()
+        applyLocalChanges(instanceId)
     }
 
     func markDeleted(_ item: QueueItem) {
         guard let instanceId = item.instanceId else { return }
 
         revision += 1
-        deletedItems[instanceId, default: []].insert(item.id)
+        localChanges[instanceId, default: LocalChanges()].markDeleted(item)
 
-        if let downloadId = item.downloadId {
-            deletedDownloads[instanceId, default: []].insert(downloadId)
-        }
-
-        items[instanceId]?.removeAll { isDeleted($0, instanceId: instanceId) }
-
-        recomputeDerivedState()
+        applyLocalChanges(instanceId)
     }
 
-    private func isDeleted(_ item: QueueItem, instanceId: Instance.ID) -> Bool {
-        if deletedItems[instanceId]?.contains(item.id) == true { return true }
-        guard let downloadId = item.downloadId else { return false }
-        return deletedDownloads[instanceId]?.contains(downloadId) == true
+    private func applyLocalChanges(_ instanceId: Instance.ID) {
+        if let records = items[instanceId], let changes = localChanges[instanceId] {
+            items[instanceId] = changes.apply(to: records)
+        }
+
+        recomputeDerivedState()
     }
 
     func refreshDownloadClients() async {
@@ -192,6 +179,58 @@ class Queue {
     func queueStatus(season seasonNumber: Int, of series: Series, instanceId: Instance.ID) -> QueueItemStatus? {
         active.highestStatus {
             $0.seriesId == series.id && $0.seasonNumber == seasonNumber && $0.instanceId == instanceId
+        }
+    }
+}
+
+private extension Queue {
+    struct LocalChanges {
+        private var deletedItems: Set<QueueItem.ID> = []
+        private var deletedDownloads: Set<String> = []
+        private var importingDownloads: Set<String> = []
+
+        mutating func markDeleted(_ item: QueueItem) {
+            deletedItems.insert(item.id)
+
+            if let downloadId = item.downloadId {
+                deletedDownloads.insert(downloadId)
+            }
+        }
+
+        mutating func markImporting(_ item: QueueItem) {
+            if let downloadId = item.downloadId {
+                importingDownloads.insert(downloadId)
+            }
+        }
+
+        mutating func prune(_ records: [QueueItem]) {
+            let downloadIds = Set(records.compactMap(\.downloadId))
+
+            deletedItems.formIntersection(records.map(\.id))
+            deletedDownloads.formIntersection(downloadIds)
+            importingDownloads.formIntersection(downloadIds)
+        }
+
+        func apply(to records: [QueueItem]) -> [QueueItem] {
+            records.filter { !isDeleted($0) }.map { record in
+                guard isImporting(record) else { return record }
+
+                var record = record
+                record.markImporting()
+
+                return record
+            }
+        }
+
+        private func isDeleted(_ item: QueueItem) -> Bool {
+            if deletedItems.contains(item.id) { return true }
+            guard let downloadId = item.downloadId else { return false }
+            return deletedDownloads.contains(downloadId)
+        }
+
+        private func isImporting(_ item: QueueItem) -> Bool {
+            guard let downloadId = item.downloadId, item.trackedDownloadState != .imported else { return false }
+            return importingDownloads.contains(downloadId)
         }
     }
 }
