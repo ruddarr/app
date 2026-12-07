@@ -26,6 +26,7 @@ class Queue {
     private var revision: Int = 0
     private var deletedItems: [Instance.ID: Set<QueueItem.ID>] = [:]
     private var deletedDownloads: [Instance.ID: Set<String>] = [:]
+    private var importingDownloads: [Instance.ID: Set<String>] = [:]
 
     let statuses = CurrentValueSubject<[QueueKey: QueueItemStatus], Never>([:])
     private(set) var active: [QueueItem] = []
@@ -70,11 +71,13 @@ class Queue {
                         if queue.totalRecords <= queue.records.count {
                             deletedItems[instanceId]?.formIntersection(queue.records.map(\.id))
                             deletedDownloads[instanceId]?.formIntersection(queue.records.compactMap(\.downloadId))
+                            importingDownloads[instanceId]?.formIntersection(queue.records.compactMap(\.downloadId))
                         }
 
-                        items[instanceId] = queue.records.filter {
-                            !isDeleted($0, instanceId: instanceId)
-                        }
+                        items[instanceId] = markingImports(
+                            queue.records.filter { !isDeleted($0, instanceId: instanceId) },
+                            instanceId: instanceId
+                        )
                     }
                 case .failure(is CancellationError):
                     break
@@ -133,15 +136,29 @@ class Queue {
 
     func markImporting(_ item: QueueItem) {
         guard let instanceId = item.instanceId, let downloadId = item.downloadId else { return }
-        guard var records = items[instanceId] else { return }
 
-        for index in records.indices where records[index].downloadId == downloadId {
+        importingDownloads[instanceId, default: []].insert(downloadId)
+
+        guard let records = items[instanceId] else { return }
+
+        items[instanceId] = markingImports(records, instanceId: instanceId)
+
+        recomputeDerivedState()
+    }
+
+    private func markingImports(_ records: [QueueItem], instanceId: Instance.ID) -> [QueueItem] {
+        guard let downloads = importingDownloads[instanceId], !downloads.isEmpty else { return records }
+
+        var records = records
+
+        for index in records.indices {
+            guard let downloadId = records[index].downloadId, downloads.contains(downloadId) else { continue }
+            guard records[index].trackedDownloadState != .imported else { continue }
+
             records[index].markImporting()
         }
 
-        items[instanceId] = records
-
-        recomputeDerivedState()
+        return records
     }
 
     func markDeleted(_ item: QueueItem) {
