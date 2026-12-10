@@ -180,7 +180,11 @@ struct MediaInfoAudioStream: Equatable, Codable {
     }
 
     var displayTitle: String? {
-        title.flatMap { cleanTrackTitle($0, language: language ?? "") }
+        guard let title, !title.isEmpty, title.localizedCaseInsensitiveCompare(label) != .orderedSame else {
+            return nil
+        }
+
+        return title
     }
 
     var detail: String {

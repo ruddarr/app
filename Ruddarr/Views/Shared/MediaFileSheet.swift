@@ -134,7 +134,11 @@ struct MediaFileSheet: View {
     var audioMetadata: some View {
         if let streams = file.mediaInfo?.audioStreams, !streams.isEmpty {
             Section {
-                tracks(streams.map { ($0.label, $0.displayTitle, $0.codec ?? "--", $0.detail) })
+                tracks(streams.map { stream in
+                    let title = streams.count { $0.language == stream.language } > 1 ? stream.displayTitle : nil
+
+                    return (stream.label, title, stream.codec ?? "--", stream.detail)
+                })
             } header: {
                 headline("Audio")
                     .padding(.bottom, 4)
