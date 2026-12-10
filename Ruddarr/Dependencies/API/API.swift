@@ -4,73 +4,14 @@ struct API: Sendable {
     var radarr: RadarrAPI
     var sonarr: SonarrAPI
     var instance: InstanceAPI
-}
 
-/// Endpoints only Radarr serves, or that only make sense against a Radarr instance.
-struct RadarrAPI: Sendable {
-    var fetch: @Sendable (Instance) async throws -> [Movie]
-    var lookup: @Sendable (_ instance: Instance, _ query: String) async throws -> [Movie]
-    var releases: @Sendable (Movie.ID, Instance) async throws -> [MovieRelease]
+    static var live: Self {
+        .init(radarr: .live, sonarr: .live, instance: .live)
+    }
 
-    var movie: @Sendable (Movie.ID, Instance) async throws -> Movie
-    var history: @Sendable (Movie.ID, Instance) async throws -> [MediaHistoryEvent]
-    var files: @Sendable (Movie.ID, Instance) async throws -> [MediaFile]
-    var extraFiles: @Sendable (Movie.ID, Instance) async throws -> [MovieExtraFile]
-    var add: @Sendable (Movie, Instance) async throws -> Movie
-    var update: @Sendable (Movie, Bool, Instance) async throws -> API.Empty
-    var delete: @Sendable (Movie, Bool, Bool, Instance) async throws -> API.Empty
-    var deleteFile: @Sendable (MediaFile, Instance) async throws -> API.Empty
-
-    var calendar: @Sendable (Date, Date, Instance) async throws -> [Movie]
-}
-
-/// Endpoints only Sonarr serves, or that only make sense against a Sonarr instance.
-struct SonarrAPI: Sendable {
-    var fetch: @Sendable (Instance) async throws -> [Series]
-    var episodes: @Sendable (Series.ID, Instance) async throws -> [Episode]
-    var lookup: @Sendable (_ instance: Instance, _ query: String) async throws -> [Series]
-    var releases: @Sendable (Series.ID?, Series.ID?, Episode.ID?, Instance) async throws -> [SeriesRelease]
-
-    var series: @Sendable (Series.ID, Instance) async throws -> Series
-    var add: @Sendable (Series, Instance) async throws -> Series
-    var push: @Sendable (Series, Instance) async throws -> Series
-    var update: @Sendable (Series, Bool, Instance) async throws -> API.Empty
-    var delete: @Sendable (Series, Bool, Bool, Instance) async throws -> API.Empty
-
-    var monitorEpisode: @Sendable ([Episode.ID], Bool, Instance) async throws -> API.Empty
-    var episodeHistory: @Sendable (Episode.ID, Instance) async throws -> MediaHistory
-    var deleteEpisodeFile: @Sendable (MediaFile, Instance) async throws -> API.Empty
-    var deleteEpisodeFiles: @Sendable ([MediaFile], Instance) async throws -> API.Empty
-
-    var calendar: @Sendable (Date, Date, Instance) async throws -> [Episode]
-}
-
-/// Endpoints both Radarr and Sonarr serve identically, callable with any `Instance`.
-///
-/// `command` and `downloadRelease` share a route across both apps and discriminate
-/// on their payload (see `InstanceCommand.payload` and `DownloadReleaseCommand`).
-struct InstanceAPI: Sendable {
-    var command: @Sendable (InstanceCommand, Instance) async throws -> API.Empty
-    var downloadRelease: @Sendable (DownloadReleaseCommand, Instance) async throws -> API.Empty
-
-    var status: @Sendable (Instance) async throws -> InstanceStatus
-    var rootFolders: @Sendable (Instance) async throws -> [InstanceRootFolder]
-    var qualityProfiles: @Sendable (Instance) async throws -> [InstanceQualityProfile]
-    var diskSpace: @Sendable (Instance) async throws -> [InstanceDiskSpace]
-    var tags: @Sendable (Instance) async throws -> [Tag]
-    var customFilters: @Sendable (Instance) async throws -> [CustomFilter]
-
-    var queue: @Sendable (Instance) async throws -> QueueItems
-    var deleteQueueTask: @Sendable (QueueItem.ID, Bool, Bool, Bool, Instance) async throws -> API.Empty
-
-    var importableFiles: @Sendable (String, Instance) async throws -> [ImportableFile]
-
-    var history: @Sendable (Int?, Int, Int, Instance) async throws -> MediaHistory
-
-    var notifications: @Sendable (Instance) async throws -> [InstanceNotification]
-    var createNotification: @Sendable (InstanceNotification, Instance) async throws -> InstanceNotification
-    var updateNotification: @Sendable (InstanceNotification, Instance) async throws -> InstanceNotification
-    var deleteNotification: @Sendable (InstanceNotification, Instance) async throws -> API.Empty
+    static var mock: Self {
+        .init(radarr: .mock, sonarr: .mock, instance: .mock)
+    }
 }
 
 extension API {
