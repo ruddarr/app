@@ -208,13 +208,32 @@ struct MediaInfoSubtitleStream: Equatable, Codable {
         Languages.name(byCode: language ?? "")
     }
 
+    var formatLabel: String? {
+        guard let format, !format.isEmpty else { return nil }
+        return switch format.lowercased() {
+        case "hdmv_pgs_subtitle": "PGS"
+        case "subrip": "SRT"
+        case "ass": "ASS"
+        case "ssa": "SSA"
+        case "webvtt": "WebVTT"
+        case "dvd_subtitle": "VOBSUB"
+        case "mov_text": "MOV Text"
+        case "eia_608": "EIA-608"
+        case "dvb_subtitle": "DVB"
+        case "dvb_teletext": "Teletext"
+        case "ttml": "TTML"
+        case "hdmv_text_subtitle": "HDMV Text"
+        default: format
+        }
+    }
+
     var detail: String {
         let flags = [
             forced == true ? String(localized: "Forced", comment: "Subtitles shown only for foreign dialogue and on-screen text") : nil,
             hearingImpaired == true ? String(localized: "SDH", comment: "Subtitles for the deaf and hard of hearing") : nil,
         ].compactMap { $0 }
 
-        return [format, flags.isEmpty ? nil : "(\(flags.formattedList()))"]
+        return [formatLabel, flags.isEmpty ? nil : "(\(flags.formattedList()))"]
             .compactMap { $0 }
             .joined(separator: " ")
     }
