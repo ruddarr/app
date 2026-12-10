@@ -134,7 +134,11 @@ struct MediaFileSheet: View {
     var audioMetadata: some View {
         if let streams = file.mediaInfo?.audioStreams, !streams.isEmpty {
             Section {
-                tracks(streams.map { ($0.label, $0.displayTitle, $0.detail) })
+                tracks(streams.map { stream in
+                    let title = streams.count { $0.language == stream.language } > 1 ? stream.displayTitle : nil
+
+                    return (stream.label, title, stream.codec ?? "--", stream.detail)
+                })
             } header: {
                 headline("Audio")
                     .padding(.bottom, 4)
@@ -193,7 +197,7 @@ struct MediaFileSheet: View {
     var textMetadata: some View {
         if let media = file.mediaInfo, let streams = media.subtitleStreams, !streams.isEmpty {
             Section {
-                tracks(streams.map { ($0.label, nil, $0.detail) })
+                tracks(streams.map { ($0.label, nil, $0.detail, nil) })
             } header: {
                 headline("Subtitles")
                     .padding(.bottom, 4)
@@ -220,14 +224,14 @@ struct MediaFileSheet: View {
         }
     }
 
-    func tracks(_ tracks: [(label: String, title: String?, detail: String)]) -> some View {
+    func tracks(_ tracks: [(label: String, title: String?, value: String, detail: String?)]) -> some View {
         VStack(spacing: 6) {
             ForEach(Array(tracks.enumerated()), id: \.offset) { index, track in
                 if index > 0 {
                     Divider()
                 }
 
-                row(track.label, track.detail, title: track.title)
+                row(track.label, track.value, title: track.title, detail: track.detail)
             }
         }
     }
@@ -239,7 +243,7 @@ struct MediaFileSheet: View {
             .padding(.top)
     }
 
-    func row(_ label: String, _ value: String, title: String? = nil) -> some View {
+    func row(_ label: String, _ value: String, title: String? = nil, detail: String? = nil) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
@@ -255,9 +259,16 @@ struct MediaFileSheet: View {
             Spacer()
             Spacer()
 
-            Text(value)
-                .foregroundStyle(.primary)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(value)
+                    .foregroundStyle(.primary)
 
+                if let detail, !detail.isEmpty {
+                    Text(detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
         .font(.subheadline)
         .padding(.vertical, 4)

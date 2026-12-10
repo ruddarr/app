@@ -189,12 +189,11 @@ struct MediaInfoAudioStream: Equatable, Codable {
 
     var detail: String {
         [
-            codec,
             channels.map { "\($0)" },
-            bitrate.flatMap { formatBitrate($0) }.map { "(\($0))" },
+            bitrate.flatMap { formatBitrate($0) },
         ]
         .compactMap { $0 }
-        .joined(separator: " ")
+        .joined(separator: " • ")
     }
 }
 
