@@ -8,3 +8,4 @@ Fixed
 - Sort custom filters alphabetically
 - Fixed local URLs being skipped when reachable through a Tailscale subnet route
 - Fixed manually imported tasks reverting to Import Blocked while importing
+- Show human-readable subtitle types in movie file details
