@@ -7,6 +7,9 @@ enum InstanceCommand {
     case seasonSearch(_ series: Series.ID, season: Season.ID)
     case episodeSearch(_ ids: [Episode.ID])
 
+    case refreshBook(_ book: Book.ID)
+    case bookSearch(_ ids: [Book.ID])
+
     case refreshDownloads
 
     case manualImport(_ files: [ImportableFile])
@@ -25,6 +28,10 @@ enum InstanceCommand {
             SonarrPayload(name: "SeasonSearch", seriesId: series, seasonNumber: season)
         case .episodeSearch(let ids):
             SonarrPayload(name: "EpisodeSearch", episodeIds: ids)
+        case .refreshBook(let book):
+            ChaptarrPayload(name: "RefreshBook", bookId: book)
+        case .bookSearch(let ids):
+            ChaptarrPayload(name: "BookSearch", bookIds: ids)
         case .refreshDownloads:
             GenericPayload(name: "RefreshMonitoredDownloads")
         case .manualImport(let files):
@@ -64,6 +71,18 @@ enum InstanceCommand {
         }
     }
 
+    struct ChaptarrPayload: Payload {
+        let name: String
+        let bookId: Int?
+        let bookIds: [Int]?
+
+        init(name: String, bookId: Int? = nil, bookIds: [Int]? = nil) {
+            self.name = name
+            self.bookId = bookId
+            self.bookIds = bookIds
+        }
+    }
+
     struct ImportPayload: Payload {
         let name: String = "ManualImport"
         let files: [ImportableResource]
@@ -88,6 +107,9 @@ struct DownloadReleaseCommand: Codable {
     // Sonarr v5
     private(set) var searchInfo: SearchInfo?
 
+    // Chaptarr
+    private(set) var bookId: Int?
+
     struct SearchInfo: Codable {
         var seriesId: Int?
         var seasonNumber: Int?
@@ -109,6 +131,12 @@ struct DownloadReleaseCommand: Codable {
         if seriesId != nil || seasonId != nil {
             self.searchInfo = SearchInfo(seriesId: seriesId, seasonNumber: seasonId)
         }
+    }
+
+    init(guid: String, indexerId: Int, bookId: Int?) {
+        self.guid = guid
+        self.indexerId = indexerId
+        self.bookId = bookId
     }
 
     init(guid: String, indexerId: Int, episodeId: Int?) {

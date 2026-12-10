@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "bookId": 1,
+    "foreignEditionId": "edition-1",
+    "title": "Dune",
+    "language": "eng",
+    "format": "audiobook",
+    "isEbook": false,
+    "publisher": "Macmillan Audio",
+    "releaseDate": "2007-01-01T00:00:00Z",
+    "pageCount": 0,
+    "durationSeconds": 76020,
+    "narrator": "Scott Brick, Orlagh Cassidy, Euan Morton",
+    "monitored": true
+  },
+  {
+    "id": 2,
+    "bookId": 1,
+    "foreignEditionId": "edition-2",
+    "title": "Dune",
+    "language": "eng",
+    "format": "audiobook",
+    "isEbook": false,
+    "publisher": "Recorded Books",
+    "releaseDate": "1993-01-01T00:00:00Z",
+    "pageCount": 0,
+    "durationSeconds": 74880,
+    "narrator": "George Guidall",
+    "monitored": false
+  },
+  {
+    "id": 3,
+    "bookId": 1,
+    "foreignEditionId": "edition-3",
+    "title": "Dune",
+    "language": "ger",
+    "format": "audiobook",
+    "isEbook": false,
+    "publisher": "Der Audio Verlag",
+    "releaseDate": "2016-01-01T00:00:00Z",
+    "pageCount": 0,
+    "durationSeconds": 79200,
+    "narrator": "Simon Jäger",
+    "monitored": false
+  }
+]
