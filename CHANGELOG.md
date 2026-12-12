@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed manually imported tasks reverting to Import Blocked while importing
 - Show human-readable subtitle types in movie file details
 - Hide redundant audio track titles in movie file details
+- Fixed Popular This Week showing an outdated list
 
 ## 2.2.0 - 2026-11-30
 ### Added

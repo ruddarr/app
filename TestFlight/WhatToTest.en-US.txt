@@ -10,3 +10,4 @@ Fixed
 - Fixed manually imported tasks reverting to Import Blocked while importing
 - Show human-readable subtitle types in movie file details
 - Hide redundant audio track titles in movie file details
+- Fixed Popular This Week showing an outdated list

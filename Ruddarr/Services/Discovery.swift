@@ -61,7 +61,7 @@ class Discovery {
                     URLQueryItem(name: "language", value: Locale.current.identifier(.bcp47))
                 ])
 
-            var request = URLRequest(url: url)
+            var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
             request.addValue("application/json", forHTTPHeaderField: "Accept")
             request.addValue("application/json", forHTTPHeaderField: "Content-Type")
 
