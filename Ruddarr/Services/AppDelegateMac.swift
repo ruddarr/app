@@ -43,6 +43,14 @@ class AppDelegateMac:
         }
     }
 
+    // Called after failed registration with APNs
+    func application(
+        _ application: NSApplication,
+        didFailToRegisterForRemoteNotificationsWithError error: any Error
+    ) {
+        Notifications.registrationFailed(error)
+    }
+
     // Called when the app receives a notification and is in foreground
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
