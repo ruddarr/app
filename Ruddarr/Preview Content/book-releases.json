@@ -1,0 +1,85 @@
+[
+  {
+    "guid": "https://example.com/release/1",
+    "title": "Frank Herbert - Dune (Unabridged) [M4B]",
+    "size": 1040000000,
+    "ageMinutes": 2880,
+    "rejected": false,
+    "downloadAllowed": true,
+    "protocol": "torrent",
+    "indexerId": 2,
+    "indexer": "MyAnonamouse (Prowlarr)",
+    "seeders": 48,
+    "leechers": 2,
+    "quality": {
+      "quality": {
+        "id": 13,
+        "name": "M4B"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "rejections": [],
+    "narrator": "Scott Brick",
+    "infoUrl": "https://example.com/info/1"
+  },
+  {
+    "guid": "https://example.com/release/2",
+    "title": "Dune.Frank.Herbert.Audiobook.MP3.320kbps",
+    "size": 1620000000,
+    "ageMinutes": 43200,
+    "rejected": false,
+    "downloadAllowed": true,
+    "protocol": "usenet",
+    "indexerId": 3,
+    "indexer": "NZBgeek (Prowlarr)",
+    "seeders": null,
+    "leechers": null,
+    "quality": {
+      "quality": {
+        "id": 12,
+        "name": "MP3"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "rejections": [],
+    "narrator": "Scott Brick",
+    "infoUrl": "https://example.com/info/2"
+  },
+  {
+    "guid": "https://example.com/release/3",
+    "title": "Frank Herbert - Dune [FLAC]",
+    "size": 4800000000,
+    "ageMinutes": 525600,
+    "rejected": true,
+    "downloadAllowed": true,
+    "protocol": "torrent",
+    "indexerId": 1,
+    "indexer": "AudioBookBay (Prowlarr)",
+    "seeders": 3,
+    "leechers": 2,
+    "quality": {
+      "quality": {
+        "id": 14,
+        "name": "FLAC"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "rejections": [
+      "Not an upgrade for existing book file(s)"
+    ],
+    "narrator": "Scott Brick",
+    "infoUrl": "https://example.com/info/3"
+  }
+]
