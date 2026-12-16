@@ -178,7 +178,7 @@ func pushAuthorizationStatusString(_ status: UNAuthorizationStatus) -> String {
 }
 
 class PreviewData {
-    static func load<T: Codable>(name: String) -> [T] {
+    static func load<T: Decodable>(name: String) -> [T] {
         if let path = Bundle.main.path(forResource: name, ofType: "json") {
             do {
                 let data = try Data(contentsOf: URL(fileURLWithPath: path))

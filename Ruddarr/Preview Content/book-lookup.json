@@ -1,0 +1,189 @@
+[
+  {
+    "foreignBookId": "hc:175280",
+    "title": "Piranesi",
+    "authorTitle": "clarke, susanna Piranesi",
+    "overview": "",
+    "mediaType": "ebook",
+    "authorId": 0,
+    "monitored": false,
+    "hasFiles": false,
+    "pageCount": 0,
+    "genres": [
+      "adult",
+      "Audiobook",
+      "Book Club",
+      "Dark Academia",
+      "Fantasy",
+      "Fiction",
+      "General",
+      "Genre Fiction",
+      "Literary",
+      "Literary Fiction",
+      "Literature & Fiction",
+      "Magical Realism",
+      "Mystery",
+      "Mythology",
+      "speculative fiction"
+    ],
+    "ratings": {
+      "votes": 106860,
+      "value": 4.140779220779221,
+      "popularity": 442483.6675324675
+    },
+    "releaseDate": "2019-04-08T00:00:00Z",
+    "author": {
+      "authorName": "Susanna Clarke",
+      "sortName": "susanna clarke",
+      "sortNameLastFirst": "clarke, susanna"
+    },
+    "images": [
+      {
+        "coverType": "cover",
+        "remoteUrl": "https://m.media-amazon.com/images/I/51r-JUaJ0IL._SL500_.jpg",
+        "url": "/MediaCoverProxy/509a12516e3f90a217237ade55122fbcbfbf1b7927f911f2f4e5f62f132b02a9/51r-JUaJ0IL._SL500_.jpg"
+      }
+    ],
+    "links": [
+      {
+        "url": "https://hardcover.app/books/piranesi",
+        "name": "hardcover"
+      }
+    ]
+  },
+  {
+    "foreignBookId": "hc:379217",
+    "title": "The Name of the Wind",
+    "authorTitle": "rothfuss, patrick The Name of the Wind",
+    "seriesTitle": "The Kingkiller Chronicle #1",
+    "overview": "",
+    "mediaType": "ebook",
+    "authorId": 0,
+    "monitored": false,
+    "hasFiles": false,
+    "pageCount": 0,
+    "genres": [
+      "adult",
+      "Adventure",
+      "Audiobook",
+      "Book Club",
+      "Coming of Age; Dragons & Mythical Creatures; Epic",
+      "Epic Fantasy",
+      "Fantasy",
+      "Fantasy; Literary Fiction",
+      "Fiction",
+      "High Fantasy",
+      "Literary Fiction",
+      "Magic",
+      "Science fiction",
+      "Science Fiction & Fantasy",
+      "Swedish literature",
+      "Young Adult"
+    ],
+    "ratings": {
+      "votes": 427923,
+      "value": 4.457448275862069,
+      "popularity": 1907444.638551724
+    },
+    "releaseDate": "1397-01-01T00:00:00Z",
+    "author": {
+      "authorName": "Patrick Rothfuss",
+      "sortName": "patrick rothfuss",
+      "sortNameLastFirst": "rothfuss, patrick"
+    },
+    "images": [
+      {
+        "coverType": "cover",
+        "remoteUrl": "https://m.media-amazon.com/images/I/61mt2xvUEVL._SL500_.jpg",
+        "url": "/MediaCoverProxy/8e27d740138f44a4f2b9c13e2da789de9e0ff32157642d3960527c92ca06ba93/61mt2xvUEVL._SL500_.jpg"
+      }
+    ],
+    "links": [
+      {
+        "url": "https://hardcover.app/books/the-name-of-the-wind",
+        "name": "hardcover"
+      }
+    ]
+  },
+  {
+    "foreignBookId": "gr:79106958",
+    "title": "Project Hail Mary",
+    "authorTitle": " Project Hail Mary",
+    "overview": "Ryland Grace is the sole survivor on a desperate, last-chance mission—and if he fails, humanity and the earth itself will perish.<br/><br/>Except that right now, he doesn’t know that. H…",
+    "mediaType": "audiobook",
+    "authorId": 0,
+    "monitored": false,
+    "hasFiles": false,
+    "pageCount": 0,
+    "genres": [],
+    "ratings": {
+      "votes": 1809878,
+      "value": 4.51,
+      "popularity": 8162549.779999999
+    },
+    "author": {
+      "authorName": "Andy Weir"
+    },
+    "images": [
+      {
+        "coverType": "cover",
+        "remoteUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1764703833i/54493401._SY750_.jpg",
+        "url": "/MediaCoverProxy/3cf00680a19dd37db777440204284700e10f815296223492607f08cece9c4596/54493401._SY750_.jpg"
+      }
+    ]
+  },
+  {
+    "foreignBookId": "gr:3634639",
+    "title": "Dune (Dune, #1)",
+    "authorTitle": " Dune (Dune, #1)",
+    "overview": "Set on the desert planet Arrakis, Dune is the story of the boy Paul Atreides, heir to a noble family tasked with ruling an inhospitable world where the only thing of value is …",
+    "mediaType": "audiobook",
+    "authorId": 0,
+    "monitored": false,
+    "hasFiles": false,
+    "pageCount": 0,
+    "genres": [],
+    "ratings": {
+      "votes": 1696613,
+      "value": 4.29,
+      "popularity": 7278469.7700000005
+    },
+    "author": {
+      "authorName": "Frank Herbert"
+    },
+    "images": [
+      {
+        "coverType": "cover",
+        "remoteUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1555447414i/44767458._SY750_.jpg",
+        "url": "/MediaCoverProxy/90c0d745d2c999b05b2f7fb6fb6ffbd3229af21ef78eb77ffd173fc43248bf74/44767458._SY750_.jpg"
+      }
+    ]
+  },
+  {
+    "foreignBookId": "gr:1540236",
+    "title": "The Hobbit, or There and Back Again",
+    "authorTitle": " The Hobbit, or There and Back Again",
+    "overview": "In a hole in the ground there lived a hobbit. Not a nasty, dirty, wet hole, filled with the ends of worms and an oozy smell, nor yet a dry, bare, sandy hole with nothing in it…",
+    "mediaType": "audiobook",
+    "authorId": 0,
+    "monitored": false,
+    "hasFiles": false,
+    "pageCount": 0,
+    "genres": [],
+    "ratings": {
+      "votes": 4605009,
+      "value": 4.3,
+      "popularity": 19801538.7
+    },
+    "author": {
+      "authorName": "J.R.R. Tolkien"
+    },
+    "images": [
+      {
+        "coverType": "cover",
+        "remoteUrl": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1546071216i/5907._SY750_.jpg",
+        "url": "/MediaCoverProxy/8af4d7e376e8fd9650b4d2db7ceebf08a1fb3fcb65a0a12e0b3e3c8f77a29cad/5907._SY750_.jpg"
+      }
+    ]
+  }
+]
