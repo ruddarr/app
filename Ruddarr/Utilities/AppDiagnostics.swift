@@ -5,6 +5,7 @@ struct AppDiagnostics: Equatable, Sendable {
     var subscription: String
     var entitled: String
     var entitledAt: String
+    var lastRegistration: String
     var pushAuthorization: String
     var iCloudAccount: String
     var locale: String
@@ -24,6 +25,7 @@ struct AppDiagnostics: Equatable, Sendable {
             subscription: (status ?? .unknown).label.lowercased(),
             entitled: entitled ? "yes" : "no",
             entitledAt: entitledAt?.formatted(.iso8601) ?? "never",
+            lastRegistration: dependencies.store.string(forKey: Notifications.lastRegistration) ?? "never",
             pushAuthorization: pushAuthorizationStatusString(push),
             iCloudAccount: iCloudAccount,
             locale: Locale.current.identifier,

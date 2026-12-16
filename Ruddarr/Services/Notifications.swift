@@ -78,17 +78,48 @@ actor Notifications {
             let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 599
 
             if statusCode >= 400 {
-                throw AppError(String(localized: "Bad status code: \(statusCode)"))
+                registrationFailed("HTTP \(statusCode)")
+
+                return
             }
 
             Occurrence.occurred(lastTokenPing)
+            recordRegistration("HTTP \(statusCode)")
 
             if let data = String(data: json, encoding: .utf8) {
                 leaveBreadcrumb(.info, category: "notifications", message: "Device registered", data: ["status": statusCode, "response": data])
             }
         } catch {
-            leaveBreadcrumb(.error, category: "notifications", message: "Device registration failed", data: ["error": error])
+            registrationFailed(error)
         }
+    }
+
+    static let lastRegistration = "lastDeviceRegistration"
+
+    // the last APNs or `/register` outcome, shown in the diagnostics export
+    static func recordRegistration(_ result: String) {
+        dependencies.store.set("\(Date().formatted(.iso8601)) (\(result))", forKey: lastRegistration)
+    }
+
+    static func registrationFailed(_ error: any Error) {
+        let nsError = error as NSError
+
+        registrationFailed("\(nsError.domain) \(nsError.code)", report: !(error is URLError))
+    }
+
+    // App Store builds don't report error breadcrumbs as events, so report failures directly, at most once a day
+    static func registrationFailed(_ reason: String, report: Bool = true) {
+        recordRegistration(reason)
+        leaveBreadcrumb(.warning, category: "notifications", message: "Device registration failed", data: ["reason": reason])
+
+        guard report, [.appstore, .testflight].contains(runningIn()) else { return }
+        guard Occurrence.hoursSince("deviceRegistrationReported") >= 24 else { return }
+
+        Occurrence.occurred("deviceRegistrationReported")
+
+        let event = Event(level: .error)
+        event.message = SentryMessage(formatted: "Device registration failed: \(reason)")
+        SentrySDK.capture(event: event)
     }
 
     static func maybeUpdateWebhooks(_ settings: AppSettings) {

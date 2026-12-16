@@ -35,6 +35,7 @@ struct DiagnosticsReport: Sendable {
             DiagnosticRow("Subscription", .plain(app.subscription), appearance: .exportOnly),
             DiagnosticRow("Entitled", .plain(app.entitled), appearance: .exportOnly),
             DiagnosticRow("Entitled At", .plain(app.entitledAt), appearance: .exportOnly),
+            DiagnosticRow("Last Registration", .plain(app.lastRegistration), appearance: .exportOnly),
             DiagnosticRow("Push Authorization", .plain(app.pushAuthorization), appearance: .exportOnly),
             DiagnosticRow("iCloud Account", .plain(app.iCloudAccount), appearance: .exportOnly),
         ])
