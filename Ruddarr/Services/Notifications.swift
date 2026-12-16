@@ -95,32 +95,24 @@ actor Notifications {
     }
 
     static let lastRegistration = "lastDeviceRegistration"
-    static let lastRegistrationResult = "lastDeviceRegistrationResult"
 
-    // the outcome of the last APNs or `/register` attempt, shown in the diagnostics export
+    // the last APNs or `/register` outcome, shown in the diagnostics export
     static func recordRegistration(_ result: String) {
-        dependencies.store.set(result, forKey: lastRegistrationResult)
-        Occurrence.occurred(lastRegistration)
+        dependencies.store.set("\(Date().formatted(.iso8601)) (\(result))", forKey: lastRegistration)
     }
 
     static func registrationFailed(_ error: any Error) {
         let nsError = error as NSError
 
-        registrationFailed("\(nsError.domain) \(nsError.code)", error)
+        registrationFailed("\(nsError.domain) \(nsError.code)", report: !(error is URLError))
     }
 
-    // App Store builds don't report error breadcrumbs as events, so report
-    // failures directly, at most once a day and without connectivity errors
-    static func registrationFailed(_ reason: String, _ error: (any Error)? = nil) {
+    // App Store builds don't report error breadcrumbs as events, so report failures directly, at most once a day
+    static func registrationFailed(_ reason: String, report: Bool = true) {
         recordRegistration(reason)
+        leaveBreadcrumb(.warning, category: "notifications", message: "Device registration failed", data: ["reason": reason])
 
-        var data: [String: Any] = ["reason": reason]
-        data["error"] = error
-
-        leaveBreadcrumb(.warning, category: "notifications", message: "Device registration failed", data: data)
-
-        guard [.appstore, .testflight].contains(runningIn()) else { return }
-        guard !(error is URLError) else { return }
+        guard report, [.appstore, .testflight].contains(runningIn()) else { return }
         guard Occurrence.hoursSince("deviceRegistrationReported") >= 24 else { return }
 
         Occurrence.occurred("deviceRegistrationReported")

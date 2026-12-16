@@ -43,21 +43,20 @@ class Subscription {
     }
 
     static func lastEntitledDate() async -> Date? {
+        let key = "lastEntitledAt"
+
         if await entitledToService() {
-            dependencies.store.set(Date(), forKey: lastEntitledKey)
+            dependencies.store.set(Date(), forKey: key)
 
             return Date()
         }
 
-        return storedEntitledDate()
-    }
+        if let lastDate = dependencies.store.object(forKey: key) as? Date {
+            return lastDate
+        }
 
-    // the date `lastEntitledDate()` last saved, without saving the current date
-    static func storedEntitledDate() -> Date? {
-        dependencies.store.object(forKey: lastEntitledKey) as? Date
+        return nil
     }
-
-    private static let lastEntitledKey = "lastEntitledAt"
 
     static func status(from statuses: [StoreKit.Product.SubscriptionInfo.Status]) -> SubscriptionStatus {
         if statuses.isEmpty {
@@ -82,7 +81,7 @@ class Subscription {
         let context: [String: Any] = [
             "entitled": await self.entitledToService(),
             "status": await self.entitlementStatus()?.label.lowercased() as Any,
-            "entitled_at": self.storedEntitledDate()?.formatted(.iso8601) as Any,
+            "entitled_at": await self.lastEntitledDate()?.formatted(.iso8601) as Any,
         ]
 
         return context
