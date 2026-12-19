@@ -3,6 +3,7 @@ import SwiftUI
 /// Horizontal shelf of episode cards, pressing a card shows the full episode overview.
 struct TVEpisodeShelf: View {
     let episodes: [Episode]
+    let seriesMonitored: Bool
 
     @State private var selection: Episode?
 
@@ -24,11 +25,7 @@ struct TVEpisodeShelf: View {
         .scrollClipDisabled()
         .focusSection()
         .sheet(item: $selection) { episode in
-            TVTextSheet(
-                title: episode.titleLabel,
-                subtitle: [episode.episodeLabel, episode.airDateTimeLabel, episode.stateLabel].joined(separator: " · "),
-                text: episode.overview ?? ""
-            )
+            TVEpisodeSheet(episodeId: episode.id, seriesMonitored: seriesMonitored)
         }
     }
 }
@@ -84,5 +81,79 @@ struct TVEpisodeCard: View {
         if !episode.monitored { return ("bookmark.slash", .secondary) }
         if episode.isMissing { return ("exclamationmark.circle.fill", .orange) }
         return ("clock", .secondary)
+    }
+}
+
+/// An episode's overview with its monitoring and a search, opened from the episode shelf.
+struct TVEpisodeSheet: View {
+    let episodeId: Episode.ID
+    let seriesMonitored: Bool
+
+    @Environment(SonarrInstance.self) private var instance
+
+    @State private var message: String?
+
+    var body: some View {
+        // read from the store, so monitoring changes show right away
+        if let episode = instance.episodes.items.first(where: { $0.id == episodeId }) {
+            VStack(alignment: .leading, spacing: 40) {
+                TVTextSheet(
+                    title: episode.titleLabel,
+                    subtitle: [episode.episodeLabel, episode.airDateTimeLabel, episode.stateLabel].joined(separator: " · "),
+                    text: episode.overview ?? ""
+                )
+
+                HStack(spacing: 32) {
+                    Button {
+                        Task { await dispatchSearch(episode) }
+                    } label: {
+                        Label("Automatic Search", systemImage: "magnifyingglass")
+                    }
+
+                    Button {
+                        Task { await toggleMonitor(episode) }
+                    } label: {
+                        Label(
+                            episode.monitored ? "Unmonitor" : "Monitor",
+                            systemImage: episode.monitored ? "bookmark.slash" : "bookmark"
+                        )
+                    }
+                    .disabled(!seriesMonitored)
+
+                    TVStatusMessage(message: message)
+                }
+                .fixedSize()
+                .disabled(instance.series.isWorking)
+                .padding(.horizontal, 60)
+                .padding(.bottom, 60)
+            }
+        }
+    }
+
+    private func toggleMonitor(_ episode: Episode) async {
+        guard let index = instance.episodes.items.firstIndex(where: { $0.id == episode.id }) else { return }
+
+        let original = episode.monitored
+        instance.episodes.items[index].monitored = !original
+
+        guard await instance.episodes.monitor([episode.id], !original) else {
+            instance.episodes.items.revert(\.monitored, to: original, id: episode.id)
+            message = instance.episodes.error?.errorDescription
+            return
+        }
+
+        message = !original
+            ? String(localized: "Monitored")
+            : String(localized: "Unmonitored")
+    }
+
+    private func dispatchSearch(_ episode: Episode) async {
+        guard await instance.series.command(.episodeSearch([episode.id])) else {
+            message = instance.series.error?.errorDescription
+            instance.series.error = nil
+            return
+        }
+
+        message = String(localized: "Episode Search Queued")
     }
 }

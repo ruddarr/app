@@ -32,31 +32,23 @@ struct TVAddForm<Fields: View>: View {
             }
             .frame(width: 560)
 
-            // pickers push their options inside this column, like in tvOS settings
-            NavigationStack {
-                Form {
-                    Section {
-                        fields
-                    }
+            // a plain stack of buttons and menus, which unlike `Form` rows look alike on tvOS
+            VStack(spacing: 24) {
+                fields
 
-                    Section {
-                        Button(action: action) {
-                            HStack {
-                                Spacer()
-
-                                if isWorking {
-                                    ProgressView()
-                                } else {
-                                    Text(actionTitle)
-                                        .fontWeight(.semibold)
-                                }
-
-                                Spacer()
-                            }
-                        }
-                        .disabled(isWorking || disabled)
+                Button(action: action) {
+                    if isWorking {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                    } else {
+                        Text(actionTitle)
+                            .fontWeight(.semibold)
+                            .frame(maxWidth: .infinity)
                     }
                 }
+                .buttonStyle(.borderedProminent)
+                .disabled(isWorking || disabled)
+                .padding(.top, 24)
             }
             .frame(width: 1_000)
         }
@@ -66,6 +58,52 @@ struct TVAddForm<Fields: View>: View {
                 .blur(radius: 60)
                 .overlay(Color.black.opacity(0.6))
                 .ignoresSafeArea()
+        }
+    }
+}
+
+/// A form row showing its title and current value, with the choices in a menu over the form.
+/// Plain pickers would push a list, and the menu picker style hides the title on tvOS.
+struct TVFormPicker<Value: Hashable>: View {
+    let title: String
+    @Binding var selection: Value
+    let options: [(value: Value, label: String)]
+
+    var body: some View {
+        Menu {
+            Picker(title, selection: $selection) {
+                ForEach(options.indices, id: \.self) { index in
+                    Text(options[index].label).tag(options[index].value)
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            LabeledContent(title, value: options.first { $0.value == selection }?.label ?? "")
+        }
+    }
+}
+
+/// Picks any number of tags from a menu, as tvOS has no multiple selection list.
+struct TVTagsMenu: View {
+    @Binding var selection: [Int]
+    let tags: [Tag]
+
+    var body: some View {
+        Menu {
+            ForEach(tags) { tag in
+                Toggle(tag.label, isOn: Binding(
+                    get: { selection.contains(tag.id) },
+                    set: { isOn in
+                        if isOn {
+                            selection.append(tag.id)
+                        } else {
+                            selection.removeAll { $0 == tag.id }
+                        }
+                    }
+                ))
+            }
+        } label: {
+            LabeledContent("Tags", value: formatTags(selection, tags: tags))
         }
     }
 }

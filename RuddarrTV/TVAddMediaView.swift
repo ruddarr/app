@@ -76,30 +76,34 @@ struct TVAddMovieView: View {
 
     @ViewBuilder
     private var fields: some View {
-        Picker("Monitor", selection: monitor) {
-            ForEach(MovieMonitorType.allCases) { type in
-                Text(type.label).tag(type)
-            }
-        }
+        TVFormPicker(
+            title: String(localized: "Monitor"),
+            selection: monitor,
+            options: MovieMonitorType.allCases.map { ($0, $0.label) }
+        )
 
-        Picker("Minimum Availability", selection: $movie.minimumAvailability) {
-            ForEach([MovieStatus.announced, .inCinemas, .released], id: \.self) { status in
-                Text(status.label).tag(status)
-            }
-        }
+        TVFormPicker(
+            title: String(localized: "Minimum Availability"),
+            selection: $movie.minimumAvailability,
+            options: [MovieStatus.announced, .inCinemas, .released].map { ($0, $0.label) }
+        )
 
-        Picker("Quality Profile", selection: $movie.qualityProfileId) {
-            ForEach(instance.qualityProfiles) { profile in
-                Text(profile.name).tag(profile.id)
-            }
-        }
+        TVFormPicker(
+            title: String(localized: "Quality Profile"),
+            selection: $movie.qualityProfileId,
+            options: instance.qualityProfiles.map { ($0.id, $0.name) }
+        )
 
         if instance.rootFolders.count > 1 {
-            Picker("Root Folder", selection: $movie.rootFolderPath) {
-                ForEach(instance.rootFolders) { folder in
-                    Text(folder.label).tag(folder.path?.untrailingSlashIt)
-                }
-            }
+            TVFormPicker(
+                title: String(localized: "Root Folder"),
+                selection: $movie.rootFolderPath,
+                options: instance.rootFolders.map { ($0.path?.untrailingSlashIt, $0.label) }
+            )
+        }
+
+        if !instance.tags.isEmpty {
+            TVTagsMenu(selection: $movie.tags, tags: instance.tags)
         }
 
         Toggle("Start Search", isOn: searchForMovie)
@@ -250,39 +254,45 @@ struct TVAddSeriesView: View {
 
     @ViewBuilder
     private var fields: some View {
-        Picker("Monitor", selection: monitor) {
-            ForEach(SeriesMonitorType.allCases.filter { ![.unknown, .latestSeason, .skip].contains($0) }) { type in
-                Text(type.label).tag(type)
-            }
-        }
+        TVFormPicker(
+            title: String(localized: "Monitor"),
+            selection: monitor,
+            options: SeriesMonitorType.allCases
+                .filter { ![.unknown, .latestSeason, .skip].contains($0) }
+                .map { ($0, $0.label) }
+        )
 
-        Picker("Quality Profile", selection: $series.qualityProfileId) {
-            ForEach(instance.qualityProfiles) { profile in
-                Text(profile.name).tag(Optional(profile.id))
-            }
-        }
+        TVFormPicker(
+            title: String(localized: "Quality Profile"),
+            selection: $series.qualityProfileId,
+            options: instance.qualityProfiles.map { (Optional($0.id), $0.name) }
+        )
 
-        Picker("Series Type", selection: $series.seriesType) {
-            ForEach(SeriesType.allCases) { type in
-                Text(type.label).tag(type)
-            }
-        }
+        TVFormPicker(
+            title: String(localized: "Series Type"),
+            selection: $series.seriesType,
+            options: SeriesType.allCases.map { ($0, $0.label) }
+        )
 
         Toggle("Season Folders", isOn: $series.seasonFolder)
 
-        if instance.rootFolders.count > 1 {
-            Picker("Root Folder", selection: $series.rootFolderPath) {
-                ForEach(instance.rootFolders) { folder in
-                    Text(folder.label).tag(folder.path?.untrailingSlashIt)
-                }
-            }
+        if !instance.tags.isEmpty {
+            TVTagsMenu(selection: $series.tags, tags: instance.tags)
         }
 
-        Picker("Start Search", selection: search) {
-            ForEach(SeriesSearchType.allCases) { type in
-                Text(type.label).tag(type)
-            }
+        if instance.rootFolders.count > 1 {
+            TVFormPicker(
+                title: String(localized: "Root Folder"),
+                selection: $series.rootFolderPath,
+                options: instance.rootFolders.map { ($0.path?.untrailingSlashIt, $0.label) }
+            )
         }
+
+        TVFormPicker(
+            title: String(localized: "Start Search"),
+            selection: search,
+            options: SeriesSearchType.allCases.map { ($0, $0.label) }
+        )
         .disabled(series.addOptions?.monitor == SeriesMonitorType.none)
     }
 

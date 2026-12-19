@@ -6,6 +6,7 @@ struct TVSeriesDetailView: View {
     @Environment(SonarrInstance.self) private var instance
 
     @State private var message: String?
+    @State private var seasonMessage: String?
     @State private var seasonNumber: Season.ID?
 
     var body: some View {
@@ -82,27 +83,63 @@ struct TVSeriesDetailView: View {
                 TVSeasonPicker(seasons: seasons, selection: $seasonNumber)
 
                 if let season = selectedSeason {
-                    HStack(spacing: 16) {
-                        if let progress = season.progressLabel {
-                            TVTag(label: progress, systemImage: "square.stack")
-                        }
-
-                        TVTag(
-                            label: season.monitored ? String(localized: "Monitored") : String(localized: "Unmonitored"),
-                            systemImage: season.monitored ? "bookmark.fill" : "bookmark.slash"
-                        )
-                    }
-
+                    seasonBar(season)
                     episodes(season)
                 }
             }
             .padding(.bottom, 40)
+            .onChange(of: seasonNumber) { seasonMessage = nil }
             .onAppear {
                 if seasonNumber == nil {
                     seasonNumber = seasons.last { $0.seasonNumber != 0 }?.id ?? seasons.first?.id
                 }
             }
         }
+    }
+
+    // a season only counts as monitored while its series is, as in Sonarr
+    private func isMonitored(_ season: Season) -> Bool {
+        series.monitored && season.monitored
+    }
+
+    private func seasonBar(_ season: Season) -> some View {
+        HStack(spacing: 16) {
+            if let progress = season.progressLabel {
+                TVTag(label: progress, systemImage: "square.stack")
+            }
+
+            TVTag(
+                label: isMonitored(season) ? String(localized: "Monitored") : String(localized: "Unmonitored"),
+                systemImage: isMonitored(season) ? "bookmark.fill" : "bookmark.slash"
+            )
+
+            TVStatusMessage(message: seasonMessage)
+                .padding(.leading, 8)
+
+            Spacer(minLength: 0)
+
+            Group {
+                Button {
+                    Task { await dispatchSeasonSearch(season) }
+                } label: {
+                    Label("Search Season", systemImage: "magnifyingglass")
+                }
+
+                Button {
+                    Task { await toggleMonitor(season) }
+                } label: {
+                    Label(
+                        season.monitored ? "Unmonitor Season" : "Monitor Season",
+                        systemImage: season.monitored ? "bookmark.slash" : "bookmark"
+                    )
+                }
+                // like on iOS, seasons of an unmonitored series can't be monitored
+                .disabled(!series.monitored)
+            }
+            .fixedSize()
+            .disabled(instance.series.isWorking)
+        }
+        .focusSection()
     }
 
     @ViewBuilder
@@ -117,7 +154,7 @@ struct TVSeriesDetailView: View {
                 .foregroundStyle(.secondary)
                 .frame(minHeight: TVEpisodeCard.size.height)
         } else {
-            TVEpisodeShelf(episodes: episodes)
+            TVEpisodeShelf(episodes: episodes, seriesMonitored: series.monitored)
         }
     }
 
@@ -178,6 +215,38 @@ struct TVSeriesDetailView: View {
         message = series.monitored
             ? String(localized: "Monitored")
             : String(localized: "Unmonitored")
+    }
+
+    // Sonarr only stores a season's monitoring on the series, which is pushed back whole
+    private func toggleMonitor(_ season: Season) async {
+        guard let index = series.seasons.firstIndex(where: { $0.id == season.id }) else { return }
+
+        let original = series.seasons[index].monitored
+        series.seasons[index].monitored = !original
+
+        guard await instance.series.push(series) else {
+            series.seasons.revert(\.monitored, to: original, id: season.id)
+            seasonMessage = instance.series.error?.errorDescription
+            instance.series.error = nil
+            return
+        }
+
+        seasonMessage = !original
+            ? String(localized: "Monitored")
+            : String(localized: "Unmonitored")
+
+        // monitoring a season changes the monitoring of its episodes too
+        await instance.episodes.fetch(series)
+    }
+
+    private func dispatchSeasonSearch(_ season: Season) async {
+        guard await instance.series.command(.seasonSearch(series.id, season: season.id)) else {
+            seasonMessage = instance.series.error?.errorDescription
+            instance.series.error = nil
+            return
+        }
+
+        seasonMessage = String(localized: "Season Search Queued")
     }
 
     private func dispatchSearch() async {
