@@ -1,8 +1,6 @@
 import SwiftUI
 
 struct TVActivityView: View {
-    @Environment(AppSettings.self) private var settings
-
     private var queue = Queue.shared
 
     @State private var path: [TVRoute] = []
@@ -30,12 +28,8 @@ struct TVActivityView: View {
             if let selection, !rowIds.contains(selection.rowId) { self.selection = nil }
         }
         .task {
-            queue.instances = settings.instances
-
-            while !Task.isCancelled {
-                await queue.fetchTasks()
-                try? await Task.sleep(for: .seconds(5))
-            }
+            // `Queue` polls every 5 seconds, fetch right away when the tab opens
+            await queue.fetchTasks()
         }
     }
 

@@ -11,12 +11,21 @@ enum TVLayout {
 
 // Detail pages and lockups need the same navigation values in every tab
 enum TVRoute: Hashable {
-    case movie(Movie.ID)
-    case series(Series.ID)
+    case movie(Movie.ID, instance: Instance.ID)
+    case series(Series.ID, instance: Instance.ID)
     // results of Radarr's and Sonarr's lookups, not yet in the library
     case addMovie(tmdbId: Int)
     case addSeries(tvdbId: Int)
-    case movieReleases(Movie.ID)
+    case movieReleases(Movie.ID, instance: Instance.ID)
+
+    // Library pages keep the instance of their media: tabs keep their pages when the instance
+    // is switched, and the same id belongs to another title in the new instance.
+    var instanceId: Instance.ID? {
+        switch self {
+        case .movie(_, let instanceId), .series(_, let instanceId), .movieReleases(_, let instanceId): instanceId
+        case .addMovie, .addSeries: nil
+        }
+    }
 }
 
 private struct TVRouteDestinations: ViewModifier {
@@ -25,37 +34,60 @@ private struct TVRouteDestinations: ViewModifier {
 
     func body(content: Content) -> some View {
         content.navigationDestination(for: TVRoute.self) { route in
-            switch route {
-            case .movie(let id):
-                TVLibraryPage(
-                    isInLibrary: radarrInstance.movies.byId(id) as Movie? != nil,
-                    error: radarrInstance.movies.error,
-                    deleted: TVLibraryPage.Deleted("Movie Deleted", systemImage: "film"),
-                    fetch: { if !radarrInstance.isVoid { _ = await radarrInstance.movies.fetch() } },
-                    page: { TVMovieView(movie: radarrInstance.movies.byId(id)) }
-                )
-            case .series(let id):
-                TVLibraryPage(
-                    isInLibrary: sonarrInstance.series.byId(id) as Series? != nil,
-                    error: sonarrInstance.series.error,
-                    deleted: TVLibraryPage.Deleted("Series Deleted", systemImage: "tv"),
-                    fetch: { if !sonarrInstance.isVoid { _ = await sonarrInstance.series.fetch() } },
-                    page: { TVSeriesDetailView(series: sonarrInstance.series.byId(id)) }
-                )
-            case .addMovie(let tmdbId):
-                if let movie = radarrInstance.lookup.items?.first(where: { $0.tmdbId == tmdbId }) {
-                    TVAddMovieView(movie: movie)
-                }
-            case .addSeries(let tvdbId):
-                if let series = sonarrInstance.lookup.items?.first(where: { $0.tvdbId == tvdbId }) {
-                    TVAddSeriesView(series: series)
-                }
-            case .movieReleases(let id):
-                if let movie: Movie = radarrInstance.movies.byId(id) {
-                    TVMovieReleasesView(movie: movie)
-                }
+            if let instanceId = route.instanceId, ![radarrInstance.id, sonarrInstance.id].contains(instanceId) {
+                TVPreviousInstancePage()
+            } else {
+                destination(route)
             }
         }
+    }
+
+    @ViewBuilder
+    private func destination(_ route: TVRoute) -> some View {
+        switch route {
+        case .movie(let id, _):
+            TVLibraryPage(
+                isInLibrary: radarrInstance.movies.byId(id) as Movie? != nil,
+                error: radarrInstance.movies.error,
+                deleted: TVLibraryPage.Deleted("Movie Deleted", systemImage: "film"),
+                fetch: { if !radarrInstance.isVoid { _ = await radarrInstance.movies.fetch() } },
+                page: { TVMovieView(movie: radarrInstance.movies.byId(id)) }
+            )
+            // the library reloads when the instance configuration changed
+            .id(ObjectIdentifier(radarrInstance.movies))
+        case .series(let id, _):
+            TVLibraryPage(
+                isInLibrary: sonarrInstance.series.byId(id) as Series? != nil,
+                error: sonarrInstance.series.error,
+                deleted: TVLibraryPage.Deleted("Series Deleted", systemImage: "tv"),
+                fetch: { if !sonarrInstance.isVoid { _ = await sonarrInstance.series.fetch() } },
+                page: { TVSeriesDetailView(series: sonarrInstance.series.byId(id)) }
+            )
+            // the library reloads when the instance configuration changed
+            .id(ObjectIdentifier(sonarrInstance.series))
+        case .addMovie(let tmdbId):
+            if let movie = radarrInstance.lookup.items?.first(where: { $0.tmdbId == tmdbId }) {
+                TVAddMovieView(movie: movie)
+            }
+        case .addSeries(let tvdbId):
+            if let series = sonarrInstance.lookup.items?.first(where: { $0.tvdbId == tvdbId }) {
+                TVAddSeriesView(series: series)
+            }
+        case .movieReleases(let id, _):
+            if let movie: Movie = radarrInstance.movies.byId(id) {
+                TVMovieReleasesView(movie: movie)
+            }
+        }
+    }
+}
+
+/// A page of media from the previously selected instance, left open in another tab. It closes itself.
+private struct TVPreviousInstancePage: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Color.clear
+            .onAppear { dismiss() }
     }
 }
 

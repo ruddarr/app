@@ -123,11 +123,11 @@ struct TVQueueItemSheet: View {
     // detail pages show the selected instance, downloads of others can't be opened
     private var route: TVRoute? {
         if let movieId = item.movieId, item.instanceId == radarrInstance.id {
-            return .movie(movieId)
+            return .movie(movieId, instance: radarrInstance.id)
         }
 
         if let seriesId = item.seriesId, item.instanceId == sonarrInstance.id {
-            return .series(seriesId)
+            return .series(seriesId, instance: sonarrInstance.id)
         }
 
         return nil

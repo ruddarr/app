@@ -87,7 +87,7 @@ struct TVSearchView: View {
             shelf(
                 String(localized: "Movies"),
                 items: movies,
-                route: { .movie($0.id) },
+                route: { .movie($0.id, instance: radarrInstance.id) },
                 label: { TVPosterLockup(movie: $0) }
             )
         }
@@ -96,7 +96,7 @@ struct TVSearchView: View {
             shelf(
                 String(localized: "Series"),
                 items: series,
-                route: { .series($0.id) },
+                route: { .series($0.id, instance: sonarrInstance.id) },
                 label: { TVPosterLockup(series: $0) }
             )
         }
@@ -111,7 +111,7 @@ struct TVSearchView: View {
             shelf(
                 String(localized: "Add Movie"),
                 items: lookupMovies,
-                route: { .addMovie(tmdbId: $0.tmdbId) },
+                route: { $0.exists ? .movie($0.id, instance: radarrInstance.id) : .addMovie(tmdbId: $0.tmdbId) },
                 label: { TVPosterLockup(url: $0.remotePoster, title: $0.title, subtitle: $0.yearLabel) }
             )
         } else if !radarrInstance.isVoid {
@@ -122,7 +122,7 @@ struct TVSearchView: View {
             shelf(
                 String(localized: "Add Series"),
                 items: lookupSeries,
-                route: { .addSeries(tvdbId: $0.tvdbId) },
+                route: { $0.exists ? .series($0.id, instance: sonarrInstance.id) : .addSeries(tvdbId: $0.tvdbId) },
                 label: { TVPosterLockup(url: $0.remotePoster, title: $0.title, subtitle: $0.yearLabel) }
             )
         } else if !sonarrInstance.isVoid {

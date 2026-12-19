@@ -81,7 +81,9 @@ struct TVReleasesList: View {
                     }
                 } header: {
                     HStack {
-                        Text("\(items.count) Releases")
+                        Text("Releases")
+                        Text(items.count.formatted())
+                            .foregroundStyle(.secondary)
                         Spacer()
                         TVStatusMessage(message: message)
                     }

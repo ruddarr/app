@@ -9,7 +9,7 @@ final class TVDeepLinks {
 
     struct Request: Equatable {
         let tab: TVTab
-        let route: TVRoute?
+        let route: TVRoute
     }
 
     var pending: Request?
@@ -18,10 +18,11 @@ final class TVDeepLinks {
 }
 
 extension TVDeepLinks {
-    static func request(for url: URL) -> (Request, instance: String?)? {
+    /// The tab a URL opens and, in the movies and series tabs, the media to show and the instance it belongs to.
+    static func destination(for url: URL) -> (tab: TVTab, mediaId: Int?, instance: String?)? {
         // `QuickActions.Deeplink` maps `ruddarr://series` to the movies tab
         if url.host() == "series", url.path().isEmpty || url.path() == "/" {
-            return (Request(tab: .series, route: nil), nil)
+            return (.series, nil, nil)
         }
 
         guard let deeplink = try? QuickActions.Deeplink(url: url) else {
@@ -30,15 +31,15 @@ extension TVDeepLinks {
 
         return switch deeplink {
         case .openApp: nil
-        case .openCalendar: (Request(tab: .calendar, route: nil), nil)
-        case .openActivity: (Request(tab: .activity, route: nil), nil)
-        case .openMovies: (Request(tab: .movies, route: nil), nil)
-        case .addMovie, .addSeries: (Request(tab: .search, route: nil), nil)
-        case .openMovie(let id, let instance): (Request(tab: .movies, route: .movie(id)), instance)
+        case .openCalendar: (.calendar, nil, nil)
+        case .openActivity: (.activity, nil, nil)
+        case .openMovies: (.movies, nil, nil)
+        case .addMovie, .addSeries: (.search, nil, nil)
+        case .openMovie(let id, let instance): (.movies, id, instance)
         case .openSeries(let id, let instance),
              .openSeason(let id, _, let instance),
              .openEpisode(let id, _, _, let instance):
-            (Request(tab: .series, route: .series(id)), instance)
+            (.series, id, instance)
         }
     }
 }
@@ -52,18 +53,34 @@ private struct TVDeepLinkHandler: ViewModifier {
 
     func body(content: Content) -> some View {
         content.onOpenURL { url in
-            guard let (request, instance) = TVDeepLinks.request(for: url) else { return }
+            guard let (tab, mediaId, instance) = TVDeepLinks.destination(for: url) else { return }
 
-            switchInstance(instance)
-            selection = request.tab
-            TVDeepLinks.shared.pending = request.route == nil ? nil : request
+            selection = tab
+            TVDeepLinks.shared.pending = mediaId
+                .flatMap { route(tab, $0, instance) }
+                .map { TVDeepLinks.Request(tab: tab, route: $0) }
         }
     }
 
-    private func switchInstance(_ idOrName: String?) {
-        guard let target = settings.instanceBy(idOrName) else { return }
+    // a link naming an instance that's gone only opens the tab, the same id is another title in the current one
+    private func route(_ tab: TVTab, _ id: Int, _ instance: String?) -> TVRoute? {
+        switch tab {
+        case .movies where switchInstance(instance, .radarr):
+            .movie(id, instance: radarrInstance.id)
+        case .series where switchInstance(instance, .sonarr):
+            .series(id, instance: sonarrInstance.id)
+        default:
+            nil
+        }
+    }
 
-        switch target.type {
+    /// Switches to the instance a link names, `false` when it can't be found.
+    private func switchInstance(_ idOrName: String?, _ type: InstanceType) -> Bool {
+        // `QuickActions.Deeplink` writes `instance=` without one
+        guard let idOrName, !idOrName.isEmpty else { return true }
+        guard let target = settings.instanceBy(idOrName), target.type == type else { return false }
+
+        switch type {
         case .radarr where radarrInstance.id != target.id:
             settings.radarrInstanceId = target.id
             radarrInstance.switchTo(target)
@@ -73,6 +90,8 @@ private struct TVDeepLinkHandler: ViewModifier {
         default:
             break
         }
+
+        return true
     }
 }
 
@@ -82,9 +101,9 @@ private struct TVDeepLinkPath: ViewModifier {
 
     func body(content: Content) -> some View {
         content.onChange(of: TVDeepLinks.shared.pending, initial: true) { _, request in
-            guard let request, request.tab == tab, let route = request.route else { return }
+            guard let request, request.tab == tab else { return }
 
-            path = [route]
+            path = [request.route]
             TVDeepLinks.shared.pending = nil
         }
     }

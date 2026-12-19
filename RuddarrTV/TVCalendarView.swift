@@ -63,7 +63,7 @@ struct TVCalendarView: View {
                             caption: nil,
                             isDownloaded: movie.isDownloaded,
                             // detail pages show the selected instance, items of others can't be opened
-                            route: movie.instanceId == radarrInstance.id ? .movie(movie.id) : nil
+                            route: movie.instanceId == radarrInstance.id ? .movie(movie.id, instance: radarrInstance.id) : nil
                         )
                         .tvDebugFocus("calendar", if: isFirstDay && movie.id == movies.first?.id)
                     }
@@ -75,7 +75,7 @@ struct TVCalendarView: View {
                             subtitle: Text(verbatim: "\(episode.episodeLabel) · \(episode.titleLabel)"),
                             caption: episode.airDateUtc?.formatted(date: .omitted, time: .shortened),
                             isDownloaded: episode.isDownloaded,
-                            route: episode.instanceId == sonarrInstance.id ? .series(episode.seriesId) : nil
+                            route: episode.instanceId == sonarrInstance.id ? .series(episode.seriesId, instance: sonarrInstance.id) : nil
                         )
                         .tvDebugFocus("calendar", if: isFirstDay && movies.isEmpty && episode.id == episodes.first?.id)
                     }

@@ -48,18 +48,17 @@ struct TVContentView: View {
         #endif
         .onChange(of: settings.instances, initial: true) {
             selectInstances()
-            // the queue polls these in the background, for download states on posters and detail pages
-            Queue.shared.instances = settings.instances
         }
         .tvDeepLinks(selection: $tab)
         .tvTopShelfSnapshot()
     }
 
     // Instances are configured on iPhone, iPad or Mac and arrive through iCloud,
-    // so fall back to the first instance of each type when none is selected yet.
+    // so fall back to the first instance of each type when none is selected yet,
+    // and reload when the URL, API key or headers of the selected one changed.
     private func selectInstances() {
         if let target = settings.radarrInstance ?? settings.radarrInstances.first {
-            if radarrInstance.isVoid || radarrInstance.id != target.id {
+            if radarrInstance.movies.instance.configuration != target.configuration {
                 settings.radarrInstanceId = target.id
                 radarrInstance.switchTo(target)
             }
@@ -68,7 +67,7 @@ struct TVContentView: View {
         }
 
         if let target = settings.sonarrInstance ?? settings.sonarrInstances.first {
-            if sonarrInstance.isVoid || sonarrInstance.id != target.id {
+            if sonarrInstance.series.instance.configuration != target.configuration {
                 settings.sonarrInstanceId = target.id
                 sonarrInstance.switchTo(target)
             }

@@ -13,13 +13,14 @@ struct TVMoviesView: View {
                 .tvRouteDestinations()
         }
         .tvDeepLinkPath($path, tab: .movies)
-        .task(id: instance.id) {
+        // a new model each time the instance is switched or its configuration changed
+        .task(id: ObjectIdentifier(instance.movies)) {
             guard !instance.isVoid else { return }
             _ = await instance.movies.fetch()
 
             #if DEBUG
                 if let id = TVLaunchArgument.id("tvMovie"), path.isEmpty {
-                    path = [.movie(id)]
+                    path = [.movie(id, instance: instance.id)]
                 }
             #endif
         }
@@ -31,7 +32,7 @@ struct TVMoviesView: View {
     @ViewBuilder
     private var content: some View {
         if instance.isVoid {
-            ContentUnavailableView("No \("Radarr") Instance", systemImage: "film")
+            ContentUnavailableView("No \(InstanceType.radarr.rawValue) Instance", systemImage: "film")
         } else if instance.movies.items.isEmpty, let error = instance.movies.error {
             TVErrorView(error: error)
         } else if instance.movies.items.isEmpty, instance.movies.isWorking {
@@ -39,7 +40,7 @@ struct TVMoviesView: View {
         } else {
             TVPosterGrid(
                 items: instance.movies.cachedItems,
-                route: { .movie($0.id) },
+                route: { .movie($0.id, instance: instance.id) },
                 label: { TVPosterLockup(movie: $0) }
             )
         }

@@ -26,8 +26,8 @@ struct TVSeriesDetailView: View {
             seasonsSection
         }
         .task {
-            _ = await instance.series.get(series, silent: true)
             await instance.episodes.maybeFetch(series)
+            _ = await instance.series.get(series, silent: true)
         }
         .navigationDestination(item: $releaseSearch) { search in
             TVSeriesReleasesView(series: series, seasonId: search.seasonId, episodeId: search.episodeId)
@@ -174,7 +174,10 @@ struct TVSeriesDetailView: View {
 
     @ViewBuilder
     private func episodes(_ season: Season) -> some View {
-        let episodes = instance.episodes.bySeasonId(season.id).sorted { $0.episodeNumber < $1.episodeNumber }
+        // the episodes store is shared, it still holds the previous series until the fetch returns
+        let episodes = instance.episodes.bySeasonId(season.id)
+            .filter { $0.seriesId == series.id }
+            .sorted { $0.episodeNumber < $1.episodeNumber }
 
         if episodes.isEmpty, instance.episodes.isFetching {
             ProgressView()

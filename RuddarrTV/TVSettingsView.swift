@@ -54,7 +54,7 @@ struct TVSettingsView: View {
                             Text(instance.label).tag(Optional(instance.id))
                         }
                     } label: {
-                        Label("Radarr", systemImage: "film")
+                        Label { Text(verbatim: "Radarr") } icon: { Image(systemName: "film") }
                     }
                 }
 
@@ -64,7 +64,7 @@ struct TVSettingsView: View {
                             Text(instance.label).tag(Optional(instance.id))
                         }
                     } label: {
-                        Label("Sonarr", systemImage: "tv")
+                        Label { Text(verbatim: "Sonarr") } icon: { Image(systemName: "tv") }
                     }
                 }
             } header: {

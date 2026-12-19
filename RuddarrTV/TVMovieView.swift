@@ -76,7 +76,7 @@ struct TVMovieView: View {
             }
             .tvDebugFocus("action")
 
-            NavigationLink(value: TVRoute.movieReleases(movie.id)) {
+            NavigationLink(value: TVRoute.movieReleases(movie.id, instance: instance.id)) {
                 Label("Interactive Search", systemImage: "list.bullet")
             }
 
