@@ -4,10 +4,20 @@ struct TVSeriesDetailView: View {
     @Binding var series: Series
 
     @Environment(SonarrInstance.self) private var instance
+    @Environment(\.dismiss) private var dismiss
 
     @State private var message: String?
+    @State private var presentingEdit = false
+    @State private var presentingDelete = false
     @State private var seasonMessage: String?
     @State private var seasonNumber: Season.ID?
+    @State private var releaseSearch: TVReleaseSearch?
+
+    // what an interactive search looks for: a season pack or a single episode
+    private struct TVReleaseSearch: Hashable {
+        var seasonId: Season.ID?
+        var episodeId: Episode.ID?
+    }
 
     var body: some View {
         TVDetailPage(backdrop: series.remoteFanart ?? series.remotePoster, heroHeight: 0.92) {
@@ -18,6 +28,17 @@ struct TVSeriesDetailView: View {
         .task {
             _ = await instance.series.get(series, silent: true)
             await instance.episodes.maybeFetch(series)
+        }
+        .navigationDestination(item: $releaseSearch) { search in
+            TVSeriesReleasesView(series: series, seasonId: search.seasonId, episodeId: search.episodeId)
+        }
+        .fullScreenCover(isPresented: $presentingEdit) {
+            TVEditSeriesForm(series: $series, message: $message)
+        }
+        .sheet(isPresented: $presentingDelete) {
+            TVDeleteMediaSheet(title: series.title, isWorking: instance.series.isWorking) { exclude, deleteFiles in
+                Task { await deleteSeries(exclude: exclude, deleteFiles: deleteFiles) }
+            }
         }
     }
 
@@ -68,7 +89,10 @@ struct TVSeriesDetailView: View {
                         systemImage: series.monitored ? "bookmark.slash" : "bookmark"
                     )
                 }
+
+                TVMediaMenu(edit: { presentingEdit = true }, delete: { presentingDelete = true })
             }
+            .fixedSize()
             .disabled(instance.series.isWorking)
 
             TVStatusMessage(message: message)
@@ -126,6 +150,12 @@ struct TVSeriesDetailView: View {
                 }
 
                 Button {
+                    releaseSearch = TVReleaseSearch(seasonId: season.id)
+                } label: {
+                    Label("Manual Search", systemImage: "list.bullet")
+                }
+
+                Button {
                     Task { await toggleMonitor(season) }
                 } label: {
                     Label(
@@ -154,7 +184,9 @@ struct TVSeriesDetailView: View {
                 .foregroundStyle(.secondary)
                 .frame(minHeight: TVEpisodeCard.size.height)
         } else {
-            TVEpisodeShelf(episodes: episodes, seriesMonitored: series.monitored)
+            TVEpisodeShelf(episodes: episodes, seriesMonitored: series.monitored) { episode in
+                releaseSearch = TVReleaseSearch(seasonId: episode.seasonNumber, episodeId: episode.id)
+            }
         }
     }
 
@@ -247,6 +279,20 @@ struct TVSeriesDetailView: View {
         }
 
         seasonMessage = String(localized: "Season Search Queued")
+    }
+
+    private func deleteSeries(exclude: Bool, deleteFiles: Bool) async {
+        guard await instance.series.delete(series, addExclusion: exclude, deleteFiles: deleteFiles) else {
+            presentingDelete = false
+            message = instance.series.error?.errorDescription
+            instance.series.error = nil
+            return
+        }
+
+        // leave the page once the sheet has closed, popping both at once may be ignored
+        presentingDelete = false
+        try? await Task.sleep(for: .milliseconds(400))
+        dismiss()
     }
 
     private func dispatchSearch() async {

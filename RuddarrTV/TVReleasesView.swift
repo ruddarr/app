@@ -1,0 +1,240 @@
+import SwiftUI
+
+/// A release as the release list shows it, from Radarr or Sonarr.
+struct TVReleaseItem: Identifiable {
+    let id: String
+    let title: String
+    let details: [String]
+    let quality: String
+    let score: String?
+    let rejections: [String]
+    /// Unset when the release can't be matched to the media, it can still be grabbed by forcing the match.
+    let downloadAllowed: Bool
+}
+
+/// Interactive search: the releases indexers return, to grab one by hand.
+struct TVReleasesList: View {
+    let isSearching: Bool
+    let error: API.Error?
+    let items: [TVReleaseItem]
+    let isWorking: Bool
+    /// Grabs a release, forcing its match when asked, and returns an error message on failure.
+    let grab: (TVReleaseItem, _ force: Bool) async -> String?
+
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var selection: TVReleaseItem?
+    @State private var message: String?
+
+    var body: some View {
+        content
+            .confirmationDialog(
+                selection?.title ?? "",
+                isPresented: Binding(get: { selection != nil }, set: { if !$0 { selection = nil } }),
+                titleVisibility: .visible,
+                presenting: selection
+            ) { release in
+                Button("Grab Release") {
+                    Task { await grab(release) }
+                }
+
+                Button("Cancel", role: .cancel) { }
+            } message: { release in
+                if !release.downloadAllowed {
+                    Text("The release could not be matched and it may not import automatically.")
+                } else if !release.rejections.isEmpty {
+                    Text(release.rejections.joined(separator: "\n"))
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if isSearching {
+            VStack(spacing: 32) {
+                ProgressView()
+                Text("Searching indexers…")
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if let error {
+            TVErrorView(error: error)
+        } else if items.isEmpty {
+            ContentUnavailableView(
+                "No Releases",
+                systemImage: "slash.circle",
+                description: Text("Indexers returned no releases.")
+            )
+        } else {
+            List {
+                Section {
+                    ForEach(items) { release in
+                        Button {
+                            selection = release
+                        } label: {
+                            TVReleaseRow(release: release)
+                        }
+                        .disabled(isWorking)
+                    }
+                } header: {
+                    HStack {
+                        Text("\(items.count) Releases")
+                        Spacer()
+                        TVStatusMessage(message: message)
+                    }
+                }
+            }
+        }
+    }
+
+    private func grab(_ release: TVReleaseItem) async {
+        if let error = await grab(release, !release.downloadAllowed) {
+            message = error
+            return
+        }
+
+        // the detail page shows the download once the queue picks it up
+        await Queue.shared.fetchTasks()
+        dismiss()
+    }
+}
+
+private struct TVReleaseRow: View {
+    let release: TVReleaseItem
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 32) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(release.title)
+                    .font(.callout.weight(.medium))
+                    .lineLimit(2)
+
+                Text(release.details.joined(separator: " · "))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+
+                if let reason = release.rejections.first {
+                    Label(reason, systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                        .lineLimit(1)
+                }
+            }
+
+            Spacer(minLength: 0)
+
+            VStack(alignment: .trailing, spacing: 8) {
+                Text(release.quality)
+                    .font(.callout.weight(.semibold))
+
+                if let score = release.score {
+                    Text(score)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(.vertical, 8)
+    }
+}
+
+struct TVMovieReleasesView: View {
+    let movie: Movie
+
+    @Environment(RadarrInstance.self) private var instance
+
+    var body: some View {
+        TVReleasesList(
+            isSearching: instance.releases.isSearching,
+            error: instance.releases.error,
+            // same order as the default sort on iOS and macOS: Radarr's own ranking
+            items: MovieReleaseSort().filterAndSortItems(instance.releases.items, movie).map(\.tvItem),
+            isWorking: instance.movies.isWorking
+        ) { release, force in
+            guard let item = instance.releases.items.first(where: { $0.guid == release.id }) else { return nil }
+
+            guard await instance.movies.download(
+                guid: item.guid,
+                indexerId: item.indexerId,
+                movieId: force ? movie.id : nil
+            ) else {
+                defer { instance.movies.error = nil }
+                return instance.movies.error?.errorDescription
+            }
+
+            Telemetry.record(.movieDownloaded)
+            return nil
+        }
+        .navigationTitle(movie.title)
+        .task {
+            await instance.releases.search(movie)
+        }
+    }
+}
+
+struct TVSeriesReleasesView: View {
+    let series: Series
+    var seasonId: Season.ID?
+    var episodeId: Episode.ID?
+
+    @Environment(SonarrInstance.self) private var instance
+
+    var body: some View {
+        TVReleasesList(
+            isSearching: instance.releases.isSearching,
+            error: instance.releases.error,
+            // same order as the default sort on iOS and macOS: Sonarr's own ranking
+            items: SeriesReleaseSort().filterAndSortItems(instance.releases.items, series).map(\.tvItem),
+            isWorking: instance.series.isWorking
+        ) { release, force in
+            guard let item = instance.releases.items.first(where: { $0.guid == release.id }) else { return nil }
+
+            guard await instance.series.download(
+                guid: item.guid,
+                indexerId: item.indexerId,
+                seriesId: force ? series.id : nil,
+                seasonId: force ? seasonId : nil,
+                episodeId: force ? episodeId : nil
+            ) else {
+                defer { instance.series.error = nil }
+                return instance.series.error?.errorDescription
+            }
+
+            Telemetry.record(item.fullSeason ? .seasonDownloaded : .episodeDownloaded)
+            return nil
+        }
+        .navigationTitle(series.title)
+        .task {
+            await instance.releases.search(series, seasonId, episodeId)
+        }
+    }
+}
+
+private extension MovieRelease {
+    var tvItem: TVReleaseItem {
+        TVReleaseItem(
+            id: guid,
+            title: title,
+            details: [sizeLabel, ageLabel, typeLabel, indexerLabel, languageLabel],
+            quality: qualityLabel,
+            score: customFormatScore != 0 ? scoreLabel : nil,
+            rejections: rejections,
+            downloadAllowed: downloadAllowed
+        )
+    }
+}
+
+private extension SeriesRelease {
+    var tvItem: TVReleaseItem {
+        TVReleaseItem(
+            id: guid,
+            title: title,
+            details: [sizeLabel, ageLabel, typeLabel, indexerLabel, languageLabel],
+            quality: qualityLabel,
+            score: customFormatScore != 0 ? scoreLabel : nil,
+            rejections: rejections,
+            downloadAllowed: downloadAllowed
+        )
+    }
+}

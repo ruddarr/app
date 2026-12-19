@@ -28,11 +28,17 @@ jobs:
       matrix:
         include:
           - name: iOS
-            platform: "iOS Simulator,name=iPhone 18 Pro,OS=latest"
+            scheme: Ruddarr
+            destination: "platform=iOS Simulator,name=iPhone 18 Pro,OS=latest"
             action: test
           - name: macOS
-            platform: "macOS"
+            scheme: Ruddarr
+            destination: "platform=macOS"
             action: test
+          - name: tvOS
+            scheme: RuddarrTV
+            destination: "generic/platform=tvOS Simulator"
+            action: build
 
     steps:
       - name: Checkout repository
@@ -47,9 +53,9 @@ jobs:
       - name: Build and run tests
         run: |
           xcodebuild ${{ matrix.action }} \
-            -scheme Ruddarr \
+            -scheme ${{ matrix.scheme }} \
             -skipPackagePluginValidation \
-            -destination 'platform=${{ matrix.platform }}' \
+            -destination '${{ matrix.destination }}' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO

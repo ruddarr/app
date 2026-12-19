@@ -28,8 +28,10 @@ private struct TVRouteDestinations: ViewModifier {
             switch route {
             case .movie(let id):
                 TVMovieView(movie: radarrInstance.movies.byId(id))
+                    .task { await loadMovies() }
             case .series(let id):
                 TVSeriesDetailView(series: sonarrInstance.series.byId(id))
+                    .task { await loadSeries() }
             case .addMovie(let tmdbId):
                 if let movie = radarrInstance.lookup.items?.first(where: { $0.tmdbId == tmdbId }) {
                     TVAddMovieView(movie: movie)
@@ -44,6 +46,19 @@ private struct TVRouteDestinations: ViewModifier {
                 }
             }
         }
+    }
+}
+
+extension TVRouteDestinations {
+    // pages can be opened from tabs that don't load the libraries, like the calendar or the queue
+    private func loadMovies() async {
+        guard !radarrInstance.isVoid, radarrInstance.movies.items.isEmpty else { return }
+        _ = await radarrInstance.movies.fetch()
+    }
+
+    private func loadSeries() async {
+        guard !sonarrInstance.isVoid, sonarrInstance.series.items.isEmpty else { return }
+        _ = await sonarrInstance.series.fetch()
     }
 }
 

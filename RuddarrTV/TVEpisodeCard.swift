@@ -4,6 +4,7 @@ import SwiftUI
 struct TVEpisodeShelf: View {
     let episodes: [Episode]
     let seriesMonitored: Bool
+    let manualSearch: (Episode) -> Void
 
     @State private var selection: Episode?
 
@@ -25,7 +26,15 @@ struct TVEpisodeShelf: View {
         .scrollClipDisabled()
         .focusSection()
         .sheet(item: $selection) { episode in
-            TVEpisodeSheet(episodeId: episode.id, seriesMonitored: seriesMonitored)
+            TVEpisodeSheet(episodeId: episode.id, seriesMonitored: seriesMonitored) {
+                selection = nil
+
+                // the release list is pushed on the series page, once the sheet is gone
+                Task {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    manualSearch(episode)
+                }
+            }
         }
     }
 }
@@ -88,6 +97,7 @@ struct TVEpisodeCard: View {
 struct TVEpisodeSheet: View {
     let episodeId: Episode.ID
     let seriesMonitored: Bool
+    let manualSearch: () -> Void
 
     @Environment(SonarrInstance.self) private var instance
 
@@ -108,6 +118,12 @@ struct TVEpisodeSheet: View {
                         Task { await dispatchSearch(episode) }
                     } label: {
                         Label("Automatic Search", systemImage: "magnifyingglass")
+                    }
+
+                    Button {
+                        manualSearch()
+                    } label: {
+                        Label("Manual Search", systemImage: "list.bullet")
                     }
 
                     Button {

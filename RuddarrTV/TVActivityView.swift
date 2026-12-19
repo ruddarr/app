@@ -5,9 +5,24 @@ struct TVActivityView: View {
 
     private var queue = Queue.shared
 
+    @State private var path: [TVRoute] = []
+    @State private var selection: QueueItem?
+
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             content
+                .tvRouteDestinations()
+        }
+        .sheet(item: $selection) { item in
+            TVQueueItemSheet(item: item) { route in
+                selection = nil
+
+                // pushing while the sheet is still closing would be ignored
+                Task {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    path.append(route)
+                }
+            }
         }
         .task {
             queue.instances = settings.instances
@@ -36,7 +51,7 @@ struct TVActivityView: View {
                 LazyVStack(spacing: 32) {
                     ForEach(items, id: \.rowId) { item in
                         Button {
-                            // rows are focusable so the list can scroll with the remote
+                            selection = item
                         } label: {
                             TVQueueRow(item: item)
                         }

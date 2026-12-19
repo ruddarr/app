@@ -6,9 +6,12 @@ struct TVMovieView: View {
     var searchStarted: Bool = false
 
     @Environment(RadarrInstance.self) private var instance
+    @Environment(\.dismiss) private var dismiss
 
     @State private var message: String?
     @State private var search = TVSearchTracker()
+    @State private var presentingEdit = false
+    @State private var presentingDelete = false
 
     var body: some View {
         TVDetailPage(backdrop: movie.remoteFanart ?? movie.remotePoster) {
@@ -53,6 +56,14 @@ struct TVMovieView: View {
         .onAppear {
             if searchStarted, search.startedAt == nil { search.start() }
         }
+        .fullScreenCover(isPresented: $presentingEdit) {
+            TVEditMovieForm(movie: $movie, message: $message)
+        }
+        .sheet(isPresented: $presentingDelete) {
+            TVDeleteMediaSheet(title: movie.title, isWorking: instance.movies.isWorking) { exclude, deleteFiles in
+                Task { await deleteMovie(exclude: exclude, deleteFiles: deleteFiles) }
+            }
+        }
     }
 
     @ViewBuilder
@@ -78,6 +89,8 @@ struct TVMovieView: View {
                 )
                 .labelStyle(.iconOnly)
             }
+
+            TVMediaMenu(edit: { presentingEdit = true }, delete: { presentingDelete = true })
         }
         .fixedSize()
         .disabled(instance.movies.isWorking)
@@ -128,6 +141,20 @@ struct TVMovieView: View {
         message = movie.monitored
             ? String(localized: "Monitored")
             : String(localized: "Unmonitored")
+    }
+
+    private func deleteMovie(exclude: Bool, deleteFiles: Bool) async {
+        guard await instance.movies.delete(movie, addExclusion: exclude, deleteFiles: deleteFiles) else {
+            presentingDelete = false
+            message = instance.movies.error?.errorDescription
+            instance.movies.error = nil
+            return
+        }
+
+        // leave the page once the sheet has closed, popping both at once may be ignored
+        presentingDelete = false
+        try? await Task.sleep(for: .milliseconds(400))
+        dismiss()
     }
 
     private func dispatchSearch() async {

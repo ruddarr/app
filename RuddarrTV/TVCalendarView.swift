@@ -2,12 +2,15 @@ import SwiftUI
 
 struct TVCalendarView: View {
     @Environment(AppSettings.self) private var settings
+    @Environment(RadarrInstance.self) private var radarrInstance
+    @Environment(SonarrInstance.self) private var sonarrInstance
 
     @State private var calendar = MediaCalendar()
 
     var body: some View {
         NavigationStack {
             content
+                .tvRouteDestinations()
         }
         .task(id: settings.configuredInstances) {
             calendar.reset()
@@ -58,7 +61,9 @@ struct TVCalendarView: View {
                             title: movie.title,
                             subtitle: movie.releaseType(for: date).map { Text($0) } ?? Text(movie.yearLabel),
                             caption: nil,
-                            isDownloaded: movie.isDownloaded
+                            isDownloaded: movie.isDownloaded,
+                            // detail pages show the selected instance, items of others can't be opened
+                            route: movie.instanceId == radarrInstance.id ? .movie(movie.id) : nil
                         )
                         .tvDebugFocus("calendar", if: isFirstDay && movie.id == movies.first?.id)
                     }
@@ -69,7 +74,8 @@ struct TVCalendarView: View {
                             title: episode.series?.title ?? episode.titleLabel,
                             subtitle: Text(verbatim: "\(episode.episodeLabel) · \(episode.titleLabel)"),
                             caption: episode.airDateUtc?.formatted(date: .omitted, time: .shortened),
-                            isDownloaded: episode.isDownloaded
+                            isDownloaded: episode.isDownloaded,
+                            route: episode.instanceId == sonarrInstance.id ? .series(episode.seriesId) : nil
                         )
                         .tvDebugFocus("calendar", if: isFirstDay && movies.isEmpty && episode.id == episodes.first?.id)
                     }
@@ -105,41 +111,48 @@ private struct TVCalendarItem: View {
     let subtitle: Text
     let caption: String?
     let isDownloaded: Bool
+    let route: TVRoute?
 
     var body: some View {
-        Button {
-            // focusable so the shelves can be scrolled with the remote
-        } label: {
-            VStack(alignment: .leading, spacing: 18) {
-                TVArtwork(url: artwork, width: 800)
-                    .frame(width: 480, height: 270)
-                    .overlay(alignment: .bottomLeading) {
-                        if let caption {
-                            Text(caption)
-                                .font(.caption2.weight(.semibold))
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 6)
-                                .background(.black.opacity(0.65), in: .capsule)
-                                .padding(14)
-                        }
-                    }
-                    .overlay(alignment: .topTrailing) {
-                        if isDownloaded {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 20, weight: .bold))
-                                .foregroundStyle(.green)
-                                .frame(width: 44, height: 44)
-                                .background(.black.opacity(0.65), in: .circle)
-                                .padding(12)
-                        }
-                    }
-                    .clipShape(.rect(cornerRadius: TVLayout.cornerRadius))
-                    .hoverEffect(.highlight)
-
-                TVLockupCaption(title: Text(title), subtitle: subtitle)
-                    .frame(width: 480, alignment: .leading)
-            }
+        if let route {
+            NavigationLink(value: route) { label }
+                .buttonStyle(.borderless)
+        } else {
+            // still focusable so the shelves can be scrolled with the remote
+            Button { } label: { label }
+                .buttonStyle(.borderless)
         }
-        .buttonStyle(.borderless)
+    }
+
+    private var label: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            TVArtwork(url: artwork, width: 800)
+                .frame(width: 480, height: 270)
+                .overlay(alignment: .bottomLeading) {
+                    if let caption {
+                        Text(caption)
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 6)
+                            .background(.black.opacity(0.65), in: .capsule)
+                            .padding(14)
+                    }
+                }
+                .overlay(alignment: .topTrailing) {
+                    if isDownloaded {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(.green)
+                            .frame(width: 44, height: 44)
+                            .background(.black.opacity(0.65), in: .circle)
+                            .padding(12)
+                    }
+                }
+                .clipShape(.rect(cornerRadius: TVLayout.cornerRadius))
+                .hoverEffect(.highlight)
+
+            TVLockupCaption(title: Text(title), subtitle: subtitle)
+                .frame(width: 480, alignment: .leading)
+        }
     }
 }

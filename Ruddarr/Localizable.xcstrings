@@ -218,6 +218,7 @@
         }
       }
     },
+    "%lld Releases" : {},
     "%lld Season" : {
       "localizations" : {
         "en" : {
@@ -455,6 +456,7 @@
         }
       }
     },
+    "Add a Radarr or Sonarr instance in Ruddarr on your iPhone, iPad or Mac. It will appear here through iCloud." : {},
     "Added" : {
       "comment" : "Media grid sorting",
       "localizations" : {
@@ -2390,6 +2392,7 @@
         }
       }
     },
+    "Indexers returned no releases." : {},
     "Information" : {
       "localizations" : {
         "en" : {
@@ -2441,6 +2444,7 @@
         }
       }
     },
+    "Instances are added on your iPhone, iPad or Mac and synced through iCloud." : {},
     "Integrations" : {
       "localizations" : {
         "en" : {
@@ -2761,6 +2765,7 @@
         }
       }
     },
+    "Manual Search" : {},
     "Match Type" : {
       "comment" : "Release match type",
       "localizations" : {
@@ -2878,6 +2883,7 @@
         }
       }
     },
+    "Monitor Season" : {},
     "Monitor Specials" : {
       "comment" : "Series monitoring option",
       "localizations" : {
@@ -3206,6 +3212,7 @@
         }
       }
     },
+    "No Episodes" : {},
     "No Events" : {
       "localizations" : {
         "en" : {
@@ -3226,6 +3233,7 @@
         }
       }
     },
+    "No Sonarr Instance" : {},
     "No events match the selected filters." : {
       "localizations" : {
         "en" : {
@@ -3256,6 +3264,7 @@
         }
       }
     },
+    "No Instances" : {},
     "No Internet Connection" : {
       "localizations" : {
         "en" : {
@@ -3286,6 +3295,9 @@
         }
       }
     },
+    "No Radarr Instance" : {},
+    "No Release Grabbed" : {},
+    "No Releases" : {},
     "No Releases Found" : {
       "localizations" : {
         "en" : {
@@ -3420,6 +3432,7 @@
         }
       }
     },
+    "Nothing Scheduled" : {},
     "Notification settings for each instance are shared between devices. To disable notifications for a specific device go to %@." : {
       "localizations" : {
         "en" : {
@@ -4044,6 +4057,7 @@
         }
       }
     },
+    "Open Movie" : {},
     "Open Ruddarr" : {
       "localizations" : {
         "en" : {
@@ -4054,6 +4068,7 @@
         }
       }
     },
+    "Open Series" : {},
     "Open Website" : {
       "localizations" : {
         "en" : {
@@ -4346,6 +4361,7 @@
         }
       }
     },
+    "Queue Empty" : {},
     "Queued" : {
       "comment" : "(Short) State of task in queue\nStatus of task in queue",
       "localizations" : {
@@ -4367,6 +4383,7 @@
         }
       }
     },
+    "Radarr" : {},
     "Rating" : {
       "comment" : "Media grid sorting\nMedia search scope",
       "localizations" : {
@@ -4555,6 +4572,7 @@
         }
       }
     },
+    "Remove from Queue" : {},
     "Renamed" : {
       "comment" : "(Short) History event filter\n(Short) Title of history event",
       "localizations" : {
@@ -4681,6 +4699,7 @@
         }
       }
     },
+    "Saved" : {},
     "Scan Type" : {
       "comment" : "Video scan Type",
       "localizations" : {
@@ -4725,6 +4744,7 @@
         }
       }
     },
+    "Search Season" : {},
     "Search for Movie" : {
       "localizations" : {
         "en" : {
@@ -4785,6 +4805,7 @@
         }
       }
     },
+    "Searching indexers…" : {},
     "Searching..." : {
       "localizations" : {
         "en" : {
@@ -4795,6 +4816,7 @@
         }
       }
     },
+    "Searching…" : {},
     "Season %lld" : {
       "localizations" : {
         "en" : {
@@ -5050,6 +5072,7 @@
         }
       }
     },
+    "Size" : {},
     "Slow Instance" : {
       "localizations" : {
         "en" : {
@@ -5080,6 +5103,7 @@
         }
       }
     },
+    "Sonarr" : {},
     "Sort By" : {
       "localizations" : {
         "en" : {
@@ -5364,6 +5388,7 @@
         }
       }
     },
+    "The release could not be matched and it may not import automatically." : {},
     "The release for this movie could not be determined and it may not import automatically. Do you want to grab \"%@\"?" : {
       "localizations" : {
         "en" : {
@@ -5657,6 +5682,7 @@
         }
       }
     },
+    "Unmonitor Season" : {},
     "Unmonitor Specials" : {
       "comment" : "Series monitoring option",
       "localizations" : {
@@ -5733,6 +5759,7 @@
         }
       }
     },
+    "Upcoming movies and episodes of your instances will appear here." : {},
     "Upgrade to %@ or newer." : {
       "comment" : "Placeholder is the instance type and minimum version (e.g. Sonarr v4.0.5)",
       "localizations" : {
@@ -5825,6 +5852,7 @@
         }
       }
     },
+    "Version" : {},
     "Version %@ (%@)" : {
       "comment" : "$1 = version, $2 = build",
       "localizations" : {
