@@ -292,10 +292,19 @@ struct TVSeriesDetailView: View {
             return
         }
 
+        let lookup = instance.lookup
+
         // leave the page once the sheet has closed, popping both at once may be ignored
         presentingDelete = false
         try? await Task.sleep(for: .milliseconds(400))
         dismiss()
+
+        // search results still list the series as added, refresh them once the page is gone
+        if !lookup.searchedQuery.isEmpty {
+            let query = lookup.searchedQuery
+            lookup.searchedQuery = ""
+            await lookup.search(query: query)
+        }
     }
 
     private func dispatchSearch() async {

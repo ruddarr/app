@@ -14,16 +14,17 @@ enum TVRoute: Hashable {
     case movie(Movie.ID, instance: Instance.ID)
     case series(Series.ID, instance: Instance.ID)
     // results of Radarr's and Sonarr's lookups, not yet in the library
-    case addMovie(tmdbId: Int)
-    case addSeries(tvdbId: Int)
+    case addMovie(tmdbId: Int, instance: Instance.ID)
+    case addSeries(tvdbId: Int, instance: Instance.ID)
     case movieReleases(Movie.ID, instance: Instance.ID)
 
-    // Library pages keep the instance of their media: tabs keep their pages when the instance
+    // Pages keep the instance of their media: tabs keep their pages when the instance
     // is switched, and the same id belongs to another title in the new instance.
-    var instanceId: Instance.ID? {
+    var instanceId: Instance.ID {
         switch self {
-        case .movie(_, let instanceId), .series(_, let instanceId), .movieReleases(_, let instanceId): instanceId
-        case .addMovie, .addSeries: nil
+        case .movie(_, let instanceId), .series(_, let instanceId), .movieReleases(_, let instanceId),
+             .addMovie(_, let instanceId), .addSeries(_, let instanceId):
+            instanceId
         }
     }
 }
@@ -34,8 +35,8 @@ private struct TVRouteDestinations: ViewModifier {
 
     func body(content: Content) -> some View {
         content.navigationDestination(for: TVRoute.self) { route in
-            if let instanceId = route.instanceId, ![radarrInstance.id, sonarrInstance.id].contains(instanceId) {
-                TVPreviousInstancePage()
+            if ![radarrInstance.id, sonarrInstance.id].contains(route.instanceId) {
+                TVStalePage()
             } else {
                 destination(route)
             }
@@ -65,13 +66,17 @@ private struct TVRouteDestinations: ViewModifier {
             )
             // the library reloads when the instance configuration changed
             .id(ObjectIdentifier(sonarrInstance.series))
-        case .addMovie(let tmdbId):
+        case .addMovie(let tmdbId, _):
             if let movie = radarrInstance.lookup.items?.first(where: { $0.tmdbId == tmdbId }) {
                 TVAddMovieView(movie: movie)
+            } else {
+                TVStalePage()
             }
-        case .addSeries(let tvdbId):
+        case .addSeries(let tvdbId, _):
             if let series = sonarrInstance.lookup.items?.first(where: { $0.tvdbId == tvdbId }) {
                 TVAddSeriesView(series: series)
+            } else {
+                TVStalePage()
             }
         case .movieReleases(let id, _):
             if let movie: Movie = radarrInstance.movies.byId(id) {
@@ -81,13 +86,19 @@ private struct TVRouteDestinations: ViewModifier {
     }
 }
 
-/// A page of media from the previously selected instance, left open in another tab. It closes itself.
-private struct TVPreviousInstancePage: View {
+/// A page left open in another tab whose media is gone, after switching instances or reloading the lookup. It closes itself.
+private struct TVStalePage: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         Color.clear
-            .onAppear { dismiss() }
+            .task {
+                // a dismiss during the previous page's pop animation may be ignored
+                repeat {
+                    dismiss()
+                    try? await Task.sleep(for: .seconds(1))
+                } while !Task.isCancelled
+            }
     }
 }
 
