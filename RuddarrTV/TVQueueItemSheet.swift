@@ -19,8 +19,12 @@ struct TVQueueItemSheet: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 100) {
-            details
-                .frame(maxWidth: .infinity, alignment: .leading)
+            // long import warnings scroll as their groups get the focus
+            ScrollView {
+                details
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollClipDisabled()
 
             actions
                 .frame(width: 760)
@@ -31,9 +35,10 @@ struct TVQueueItemSheet: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 32) {
             VStack(alignment: .leading, spacing: 12) {
+                // without its media, the download is titled with its release name, which needs more room
                 Text(item.titleLabel)
-                    .font(.title2.bold())
-                    .lineLimit(2)
+                    .font(item.titleLabel == item.title ? .title3.bold() : .title2.bold())
+                    .lineLimit(3)
 
                 // the release name, unless it's already the title above
                 if let title = item.title, title != item.titleLabel {
@@ -87,6 +92,10 @@ struct TVQueueItemSheet: View {
                         .foregroundStyle(.orange)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .tvHighlight()
+            .focusable()
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -101,12 +110,15 @@ struct TVQueueItemSheet: View {
                 }
             }
 
-            Toggle("Remove from Client", isOn: $removeFromClient)
-            Toggle("Blocklist Release", isOn: $blocklist)
+            Group {
+                Toggle("Remove from Client", isOn: $removeFromClient)
+                Toggle("Blocklist Release", isOn: $blocklist)
 
-            if blocklist {
-                Toggle("Search for Replacement", isOn: $searchReplacement)
+                if blocklist {
+                    Toggle("Search for Replacement", isOn: $searchReplacement)
+                }
             }
+            .foregroundStyle(TVControlLabelStyle())
 
             Button(role: .destructive) {
                 Task { await remove() }
@@ -119,7 +131,8 @@ struct TVQueueItemSheet: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            .disabled(isWorking)
+            // the red label of the destructive role is hard to read on its red platter
+            .foregroundStyle(TVControlLabelStyle())
             .padding(.top, 16)
         }
     }
@@ -139,6 +152,7 @@ struct TVQueueItemSheet: View {
 
     // same request as `TaskRemovalView` on iOS and macOS
     private func remove() async {
+        guard !isWorking else { return }
         guard let instanceId = item.instanceId, let instance = settings.instanceById(instanceId) else { return }
 
         error = nil

@@ -217,11 +217,12 @@ struct TVSectionHeader: View {
     }
 }
 
-/// Labels of controls on artwork, white until focused like the Apple TV app, where the tint is hard to read.
-/// Resolved where the label is drawn, so disabled controls still look disabled.
-struct TVArtworkLabelStyle: ShapeStyle {
+/// Neutral labels for controls, like tvOS settings rows, where the tinted label is hard to read until focused.
+/// Resolved where the label is drawn, so focused and disabled controls keep their look.
+struct TVControlLabelStyle: ShapeStyle {
     func resolve(in environment: EnvironmentValues) -> Color {
-        environment.isEnabled ? .white : .white.opacity(0.35)
+        let color: Color = environment.isFocused || environment.colorScheme == .dark ? .white : .black
+        return environment.isEnabled ? color : color.opacity(0.35)
     }
 }
 
@@ -239,6 +240,39 @@ struct TVTag: View {
             .padding(.vertical, 8)
             .background(tint.opacity(0.18), in: .capsule)
             .lineLimit(1)
+    }
+}
+
+/// Pill shaped button, like the season picker of the Apple TV app: white when focused, brighter when selected.
+struct TVPillButtonStyle: ButtonStyle {
+    var isSelected: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        PillBody(configuration: configuration, isSelected: isSelected)
+    }
+
+    private struct PillBody: View {
+        let configuration: Configuration
+        let isSelected: Bool
+
+        @Environment(\.isFocused) private var isFocused
+
+        var body: some View {
+            configuration.label
+                .font(.callout.weight(.semibold))
+                .padding(.horizontal, 32)
+                .padding(.vertical, 14)
+                .foregroundStyle(isFocused ? Color.black : (isSelected ? Color.white : Color.secondary))
+                .background(background, in: .capsule)
+                .scaleEffect(isFocused ? 1.08 : 1)
+                .shadow(color: .black.opacity(isFocused ? 0.3 : 0), radius: 12, y: 6)
+                .animation(.smooth(duration: 0.2), value: isFocused)
+        }
+
+        private var background: Color {
+            if isFocused { return .white }
+            return isSelected ? .white.opacity(0.22) : .white.opacity(0.06)
+        }
     }
 }
 

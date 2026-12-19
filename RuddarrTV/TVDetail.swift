@@ -104,7 +104,7 @@ struct TVDetailHeader<Tags: View, Actions: View>: View {
                 HStack(spacing: 32) {
                     actions
                 }
-                .foregroundStyle(TVArtworkLabelStyle())
+                .foregroundStyle(TVControlLabelStyle())
                 .padding(.top, 12)
             }
             .frame(maxWidth: 1_060, alignment: .leading)
@@ -201,13 +201,15 @@ struct TVTextSheet: View {
                     }
                 }
 
-                // focusable so long texts can be scrolled with the remote
+                // focusable so long texts can be scrolled with the remote, with a visible focus
                 Text(text)
                     .font(.body)
                     .lineSpacing(6)
-                    .focusable()
+                    .tvHighlight()
+                    .focusable(!text.isEmpty)
             }
-            .frame(maxWidth: 1_200, alignment: .leading)
+            // a fixed width, so the sheet is sized for the wrapped text rather than a single line
+            .frame(width: 1_200, alignment: .leading)
             .padding(60)
         }
     }
@@ -216,23 +218,33 @@ struct TVTextSheet: View {
 /// Subtle focus treatment for text content: a soft platter that appears and grows on focus.
 struct TVHighlightButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        HighlightBody(configuration: configuration)
+        configuration.label
+            .tvHighlight(isPressed: configuration.isPressed)
     }
+}
 
-    private struct HighlightBody: View {
-        let configuration: Configuration
+private struct TVHighlight: ViewModifier {
+    let isPressed: Bool
 
-        @Environment(\.isFocused) private var isFocused
+    // the focus of the button or focusable view around this one
+    @Environment(\.isFocused) private var isFocused
 
-        var body: some View {
-            configuration.label
-                .padding(24)
-                .background(.white.opacity(isFocused ? 0.22 : 0), in: .rect(cornerRadius: 20))
-                .shadow(color: .black.opacity(isFocused ? 0.3 : 0), radius: 16, y: 8)
-                .padding(-24)
-                .scaleEffect(isFocused ? (configuration.isPressed ? 1 : 1.03) : 1)
-                .animation(.smooth(duration: 0.2), value: isFocused)
-                .animation(.smooth(duration: 0.1), value: configuration.isPressed)
-        }
+    func body(content: Content) -> some View {
+        content
+            .padding(24)
+            .background(.primary.opacity(isFocused ? 0.2 : 0), in: .rect(cornerRadius: 20))
+            .shadow(color: .black.opacity(isFocused ? 0.3 : 0), radius: 16, y: 8)
+            .padding(-24)
+            .scaleEffect(isFocused ? (isPressed ? 1 : 1.03) : 1)
+            .animation(.smooth(duration: 0.2), value: isFocused)
+            .animation(.smooth(duration: 0.1), value: isPressed)
+    }
+}
+
+extension View {
+    /// The focus treatment of `TVHighlightButtonStyle`, for text made focusable to be read or scrolled.
+    /// Apply it inside `.focusable()`, which provides the focus.
+    func tvHighlight(isPressed: Bool = false) -> some View {
+        modifier(TVHighlight(isPressed: isPressed))
     }
 }

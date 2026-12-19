@@ -61,6 +61,7 @@ struct TVCalendarView: View {
                             title: movie.title,
                             subtitle: movie.releaseType(for: date).map { Text($0) } ?? Text(movie.yearLabel),
                             caption: nil,
+                            instance: instanceLabel(movie.instanceId, opens: movie.instanceId == radarrInstance.id),
                             isDownloaded: movie.isDownloaded,
                             // detail pages show the selected instance, items of others can't be opened
                             route: movie.instanceId == radarrInstance.id ? .movie(movie.id, instance: radarrInstance.id) : nil
@@ -74,6 +75,7 @@ struct TVCalendarView: View {
                             title: episode.series?.title ?? episode.titleLabel,
                             subtitle: Text(verbatim: "\(episode.episodeLabel) · \(episode.titleLabel)"),
                             caption: episode.airDateUtc?.formatted(date: .omitted, time: .shortened),
+                            instance: instanceLabel(episode.instanceId, opens: episode.instanceId == sonarrInstance.id),
                             isDownloaded: episode.isDownloaded,
                             route: episode.instanceId == sonarrInstance.id ? .series(episode.seriesId, instance: sonarrInstance.id) : nil
                         )
@@ -98,6 +100,12 @@ struct TVCalendarView: View {
         }
     }
 
+    // items of other instances can't be opened, their instance tells why
+    private func instanceLabel(_ id: Instance.ID?, opens: Bool) -> String? {
+        guard !opens, let id else { return nil }
+        return settings.instanceById(id)?.label
+    }
+
     private func dayLabel(_ date: Date) -> String {
         if Calendar.current.isDateInToday(date) { return RelativeDate.today.label }
         if Calendar.current.isDateInTomorrow(date) { return RelativeDate.tomorrow.label }
@@ -112,6 +120,7 @@ private struct TVCalendarItem: View {
     let title: String
     let subtitle: Text
     let caption: String?
+    let instance: String?
     let isDownloaded: Bool
     let route: TVRoute?
 
@@ -132,14 +141,10 @@ private struct TVCalendarItem: View {
             TVArtwork(url: artwork, width: 800)
                 .frame(width: 480, height: 270)
                 .overlay(alignment: .bottomLeading) {
-                    if let caption {
-                        Text(caption)
-                            .font(.caption2.weight(.semibold))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 6)
-                            .background(.black.opacity(0.65), in: .capsule)
-                            .padding(14)
-                    }
+                    if let caption { capsule(caption) }
+                }
+                .overlay(alignment: .topLeading) {
+                    if let instance { capsule(instance) }
                 }
                 .overlay(alignment: .topTrailing) {
                     if isDownloaded {
@@ -158,5 +163,15 @@ private struct TVCalendarItem: View {
             TVLockupCaption(title: Text(title), subtitle: subtitle)
                 .frame(width: 480, alignment: .leading)
         }
+    }
+
+    private func capsule(_ text: String) -> some View {
+        Text(text)
+            .font(.caption2.weight(.semibold))
+            .lineLimit(1)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .background(.black.opacity(0.65), in: .capsule)
+            .padding(14)
     }
 }

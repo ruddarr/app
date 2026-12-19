@@ -35,9 +35,12 @@ struct TVAddForm<Fields: View>: View {
             // a plain stack of buttons and menus, which unlike `Form` rows look alike on tvOS
             VStack(spacing: 24) {
                 fields
-                    .foregroundStyle(TVArtworkLabelStyle())
+                    .foregroundStyle(TVControlLabelStyle())
 
-                Button(action: action) {
+                // not disabled while working, the focus would leave the button
+                Button {
+                    if !isWorking { action() }
+                } label: {
                     if isWorking {
                         ProgressView()
                             .frame(maxWidth: .infinity)
@@ -48,15 +51,17 @@ struct TVAddForm<Fields: View>: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(isWorking || disabled)
+                .disabled(disabled)
                 .padding(.top, 24)
             }
             .frame(width: 1_000)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
+            // opaque, the page underneath mustn't show through the blurred edges
             TVArtwork(url: backdrop ?? poster)
-                .blur(radius: 60)
+                .blur(radius: 60, opaque: true)
+                .background(.black)
                 .overlay(Color.black.opacity(0.6))
                 .ignoresSafeArea()
         }
@@ -81,7 +86,8 @@ struct TVFormPicker<Value: Hashable>: View {
             }
             .pickerStyle(.inline)
         } label: {
-            LabeledContent(title, value: options.first { $0.value == selection }?.label ?? "")
+            // like `MovieForm` on iOS, missing profiles explain why the form can't be saved
+            LabeledContent(title, value: options.isEmpty ? String(localized: "Error") : options.first { $0.value == selection }?.label ?? "")
         }
     }
 }

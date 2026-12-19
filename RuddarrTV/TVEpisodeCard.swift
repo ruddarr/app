@@ -116,33 +116,36 @@ struct TVEpisodeSheet: View {
                 )
 
                 HStack(spacing: 32) {
-                    Button {
-                        Task { await dispatchSearch(episode) }
-                    } label: {
-                        Label("Automatic Search", systemImage: "magnifyingglass")
-                    }
-                    .focused($searchFocused)
+                    Group {
+                        Button {
+                            Task { await dispatchSearch(episode) }
+                        } label: {
+                            Label("Automatic Search", systemImage: "magnifyingglass")
+                        }
+                        .focused($searchFocused)
 
-                    Button {
-                        manualSearch()
-                    } label: {
-                        Label("Interactive Search", systemImage: "list.bullet")
-                    }
+                        Button {
+                            manualSearch()
+                        } label: {
+                            Label("Interactive Search", systemImage: "list.bullet")
+                        }
 
-                    Button {
-                        Task { await toggleMonitor(episode) }
-                    } label: {
-                        Label(
-                            episode.monitored ? "Unmonitor" : "Monitor",
-                            systemImage: episode.monitored ? "bookmark.fill" : "bookmark"
-                        )
+                        Button {
+                            Task { await toggleMonitor(episode) }
+                        } label: {
+                            Label(
+                                episode.monitored ? "Unmonitor" : "Monitor",
+                                systemImage: episode.monitored ? "bookmark.fill" : "bookmark"
+                            )
+                        }
+                        .disabled(!seriesMonitored)
                     }
-                    .disabled(!seriesMonitored)
+                    .fixedSize()
+                    .foregroundStyle(TVControlLabelStyle())
 
+                    // wraps beside the buttons rather than pushing them out of the sheet
                     TVStatusMessage(message: message)
                 }
-                .fixedSize()
-                .disabled(instance.series.isWorking)
                 .padding(.horizontal, 60)
                 .padding(.bottom, 60)
             }
@@ -152,6 +155,8 @@ struct TVEpisodeSheet: View {
     }
 
     private func toggleMonitor(_ episode: Episode) async {
+        guard !instance.series.isWorking else { return }
+
         guard let index = instance.episodes.items.firstIndex(where: { $0.id == episode.id }) else { return }
 
         let original = episode.monitored
@@ -169,6 +174,8 @@ struct TVEpisodeSheet: View {
     }
 
     private func dispatchSearch(_ episode: Episode) async {
+        guard !instance.series.isWorking else { return }
+
         guard await instance.series.command(.episodeSearch([episode.id])) else {
             message = instance.series.error?.errorDescription
             instance.series.error = nil

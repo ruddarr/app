@@ -102,8 +102,8 @@ struct TVSeriesDetailView: View {
 
                 TVMediaMenu(edit: { presentingEdit = true }, delete: { presentingDelete = true })
             }
+            // not disabled while a request runs, the focus would leave the pressed button
             .fixedSize()
-            .disabled(instance.series.isWorking)
 
             TVStatusMessage(message: message)
                 .padding(.leading, 8)
@@ -177,8 +177,7 @@ struct TVSeriesDetailView: View {
                 .disabled(!series.monitored)
             }
             .fixedSize()
-            .foregroundStyle(TVArtworkLabelStyle())
-            .disabled(instance.series.isWorking)
+            .foregroundStyle(TVControlLabelStyle())
         }
         .focusSection()
     }
@@ -253,6 +252,8 @@ struct TVSeriesDetailView: View {
     }
 
     private func toggleMonitor() async {
+        guard !instance.series.isWorking else { return }
+
         series.monitored.toggle()
 
         guard await instance.series.update(series) else {
@@ -269,6 +270,8 @@ struct TVSeriesDetailView: View {
 
     // Sonarr only stores a season's monitoring on the series, which is pushed back whole
     private func toggleMonitor(_ season: Season) async {
+        guard !instance.series.isWorking else { return }
+
         guard let index = series.seasons.firstIndex(where: { $0.id == season.id }) else { return }
 
         let original = series.seasons[index].monitored
@@ -290,6 +293,8 @@ struct TVSeriesDetailView: View {
     }
 
     private func dispatchSeasonSearch(_ season: Season) async {
+        guard !instance.series.isWorking else { return }
+
         guard await instance.series.command(.seasonSearch(series.id, season: season.id)) else {
             seasonMessage = instance.series.error?.errorDescription
             instance.series.error = nil
@@ -324,6 +329,8 @@ struct TVSeriesDetailView: View {
     }
 
     private func dispatchSearch() async {
+        guard !instance.series.isWorking else { return }
+
         guard await instance.series.command(.seriesSearch(series.id)) else {
             message = instance.series.error?.errorDescription
             instance.series.error = nil
@@ -362,38 +369,6 @@ struct TVSeasonPicker: View {
         .defaultFocus($focused, selection)
         .onChange(of: focused) {
             if let focused { selection = focused }
-        }
-    }
-}
-
-struct TVPillButtonStyle: ButtonStyle {
-    var isSelected: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        PillBody(configuration: configuration, isSelected: isSelected)
-    }
-
-    private struct PillBody: View {
-        let configuration: Configuration
-        let isSelected: Bool
-
-        @Environment(\.isFocused) private var isFocused
-
-        var body: some View {
-            configuration.label
-                .font(.callout.weight(.semibold))
-                .padding(.horizontal, 32)
-                .padding(.vertical, 14)
-                .foregroundStyle(isFocused ? Color.black : (isSelected ? Color.white : Color.secondary))
-                .background(background, in: .capsule)
-                .scaleEffect(isFocused ? 1.08 : 1)
-                .shadow(color: .black.opacity(isFocused ? 0.3 : 0), radius: 12, y: 6)
-                .animation(.smooth(duration: 0.2), value: isFocused)
-        }
-
-        private var background: Color {
-            if isFocused { return .white }
-            return isSelected ? .white.opacity(0.22) : .white.opacity(0.06)
         }
     }
 }

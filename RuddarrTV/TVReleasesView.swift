@@ -72,12 +72,12 @@ struct TVReleasesList: View {
             List {
                 Section {
                     ForEach(items) { release in
+                        // not disabled while grabbing, the focus would leave the row
                         Button {
-                            selection = release
+                            if !isWorking { selection = release }
                         } label: {
                             TVReleaseRow(release: release)
                         }
-                        .disabled(isWorking)
                     }
                 } header: {
                     HStack {

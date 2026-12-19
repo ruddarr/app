@@ -221,7 +221,7 @@ struct TVDeleteMediaSheet: View {
             option("Delete Files", "Permanently erase the folder and its contents.", isOn: $deleteFiles)
 
             Button(role: .destructive) {
-                confirm(exclude, deleteFiles)
+                if !isWorking { confirm(exclude, deleteFiles) }
             } label: {
                 if isWorking {
                     ProgressView()
@@ -231,7 +231,8 @@ struct TVDeleteMediaSheet: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            .disabled(isWorking)
+            // the red label of the destructive role is hard to read on its red platter
+            .foregroundStyle(TVControlLabelStyle())
             .padding(.top, 16)
         }
         .frame(width: 900)
@@ -241,6 +242,7 @@ struct TVDeleteMediaSheet: View {
     private func option(_ label: LocalizedStringKey, _ caption: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Toggle(label, isOn: isOn)
+                .foregroundStyle(TVControlLabelStyle())
 
             Text(caption)
                 .font(.callout)

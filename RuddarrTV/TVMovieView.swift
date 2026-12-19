@@ -48,14 +48,13 @@ struct TVMovieView: View {
         }
         .defaultFocus($actionFocused, true)
         .task {
-            _ = await instance.movies.get(movie)
-
-            // pages pushed from the Top Shelf leave the focus on the hidden tab bar, and the
-            // actions are disabled while the movie refreshes, so focus them once it's done
+            // pages pushed from the Top Shelf leave the focus on the hidden tab bar
             if !hasFocusedAction {
                 hasFocusedAction = true
                 actionFocused = true
             }
+
+            _ = await instance.movies.get(movie)
         }
         .task(id: search.startedAt) {
             await search.follow(
@@ -102,8 +101,8 @@ struct TVMovieView: View {
 
             TVMediaMenu(edit: { presentingEdit = true }, delete: { presentingDelete = true })
         }
+        // not disabled while a request runs, the focus would leave the pressed button
         .fixedSize()
-        .disabled(instance.movies.isWorking)
     }
 
     // the most advanced download of this movie in the queue, if any
@@ -139,6 +138,8 @@ struct TVMovieView: View {
     }
 
     private func toggleMonitor() async {
+        guard !instance.movies.isWorking else { return }
+
         movie.monitored.toggle()
 
         guard await instance.movies.update(movie) else {
@@ -178,6 +179,8 @@ struct TVMovieView: View {
     }
 
     private func dispatchSearch() async {
+        guard !instance.movies.isWorking else { return }
+
         guard await instance.movies.command(.search([movie.id])) else {
             message = instance.movies.error?.errorDescription
             instance.movies.error = nil
@@ -195,22 +198,22 @@ struct TVMovieRatings: View {
     var body: some View {
         HStack(spacing: 28) {
             if let rating = movie.ratings?.imdb?.value, rating > 0 {
-                badge("imdb", rating.formatted(.number.precision(.fractionLength(1))))
+                badge("imdb", "IMDb", rating.formatted(.number.precision(.fractionLength(1))))
             }
 
             if let rating = movie.ratings?.rottenTomatoes?.value, rating > 0 {
-                badge(rating > 60 ? "rt-fresh" : "rt-rotten", "\(Int(rating))%")
+                badge(rating > 60 ? "rt-fresh" : "rt-rotten", "Rotten Tomatoes", "\(Int(rating))%")
             }
 
             if let rating = movie.ratings?.metacritic?.value, rating > 0 {
-                badge("metacritic", "\(Int(rating))")
+                badge("metacritic", "Metacritic", "\(Int(rating))")
             }
         }
         .font(.caption.weight(.semibold))
         .foregroundStyle(.secondary)
     }
 
-    private func badge(_ image: String, _ value: String) -> some View {
+    private func badge(_ image: String, _ source: String, _ value: String) -> some View {
         HStack(spacing: 10) {
             Image(image)
                 .resizable()
@@ -220,5 +223,7 @@ struct TVMovieRatings: View {
             Text(value)
                 .monospacedDigit()
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(source) \(value)"))
     }
 }
