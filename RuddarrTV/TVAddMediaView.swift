@@ -31,7 +31,8 @@ struct TVAddMovieView: View {
                         TVInformationItem(String(localized: "Studio"), movie.studio),
                         TVInformationItem(String(localized: "In Cinemas"), movie.inCinemas?.formatted(date: .abbreviated, time: .omitted)),
                         TVInformationItem(String(localized: "Digital Release"), movie.digitalRelease?.formatted(date: .abbreviated, time: .omitted)),
-                    ]
+                    ],
+                    message: message
                 ) {
                     TVMovieRatings(movie: movie)
                 } actions: {
@@ -41,9 +42,6 @@ struct TVAddMovieView: View {
                         Label("Add Movie", systemImage: "plus")
                     }
                     .focused($actionFocused)
-
-                    TVStatusMessage(message: message)
-                        .padding(.leading, 8)
                 }
             }
             .fullScreenCover(isPresented: $presentingForm) {
@@ -97,7 +95,7 @@ struct TVAddMovieView: View {
             options: instance.qualityProfiles.map { ($0.id, $0.name) }
         )
 
-        if instance.rootFolders.count > 1 {
+        if instance.rootFolders.count != 1 {
             TVFormPicker(
                 title: String(localized: "Root Folder"),
                 selection: $movie.rootFolderPath,
@@ -212,7 +210,8 @@ struct TVAddSeriesView: View {
                     information: [
                         TVInformationItem(String(localized: "Network"), series.network),
                         TVInformationItem(String(localized: "Seasons"), series.seasonCount.formatted()),
-                    ]
+                    ],
+                    message: message
                 ) {
                     EmptyView()
                 } actions: {
@@ -222,9 +221,6 @@ struct TVAddSeriesView: View {
                         Label("Add Series", systemImage: "plus")
                     }
                     .focused($actionFocused)
-
-                    TVStatusMessage(message: message)
-                        .padding(.leading, 8)
                 }
             }
             .fullScreenCover(isPresented: $presentingForm) {
@@ -286,7 +282,7 @@ struct TVAddSeriesView: View {
             TVTagsMenu(selection: $series.tags, tags: instance.tags)
         }
 
-        if instance.rootFolders.count > 1 {
+        if instance.rootFolders.count != 1 {
             TVFormPicker(
                 title: String(localized: "Root Folder"),
                 selection: $series.rootFolderPath,

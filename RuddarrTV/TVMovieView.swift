@@ -12,6 +12,8 @@ struct TVMovieView: View {
     @State private var search = TVSearchTracker()
     @State private var presentingEdit = false
     @State private var presentingDelete = false
+    @State private var isActing = false
+    @State private var isDeleting = false
     @State private var hasFocusedAction = false
     @FocusState private var actionFocused: Bool
 
@@ -22,7 +24,8 @@ struct TVMovieView: View {
                 metadata: [movie.yearLabel, movie.runtimeLabel ?? "", movie.genreLabel],
                 certification: movie.certification.flatMap { $0.isEmpty || $0 == "0" ? nil : $0 },
                 overview: movie.overview,
-                information: information
+                information: information,
+                message: message
             ) {
                 if let download {
                     TVDownloadTag(item: download)
@@ -41,9 +44,6 @@ struct TVMovieView: View {
                     .padding(.leading, 12)
             } actions: {
                 actions
-
-                TVStatusMessage(message: message)
-                    .padding(.leading, 8)
             }
         }
         .defaultFocus($actionFocused, true)
@@ -69,8 +69,12 @@ struct TVMovieView: View {
             TVEditMovieForm(movie: $movie, message: $message)
         }
         .sheet(isPresented: $presentingDelete) {
-            TVDeleteMediaSheet(title: movie.title, isWorking: instance.movies.isWorking) { exclude, deleteFiles in
-                Task { await deleteMovie(exclude: exclude, deleteFiles: deleteFiles) }
+            TVDeleteMediaSheet(title: movie.title, isWorking: isDeleting) { exclude, deleteFiles in
+                Task {
+                    await tvPerform($isDeleting, after: instance.movies.isWorking) {
+                        await deleteMovie(exclude: exclude, deleteFiles: deleteFiles)
+                    }
+                }
             }
         }
     }
@@ -79,7 +83,7 @@ struct TVMovieView: View {
     private var actions: some View {
         Group {
             Button {
-                Task { await dispatchSearch() }
+                Task { await perform(dispatchSearch) }
             } label: {
                 Label("Automatic Search", systemImage: "magnifyingglass")
             }
@@ -90,7 +94,7 @@ struct TVMovieView: View {
             }
 
             Button {
-                Task { await toggleMonitor() }
+                Task { await perform(toggleMonitor) }
             } label: {
                 Label(
                     movie.monitored ? "Unmonitor" : "Monitor",
@@ -137,9 +141,12 @@ struct TVMovieView: View {
         return .secondary
     }
 
-    private func toggleMonitor() async {
-        guard !instance.movies.isWorking else { return }
+    // waits for the background refreshes of the page, a press is never dropped
+    private func perform(_ action: () async -> Void) async {
+        await tvPerform($isActing, after: instance.movies.isWorking, action)
+    }
 
+    private func toggleMonitor() async {
         movie.monitored.toggle()
 
         guard await instance.movies.update(movie) else {
@@ -179,8 +186,6 @@ struct TVMovieView: View {
     }
 
     private func dispatchSearch() async {
-        guard !instance.movies.isWorking else { return }
-
         guard await instance.movies.command(.search([movie.id])) else {
             message = instance.movies.error?.errorDescription
             instance.movies.error = nil

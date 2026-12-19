@@ -103,6 +103,7 @@ struct TVEpisodeSheet: View {
     @Environment(SonarrInstance.self) private var instance
 
     @State private var message: String?
+    @State private var isActing = false
     @FocusState private var searchFocused: Bool
 
     var body: some View {
@@ -115,10 +116,10 @@ struct TVEpisodeSheet: View {
                     text: episode.overview ?? ""
                 )
 
-                HStack(spacing: 32) {
-                    Group {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 32) {
                         Button {
-                            Task { await dispatchSearch(episode) }
+                            Task { await perform { await dispatchSearch(episode) } }
                         } label: {
                             Label("Automatic Search", systemImage: "magnifyingglass")
                         }
@@ -131,7 +132,7 @@ struct TVEpisodeSheet: View {
                         }
 
                         Button {
-                            Task { await toggleMonitor(episode) }
+                            Task { await perform { await toggleMonitor(episode) } }
                         } label: {
                             Label(
                                 episode.monitored ? "Unmonitor" : "Monitor",
@@ -143,7 +144,6 @@ struct TVEpisodeSheet: View {
                     .fixedSize()
                     .foregroundStyle(TVControlLabelStyle())
 
-                    // wraps beside the buttons rather than pushing them out of the sheet
                     TVStatusMessage(message: message)
                 }
                 .padding(.horizontal, 60)
@@ -154,9 +154,12 @@ struct TVEpisodeSheet: View {
         }
     }
 
-    private func toggleMonitor(_ episode: Episode) async {
-        guard !instance.series.isWorking else { return }
+    // waits for the background refreshes of the page, a press is never dropped
+    private func perform(_ action: () async -> Void) async {
+        await tvPerform($isActing, after: instance.series.isWorking, action)
+    }
 
+    private func toggleMonitor(_ episode: Episode) async {
         guard let index = instance.episodes.items.firstIndex(where: { $0.id == episode.id }) else { return }
 
         let original = episode.monitored
@@ -174,8 +177,6 @@ struct TVEpisodeSheet: View {
     }
 
     private func dispatchSearch(_ episode: Episode) async {
-        guard !instance.series.isWorking else { return }
-
         guard await instance.series.command(.episodeSearch([episode.id])) else {
             message = instance.series.error?.errorDescription
             instance.series.error = nil

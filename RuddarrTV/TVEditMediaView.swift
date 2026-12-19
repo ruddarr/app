@@ -12,6 +12,7 @@ struct TVEditMovieForm: View {
     // changes stay local until saved, so cancelling leaves the movie untouched
     @State private var draft: Movie
     @State private var confirmingMove = false
+    @State private var isSaving = false
 
     init(movie: Binding<Movie>, message: Binding<String?>) {
         self._movie = movie
@@ -26,7 +27,7 @@ struct TVEditMovieForm: View {
             poster: movie.remotePoster,
             backdrop: movie.remoteFanart,
             actionTitle: String(localized: "Save"),
-            isWorking: instance.movies.isWorking,
+            isWorking: isSaving,
             disabled: false
         ) {
             if hasRootFolderChanged {
@@ -49,7 +50,7 @@ struct TVEditMovieForm: View {
                 options: instance.qualityProfiles.map { ($0.id, $0.name) }
             )
 
-            if instance.rootFolders.count > 1 {
+            if instance.rootFolders.count != 1 {
                 TVFormPicker(
                     title: String(localized: "Root Folder"),
                     selection: $draft.rootFolderPath,
@@ -81,17 +82,20 @@ struct TVEditMovieForm: View {
         draft.rootFolderPath?.untrailingSlashIt != movie.rootFolderPath?.untrailingSlashIt
     }
 
+    // waits for the background refreshes of the page, which would otherwise make the button flicker
     private func save(moveFiles: Bool = false) async {
-        guard await instance.movies.update(draft, moveFiles: moveFiles) else {
-            message = instance.movies.error?.errorDescription
-            instance.movies.error = nil
-            dismiss()
-            return
-        }
+        await tvPerform($isSaving, after: instance.movies.isWorking) {
+            guard await instance.movies.update(draft, moveFiles: moveFiles) else {
+                message = instance.movies.error?.errorDescription
+                instance.movies.error = nil
+                dismiss()
+                return
+            }
 
-        movie = draft
-        message = String(localized: "Saved")
-        dismiss()
+            movie = draft
+            message = String(localized: "Saved")
+            dismiss()
+        }
     }
 }
 
@@ -107,6 +111,7 @@ struct TVEditSeriesForm: View {
     // changes stay local until saved, so cancelling leaves the series untouched
     @State private var draft: Series
     @State private var confirmingMove = false
+    @State private var isSaving = false
 
     init(series: Binding<Series>, message: Binding<String?>) {
         self._series = series
@@ -121,7 +126,7 @@ struct TVEditSeriesForm: View {
             poster: series.remotePoster,
             backdrop: series.remoteFanart,
             actionTitle: String(localized: "Save"),
-            isWorking: instance.series.isWorking,
+            isWorking: isSaving,
             disabled: false
         ) {
             if hasRootFolderChanged {
@@ -175,7 +180,7 @@ struct TVEditSeriesForm: View {
             TVTagsMenu(selection: $draft.tags, tags: instance.tags)
         }
 
-        if instance.rootFolders.count > 1 {
+        if instance.rootFolders.count != 1 {
             TVFormPicker(
                 title: String(localized: "Root Folder"),
                 selection: $draft.rootFolderPath,
@@ -188,17 +193,20 @@ struct TVEditSeriesForm: View {
         draft.rootFolderPath?.untrailingSlashIt != series.rootFolderPath?.untrailingSlashIt
     }
 
+    // waits for the background refreshes of the page, which would otherwise make the button flicker
     private func save(moveFiles: Bool = false) async {
-        guard await instance.series.update(draft, moveFiles: moveFiles) else {
-            message = instance.series.error?.errorDescription
-            instance.series.error = nil
-            dismiss()
-            return
-        }
+        await tvPerform($isSaving, after: instance.series.isWorking) {
+            guard await instance.series.update(draft, moveFiles: moveFiles) else {
+                message = instance.series.error?.errorDescription
+                instance.series.error = nil
+                dismiss()
+                return
+            }
 
-        series = draft
-        message = String(localized: "Saved")
-        dismiss()
+            series = draft
+            message = String(localized: "Saved")
+            dismiss()
+        }
     }
 }
 

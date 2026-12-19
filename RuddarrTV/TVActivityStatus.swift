@@ -75,8 +75,9 @@ struct TVDownloadTag: View {
     private var label: String {
         let status = item.queueStatus
 
+        // the precise state, like "Import Pending", rather than its group
         guard status == .downloading else {
-            return status.label
+            return item.statusLabel
         }
 
         return [status.label, item.progressLabel, item.remainingLabel]

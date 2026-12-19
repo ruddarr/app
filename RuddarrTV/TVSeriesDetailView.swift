@@ -9,6 +9,8 @@ struct TVSeriesDetailView: View {
     @State private var message: String?
     @State private var presentingEdit = false
     @State private var presentingDelete = false
+    @State private var isActing = false
+    @State private var isDeleting = false
     @State private var seasonMessage: String?
     @State private var seasonNumber: Season.ID?
     @State private var releaseSearch: TVReleaseSearch?
@@ -45,8 +47,12 @@ struct TVSeriesDetailView: View {
             TVEditSeriesForm(series: $series, message: $message)
         }
         .sheet(isPresented: $presentingDelete) {
-            TVDeleteMediaSheet(title: series.title, isWorking: instance.series.isWorking) { exclude, deleteFiles in
-                Task { await deleteSeries(exclude: exclude, deleteFiles: deleteFiles) }
+            TVDeleteMediaSheet(title: series.title, isWorking: isDeleting) { exclude, deleteFiles in
+                Task {
+                    await tvPerform($isDeleting, after: instance.series.isWorking) {
+                        await deleteSeries(exclude: exclude, deleteFiles: deleteFiles)
+                    }
+                }
             }
         }
     }
@@ -62,7 +68,8 @@ struct TVSeriesDetailView: View {
             ],
             certification: series.certification.flatMap { $0.isEmpty || $0 == "0" ? nil : $0 },
             overview: series.overview,
-            information: information
+            information: information,
+            message: message
         ) {
             if let download {
                 TVDownloadTag(item: download)
@@ -84,14 +91,14 @@ struct TVSeriesDetailView: View {
         } actions: {
             Group {
                 Button {
-                    Task { await dispatchSearch() }
+                    Task { await perform(dispatchSearch) }
                 } label: {
                     Label("Automatic Search", systemImage: "magnifyingglass")
                 }
                 .focused($actionFocused)
 
                 Button {
-                    Task { await toggleMonitor() }
+                    Task { await perform(toggleMonitor) }
                 } label: {
                     Label(
                         series.monitored ? "Unmonitor" : "Monitor",
@@ -104,9 +111,6 @@ struct TVSeriesDetailView: View {
             }
             // not disabled while a request runs, the focus would leave the pressed button
             .fixedSize()
-
-            TVStatusMessage(message: message)
-                .padding(.leading, 8)
         }
     }
 
@@ -154,7 +158,7 @@ struct TVSeriesDetailView: View {
 
             Group {
                 Button {
-                    Task { await dispatchSeasonSearch(season) }
+                    Task { await perform { await dispatchSeasonSearch(season) } }
                 } label: {
                     Label("Search Season", systemImage: "magnifyingglass")
                 }
@@ -166,11 +170,11 @@ struct TVSeriesDetailView: View {
                 }
 
                 Button {
-                    Task { await toggleMonitor(season) }
+                    Task { await perform { await toggleMonitor(season) } }
                 } label: {
                     Label(
-                        season.monitored ? "Unmonitor Season" : "Monitor Season",
-                        systemImage: season.monitored ? "bookmark.fill" : "bookmark"
+                        isMonitored(season) ? "Unmonitor Season" : "Monitor Season",
+                        systemImage: isMonitored(season) ? "bookmark.fill" : "bookmark"
                     )
                 }
                 // like on iOS, seasons of an unmonitored series can't be monitored
@@ -251,9 +255,12 @@ struct TVSeriesDetailView: View {
         return .secondary
     }
 
-    private func toggleMonitor() async {
-        guard !instance.series.isWorking else { return }
+    // waits for the background refreshes of the page, a press is never dropped
+    private func perform(_ action: () async -> Void) async {
+        await tvPerform($isActing, after: instance.series.isWorking, action)
+    }
 
+    private func toggleMonitor() async {
         series.monitored.toggle()
 
         guard await instance.series.update(series) else {
@@ -270,8 +277,6 @@ struct TVSeriesDetailView: View {
 
     // Sonarr only stores a season's monitoring on the series, which is pushed back whole
     private func toggleMonitor(_ season: Season) async {
-        guard !instance.series.isWorking else { return }
-
         guard let index = series.seasons.firstIndex(where: { $0.id == season.id }) else { return }
 
         let original = series.seasons[index].monitored
@@ -293,8 +298,6 @@ struct TVSeriesDetailView: View {
     }
 
     private func dispatchSeasonSearch(_ season: Season) async {
-        guard !instance.series.isWorking else { return }
-
         guard await instance.series.command(.seasonSearch(series.id, season: season.id)) else {
             seasonMessage = instance.series.error?.errorDescription
             instance.series.error = nil
@@ -329,8 +332,6 @@ struct TVSeriesDetailView: View {
     }
 
     private func dispatchSearch() async {
-        guard !instance.series.isWorking else { return }
-
         guard await instance.series.command(.seriesSearch(series.id)) else {
             message = instance.series.error?.errorDescription
             instance.series.error = nil

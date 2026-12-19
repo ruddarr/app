@@ -50,7 +50,8 @@ struct TVAddForm<Fields: View>: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                // the default style like the fields, the prominent tint would read as the focus
+                .foregroundStyle(TVControlLabelStyle())
                 .disabled(disabled)
                 .padding(.top, 24)
             }

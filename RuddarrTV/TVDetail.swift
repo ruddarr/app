@@ -69,6 +69,8 @@ struct TVDetailHeader<Tags: View, Actions: View>: View {
     let certification: String?
     let overview: String?
     let information: [TVInformationItem]
+    /// Result of the last action, shown below the actions.
+    var message: String?
     @ViewBuilder let tags: Tags
     @ViewBuilder let actions: Actions
 
@@ -101,10 +103,14 @@ struct TVDetailHeader<Tags: View, Actions: View>: View {
                         .padding(.top, 8)
                 }
 
-                HStack(spacing: 32) {
-                    actions
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 32) {
+                        actions
+                    }
+                    .foregroundStyle(TVControlLabelStyle())
+
+                    TVStatusMessage(message: message)
                 }
-                .foregroundStyle(TVControlLabelStyle())
                 .padding(.top, 12)
             }
             .frame(maxWidth: 1_060, alignment: .leading)

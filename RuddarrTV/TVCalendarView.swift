@@ -169,6 +169,8 @@ private struct TVCalendarItem: View {
         Text(text)
             .font(.caption2.weight(.semibold))
             .lineLimit(1)
+            // the capsule is always dark, also in the light appearance
+            .foregroundStyle(.white)
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
             .background(.black.opacity(0.65), in: .capsule)

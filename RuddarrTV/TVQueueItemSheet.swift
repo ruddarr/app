@@ -38,7 +38,7 @@ struct TVQueueItemSheet: View {
                 // without its media, the download is titled with its release name, which needs more room
                 Text(item.titleLabel)
                     .font(item.titleLabel == item.title ? .title3.bold() : .title2.bold())
-                    .lineLimit(3)
+                    .lineLimit(item.titleLabel == item.title ? 5 : 3)
 
                 // the release name, unless it's already the title above
                 if let title = item.title, title != item.titleLabel {
@@ -68,12 +68,6 @@ struct TVQueueItemSheet: View {
             ])
 
             messages
-
-            if let error {
-                Text(error.errorDescription ?? String(localized: "Something Went Wrong"))
-                    .font(.callout)
-                    .foregroundStyle(.red)
-            }
         }
     }
 
@@ -134,6 +128,15 @@ struct TVQueueItemSheet: View {
             // the red label of the destructive role is hard to read on its red platter
             .foregroundStyle(TVControlLabelStyle())
             .padding(.top, 16)
+
+            // next to the button that failed, rather than below the messages
+            if let error {
+                Text(error.errorDescription ?? String(localized: "Something Went Wrong"))
+                    .font(.callout)
+                    .foregroundStyle(.red)
+                    .lineLimit(3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 

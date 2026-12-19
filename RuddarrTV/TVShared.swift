@@ -193,9 +193,29 @@ struct TVStatusMessage: View {
         Text(message ?? " ")
             .font(.callout)
             .foregroundStyle(.secondary)
+            .lineLimit(2)
             .opacity(message == nil ? 0 : 1)
             .animation(.default, value: message)
+            .onChange(of: message) {
+                if let message { AccessibilityNotification.Announcement(message).post() }
+            }
     }
+}
+
+/// Runs an action of a page once the requests in flight are done, like a background refresh,
+/// so a press is never dropped; presses while the action runs are ignored.
+@MainActor
+func tvPerform(_ isActing: Binding<Bool>, after isBusy: @autoclosure () -> Bool, _ action: () async -> Void) async {
+    guard !isActing.wrappedValue else { return }
+
+    isActing.wrappedValue = true
+    defer { isActing.wrappedValue = false }
+
+    while isBusy(), !Task.isCancelled {
+        try? await Task.sleep(for: .milliseconds(50))
+    }
+
+    await action()
 }
 
 struct TVSectionHeader: View {
