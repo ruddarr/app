@@ -15,7 +15,9 @@ func startSentry() {
         options.swiftAsyncStacktraces = true
 
         options.enableWatchdogTerminationTracking = true
-        options.enableMetricKit = false
+        #if !os(tvOS)
+            options.enableMetricKit = false
+        #endif
         options.enableAppHangTracking = isRunningIn(.testflight)
         options.enableCaptureFailedRequests = false
         options.enableTimeToFullDisplayTracing = false

@@ -23,6 +23,25 @@ final class Router {
     }
 }
 
+enum MoviesPath: Hashable {
+    case search(String = "")
+    case preview(Data?)
+    case movie(Movie.ID)
+    case edit(Movie.ID)
+    case releases(Movie.ID)
+    case metadata(Movie.ID)
+}
+
+enum SeriesPath: Hashable {
+    case search(String = "")
+    case preview(Data?)
+    case series(Series.ID)
+    case edit(Series.ID)
+    case releases(Series.ID, Season.ID?, Episode.ID?)
+    case season(Series.ID, Season.ID, Episode.ID? = nil)
+    case episode(Series.ID, Episode.ID)
+}
+
 enum TabItem: String, Identifiable, Hashable, Sendable {
     var id: Self { self }
 

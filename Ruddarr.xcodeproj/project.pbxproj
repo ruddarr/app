@@ -13,6 +13,10 @@
 		BBB574AE2F4CEB2E009B1DD0 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = BBB574AD2F4CEB2E009B1DD0 /* Sentry */; };
 		BBCEA1100000000000000F5A /* CHANGELOG.md in Resources */ = {isa = PBXBuildFile; fileRef = BB25B5EE2FEEF1C300A31109 /* CHANGELOG.md */; };
 		BBDA77612BDACD3C00568E64 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = BBDA77602BDACD3C00568E64 /* NukeUI */; };
+		BBTV00000000000000000011 /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = BBTV00000000000000000014 /* NukeUI */; };
+		BBTV00000000000000000012 /* TelemetryDeck in Frameworks */ = {isa = PBXBuildFile; productRef = BBTV00000000000000000015 /* TelemetryDeck */; };
+		BBTV00000000000000000013 /* SentrySwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = BBTV00000000000000000016 /* SentrySwiftUI */; };
+		BBTV00000000000000000031 /* RuddarrTVTopShelf.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BBTV00000000000000000020 /* RuddarrTVTopShelf.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -22,6 +26,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = BB40712C2C1CDD32006A3FA5;
 			remoteInfo = NotificationService;
+		};
+		BBTV00000000000000000032 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BBE8284B2B4F2C7000C1E1D9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BBTV00000000000000000021;
+			remoteInfo = RuddarrTVTopShelf;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -47,6 +58,17 @@
 			name = "Embed ExtensionKit Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BBTV00000000000000000033 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BBTV00000000000000000031 /* RuddarrTVTopShelf.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -59,6 +81,8 @@
 		BBF8E11F2D8B9DA80018C5D7 /* crowdin.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = crowdin.yml; sourceTree = "<group>"; };
 		BBF8E1202D8B9DB70018C5D7 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
 		BBF8E1212D8B9DCD0018C5D7 /* .swiftlint.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = .swiftlint.yml; sourceTree = "<group>"; };
+		BBTV00000000000000000001 /* RuddarrTV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RuddarrTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BBTV00000000000000000020 /* RuddarrTVTopShelf.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RuddarrTVTopShelf.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -107,15 +131,166 @@
 			);
 			target = BB40712C2C1CDD32006A3FA5 /* NotificationService */;
 		};
+		BBTV00000000000000000003 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Icons/AppIcon.icon,
+				Icons/AppIconATP.icon,
+				Icons/AppIconBarbie.icon,
+				Icons/AppIconBooks.icon,
+				Icons/AppIconMono.icon,
+				Icons/AppIconMusic.icon,
+				Icons/AppIconPlex.icon,
+				Icons/AppIconPodcasts.icon,
+				Icons/AppIconTelegram.icon,
+				Icons/AppIconWarp.icon,
+				Info.plist,
+				Ruddarr.entitlements,
+				Ruddarr.storekit,
+				Ruddarr.swift,
+				Services/WhatsNew.swift,
+				Settings.bundle,
+				"Views/Activity/ActivityView+Toolbar.swift",
+				Views/Activity/HistoryView.swift,
+				Views/Activity/QueueItemSheet.swift,
+				Views/Activity/QueueListItem.swift,
+				Views/Activity/QueueSort.swift,
+				Views/Activity/TaskImportView.swift,
+				Views/Activity/TaskRemovalView.swift,
+				Views/ActivityView.swift,
+				Views/Calendar/CalendarDate.swift,
+				Views/Calendar/CalendarDetailSheet.swift,
+				Views/Calendar/CalendarMedia.swift,
+				"Views/CalendarView+Toolbar.swift",
+				Views/CalendarView.swift,
+				Views/ContentView.swift,
+				Views/ContentViewMac.swift,
+				Views/Destinations.swift,
+				Views/Movies/MovieContextMenu.swift,
+				"Views/Movies/MovieDetails+Information.swift",
+				"Views/Movies/MovieDetails+Overview.swift",
+				Views/Movies/MovieDetails.swift,
+				Views/Movies/MovieEditView.swift,
+				Views/Movies/MovieForm.swift,
+				Views/Movies/MovieGridCard.swift,
+				Views/Movies/MovieGridPoster.swift,
+				Views/Movies/MovieLinks.swift,
+				Views/Movies/MovieMetadataView.swift,
+				Views/Movies/MovieRatings.swift,
+				Views/Movies/MovieView.swift,
+				"Views/Movies/MoviesView+Overlay.swift",
+				"Views/Movies/MoviesView+Toolbar.swift",
+				Views/Movies/Releases/MovieReleaseRow.swift,
+				Views/Movies/Releases/MovieReleaseSheet.swift,
+				Views/Movies/Releases/MovieReleasesView.swift,
+				Views/Movies/Search/MoviePreviewView.swift,
+				Views/Movies/Search/MovieSearchView.swift,
+				Views/MoviesView.swift,
+				Views/Series/EpisodeContextMenu.swift,
+				Views/Series/EpisodeHistory.swift,
+				"Views/Series/EpisodeView+Actions.swift",
+				Views/Series/EpisodeView.swift,
+				Views/Series/Releases/SeriesReleaseRow.swift,
+				Views/Series/Releases/SeriesReleaseSheet.swift,
+				Views/Series/Releases/SeriesReleasesView.swift,
+				Views/Series/Search/SeriesPreviewView.swift,
+				Views/Series/Search/SeriesSearchView.swift,
+				Views/Series/SeasonCard.swift,
+				"Views/Series/SeasonView+Episode.swift",
+				Views/Series/SeasonView.swift,
+				Views/Series/SeriesContextMenu.swift,
+				"Views/Series/SeriesDetails+Information.swift",
+				"Views/Series/SeriesDetails+Overview.swift",
+				Views/Series/SeriesDetails.swift,
+				Views/Series/SeriesEditView.swift,
+				Views/Series/SeriesForm.swift,
+				Views/Series/SeriesGridCard.swift,
+				Views/Series/SeriesGridPoster.swift,
+				Views/Series/SeriesItemView.swift,
+				Views/Series/SeriesLinks.swift,
+				"Views/Series/SeriesView+Overlay.swift",
+				"Views/Series/SeriesView+Toolbar.swift",
+				Views/SeriesView.swift,
+				Views/Settings/BugSheet.swift,
+				Views/Settings/ChangelogView.swift,
+				"Views/Settings/DiagnosticsView+Support.swift",
+				Views/Settings/DiagnosticsView.swift,
+				Views/Settings/IconsView.swift,
+				"Views/Settings/InstanceEditView+Errors.swift",
+				"Views/Settings/InstanceEditView+Functions.swift",
+				"Views/Settings/InstanceEditView+Headers.swift",
+				Views/Settings/InstanceEditView.swift,
+				Views/Settings/InstanceRow.swift,
+				"Views/Settings/InstanceView+Metadata.swift",
+				"Views/Settings/InstanceView+Notifications.swift",
+				Views/Settings/InstanceView.swift,
+				Views/Settings/SettingsAboutSection.swift,
+				Views/Settings/SettingsContributeSection.swift,
+				Views/Settings/SettingsDisplaySection.swift,
+				Views/Settings/SettingsLinksSection.swift,
+				Views/Settings/SettingsPreferencesSection.swift,
+				Views/Settings/SettingsSystemSection.swift,
+				Views/SettingsView.swift,
+				Views/Shared/Bullet.swift,
+				Views/Shared/ButtonLabel.swift,
+				Views/Shared/CustomFormat.swift,
+				Views/Shared/HiddenReleases.swift,
+				Views/Shared/InformationList.swift,
+				Views/Shared/LabeledGroupBox.swift,
+				Views/Shared/LinkContextMenu.swift,
+				Views/Shared/Loading.swift,
+				Views/Shared/MediaDeleteSheet.swift,
+				Views/Shared/MediaEventSheet.swift,
+				Views/Shared/MediaFileSheet.swift,
+				"Views/Shared/MediaGrid+Content.swift",
+				Views/Shared/MediaGrid.swift,
+				Views/Shared/MediaHistoryItem.swift,
+				Views/Shared/NoInstance.swift,
+				Views/Shared/PosterQuickLook.swift,
+				Views/Shared/SearchingIndicator.swift,
+				Views/Shared/SettingsIconLabelStyle.swift,
+				Views/Shared/Shimmer.swift,
+				Views/Shared/TagList.swift,
+				Views/Shared/TestFlightNotice.swift,
+				Views/Shared/Tips.swift,
+				Views/Shared/Toolbar.swift,
+			);
+			target = BBTV00000000000000000007 /* RuddarrTV */;
+		};
+		BBTV00000000000000000017 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				RuddarrTV.entitlements,
+			);
+			target = BBTV00000000000000000007 /* RuddarrTV */;
+		};
+		BBTV00000000000000000035 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				RuddarrTVTopShelf.entitlements,
+			);
+			target = BBTV00000000000000000021 /* RuddarrTVTopShelf */;
+		};
+		BBTV00000000000000000036 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				TopShelfSnapshot.swift,
+			);
+			target = BBTV00000000000000000007 /* RuddarrTV */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		BBAD4BC02FF4A8F90066994A /* ci_scripts */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ci_scripts; sourceTree = "<group>"; };
-		BBAD4CBC2FF4A8FC0066994A /* Ruddarr */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (BBAD4DA52FF4A8FC0066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, BBAD4DA62FF4A8FC0066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, BBAD4DA72FF4A8FC0066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Ruddarr; sourceTree = "<group>"; };
+		BBAD4CBC2FF4A8FC0066994A /* Ruddarr */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (BBAD4DA52FF4A8FC0066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, BBAD4DA62FF4A8FC0066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, BBAD4DA72FF4A8FC0066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, BBTV00000000000000000003 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Ruddarr; sourceTree = "<group>"; };
 		BBAD4DAB2FF4A8FE0066994A /* NotificationService */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (BBAD4DBE2FF4A9000066994A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = NotificationService; sourceTree = "<group>"; };
 		BBAD4DB52FF4A9000066994A /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Tests; sourceTree = "<group>"; };
 		BBAD4DC02FF4A9020066994A /* TestFlight */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = TestFlight; sourceTree = "<group>"; };
 		BBAD4DCC2FF4A92F0066994A /* .github */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = .github; sourceTree = "<group>"; };
+		BBTV00000000000000000002 /* RuddarrTV */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (BBTV00000000000000000017 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = RuddarrTV; sourceTree = "<group>"; };
+		BBTV00000000000000000022 /* RuddarrTVTopShelf */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (BBTV00000000000000000035 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, BBTV00000000000000000036 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = RuddarrTVTopShelf; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -144,6 +319,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BBTV00000000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BBTV00000000000000000013 /* SentrySwiftUI in Frameworks */,
+				BBTV00000000000000000011 /* NukeUI in Frameworks */,
+				BBTV00000000000000000012 /* TelemetryDeck in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BBTV00000000000000000024 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -156,6 +348,8 @@
 				BBAD4BC02FF4A8F90066994A /* ci_scripts */,
 				BBAD4CBC2FF4A8FC0066994A /* Ruddarr */,
 				BBAD4DAB2FF4A8FE0066994A /* NotificationService */,
+				BBTV00000000000000000002 /* RuddarrTV */,
+				BBTV00000000000000000022 /* RuddarrTVTopShelf */,
 				BBAD4DB52FF4A9000066994A /* Tests */,
 				BBAD4DC02FF4A9020066994A /* TestFlight */,
 				BBE828542B4F2C7000C1E1D9 /* Products */,
@@ -172,6 +366,8 @@
 				BBE828532B4F2C7000C1E1D9 /* Ruddarr.app */,
 				BB40712D2C1CDD32006A3FA5 /* NotificationService.appex */,
 				BB000000000000000000AAA2 /* Tests.xctest */,
+				BBTV00000000000000000001 /* RuddarrTV.app */,
+				BBTV00000000000000000020 /* RuddarrTVTopShelf.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -246,6 +442,56 @@
 			productReference = BBE828532B4F2C7000C1E1D9 /* Ruddarr.app */;
 			productType = "com.apple.product-type.application";
 		};
+		BBTV00000000000000000007 /* RuddarrTV */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BBTV00000000000000000008 /* Build configuration list for PBXNativeTarget "RuddarrTV" */;
+			buildPhases = (
+				BBTV00000000000000000004 /* Sources */,
+				BBTV00000000000000000005 /* Frameworks */,
+				BBTV00000000000000000006 /* Resources */,
+				BBTV00000000000000000033 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BBTV00000000000000000019 /* PBXTargetDependency */,
+				BBTV00000000000000000034 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BBAD4CBC2FF4A8FC0066994A /* Ruddarr */,
+				BBTV00000000000000000002 /* RuddarrTV */,
+			);
+			name = RuddarrTV;
+			packageProductDependencies = (
+				BBTV00000000000000000014 /* NukeUI */,
+				BBTV00000000000000000015 /* TelemetryDeck */,
+				BBTV00000000000000000016 /* SentrySwiftUI */,
+			);
+			productName = RuddarrTV;
+			productReference = BBTV00000000000000000001 /* RuddarrTV.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BBTV00000000000000000021 /* RuddarrTVTopShelf */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BBTV00000000000000000030 /* Build configuration list for PBXNativeTarget "RuddarrTVTopShelf" */;
+			buildPhases = (
+				BBTV00000000000000000023 /* Sources */,
+				BBTV00000000000000000024 /* Frameworks */,
+				BBTV00000000000000000025 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BBTV00000000000000000026 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BBTV00000000000000000022 /* RuddarrTVTopShelf */,
+			);
+			name = RuddarrTVTopShelf;
+			productName = RuddarrTVTopShelf;
+			productReference = BBTV00000000000000000020 /* RuddarrTVTopShelf.appex */;
+			productType = "com.apple.product-type.tv-app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -264,6 +510,12 @@
 					};
 					BBE828522B4F2C7000C1E1D9 = {
 						CreatedOnToolsVersion = 15.2;
+					};
+					BBTV00000000000000000007 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					BBTV00000000000000000021 = {
+						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -289,6 +541,8 @@
 				BBE828522B4F2C7000C1E1D9 /* Ruddarr */,
 				BB40712C2C1CDD32006A3FA5 /* NotificationService */,
 				BB000000000000000000AAA8 /* Tests */,
+				BBTV00000000000000000007 /* RuddarrTV */,
+				BBTV00000000000000000021 /* RuddarrTVTopShelf */,
 			);
 		};
 /* End PBXProject section */
@@ -316,6 +570,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BBTV00000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BBTV00000000000000000025 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -340,6 +608,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BBTV00000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BBTV00000000000000000023 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -351,6 +633,19 @@
 		BB846F2D2E7DE0CB00E0A367 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			productRef = BB846F2C2E7DE0CB00E0A367 /* SwiftLintBuildToolPlugin */;
+		};
+		BBTV00000000000000000019 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = BBTV00000000000000000018 /* SwiftLintBuildToolPlugin */;
+		};
+		BBTV00000000000000000026 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = BBTV00000000000000000027 /* SwiftLintBuildToolPlugin */;
+		};
+		BBTV00000000000000000034 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BBTV00000000000000000021 /* RuddarrTVTopShelf */;
+			targetProxy = BBTV00000000000000000032 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -792,6 +1087,205 @@
 			};
 			name = Release;
 		};
+		BBTV00000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RuddarrTV/RuddarrTV.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_ASSET_PATHS = "\"Ruddarr/Preview Content\"";
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RuddarrTV/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Ruddarr;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Ruddarr uses the local network when connecting to local *arr instances.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				MARKETING_VERSION = 2.2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ruddarr;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_UPCOMING_FEATURE_CONCISE_MAGIC_FILE = YES;
+				SWIFT_UPCOMING_FEATURE_DEPRECATE_APPLICATION_MAIN = YES;
+				SWIFT_UPCOMING_FEATURE_DISABLE_OUTWARD_ACTOR_ISOLATION = YES;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_UPCOMING_FEATURE_FORWARD_TRAILING_CLOSURES = YES;
+				SWIFT_UPCOMING_FEATURE_GLOBAL_CONCURRENCY = YES;
+				SWIFT_UPCOMING_FEATURE_IMPLICIT_OPEN_EXISTENTIALS = YES;
+				SWIFT_UPCOMING_FEATURE_IMPORT_OBJC_FORWARD_DECLS = YES;
+				SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES = YES;
+				SWIFT_UPCOMING_FEATURE_INTERNAL_IMPORTS_BY_DEFAULT = YES;
+				SWIFT_UPCOMING_FEATURE_ISOLATED_DEFAULT_VALUES = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_UPCOMING_FEATURE_REGION_BASED_ISOLATION = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		BBTV00000000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = RuddarrTV/RuddarrTV.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_ASSET_PATHS = "\"Ruddarr/Preview Content\"";
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RuddarrTV/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Ruddarr;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Ruddarr uses the local network when connecting to local *arr instances.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				MARKETING_VERSION = 2.2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ruddarr;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_UPCOMING_FEATURE_CONCISE_MAGIC_FILE = YES;
+				SWIFT_UPCOMING_FEATURE_DEPRECATE_APPLICATION_MAIN = YES;
+				SWIFT_UPCOMING_FEATURE_DISABLE_OUTWARD_ACTOR_ISOLATION = YES;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_UPCOMING_FEATURE_FORWARD_TRAILING_CLOSURES = YES;
+				SWIFT_UPCOMING_FEATURE_GLOBAL_CONCURRENCY = YES;
+				SWIFT_UPCOMING_FEATURE_IMPLICIT_OPEN_EXISTENTIALS = YES;
+				SWIFT_UPCOMING_FEATURE_IMPORT_OBJC_FORWARD_DECLS = YES;
+				SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES = YES;
+				SWIFT_UPCOMING_FEATURE_INTERNAL_IMPORTS_BY_DEFAULT = YES;
+				SWIFT_UPCOMING_FEATURE_ISOLATED_DEFAULT_VALUES = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_UPCOMING_FEATURE_REGION_BASED_ISOLATION = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+		BBTV00000000000000000028 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = RuddarrTVTopShelf/RuddarrTVTopShelf.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RuddarrTVTopShelf/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Ruddarr;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ruddarr.topshelf;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = appletvos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_UPCOMING_FEATURE_CONCISE_MAGIC_FILE = YES;
+				SWIFT_UPCOMING_FEATURE_DEPRECATE_APPLICATION_MAIN = YES;
+				SWIFT_UPCOMING_FEATURE_DISABLE_OUTWARD_ACTOR_ISOLATION = YES;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_UPCOMING_FEATURE_FORWARD_TRAILING_CLOSURES = YES;
+				SWIFT_UPCOMING_FEATURE_GLOBAL_CONCURRENCY = YES;
+				SWIFT_UPCOMING_FEATURE_IMPLICIT_OPEN_EXISTENTIALS = YES;
+				SWIFT_UPCOMING_FEATURE_IMPORT_OBJC_FORWARD_DECLS = YES;
+				SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES = YES;
+				SWIFT_UPCOMING_FEATURE_INTERNAL_IMPORTS_BY_DEFAULT = YES;
+				SWIFT_UPCOMING_FEATURE_ISOLATED_DEFAULT_VALUES = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_UPCOMING_FEATURE_REGION_BASED_ISOLATION = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		BBTV00000000000000000029 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = RuddarrTVTopShelf/RuddarrTVTopShelf.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RuddarrTVTopShelf/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Ruddarr;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.2.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ruddarr.topshelf;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = appletvos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_UPCOMING_FEATURE_CONCISE_MAGIC_FILE = YES;
+				SWIFT_UPCOMING_FEATURE_DEPRECATE_APPLICATION_MAIN = YES;
+				SWIFT_UPCOMING_FEATURE_DISABLE_OUTWARD_ACTOR_ISOLATION = YES;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_UPCOMING_FEATURE_FORWARD_TRAILING_CLOSURES = YES;
+				SWIFT_UPCOMING_FEATURE_GLOBAL_CONCURRENCY = YES;
+				SWIFT_UPCOMING_FEATURE_IMPLICIT_OPEN_EXISTENTIALS = YES;
+				SWIFT_UPCOMING_FEATURE_IMPORT_OBJC_FORWARD_DECLS = YES;
+				SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES = YES;
+				SWIFT_UPCOMING_FEATURE_INTERNAL_IMPORTS_BY_DEFAULT = YES;
+				SWIFT_UPCOMING_FEATURE_ISOLATED_DEFAULT_VALUES = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_UPCOMING_FEATURE_REGION_BASED_ISOLATION = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -827,6 +1321,24 @@
 			buildConfigurations = (
 				BBE828632B4F2C7100C1E1D9 /* Debug */,
 				BBE828642B4F2C7100C1E1D9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BBTV00000000000000000008 /* Build configuration list for PBXNativeTarget "RuddarrTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BBTV00000000000000000009 /* Debug */,
+				BBTV00000000000000000010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BBTV00000000000000000030 /* Build configuration list for PBXNativeTarget "RuddarrTVTopShelf" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BBTV00000000000000000028 /* Debug */,
+				BBTV00000000000000000029 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -895,6 +1407,31 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BBA54BE12B563E2000CA0F3E /* XCRemoteSwiftPackageReference "Nuke" */;
 			productName = NukeUI;
+		};
+		BBTV00000000000000000014 /* NukeUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BBA54BE12B563E2000CA0F3E /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = NukeUI;
+		};
+		BBTV00000000000000000015 /* TelemetryDeck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB48FF492CADABA200DAA4A7 /* XCRemoteSwiftPackageReference "SwiftSDK" */;
+			productName = TelemetryDeck;
+		};
+		BBTV00000000000000000016 /* SentrySwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB715EBD2CCAA2AD003B12A0 /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
+			productName = SentrySwiftUI;
+		};
+		BBTV00000000000000000018 /* SwiftLintBuildToolPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB846F2B2E7DE0C700E0A367 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
+			productName = "plugin:SwiftLintBuildToolPlugin";
+		};
+		BBTV00000000000000000027 /* SwiftLintBuildToolPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB846F2B2E7DE0C700E0A367 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
+			productName = "plugin:SwiftLintBuildToolPlugin";
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

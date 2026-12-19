@@ -1,0 +1,244 @@
+import SwiftUI
+
+struct TVSeriesDetailView: View {
+    @Binding var series: Series
+
+    @Environment(SonarrInstance.self) private var instance
+
+    @State private var message: String?
+    @State private var seasonNumber: Season.ID?
+
+    var body: some View {
+        TVDetailPage(backdrop: series.remoteFanart ?? series.remotePoster, heroHeight: 0.92) {
+            header
+        } content: {
+            seasonsSection
+        }
+        .task {
+            _ = await instance.series.get(series, silent: true)
+            await instance.episodes.maybeFetch(series)
+        }
+    }
+
+    private var header: some View {
+        TVDetailHeader(
+            title: series.title,
+            metadata: [
+                series.yearLabel,
+                String(localized: "\(series.seasonCount) Season"),
+                series.runtimeLabel ?? "",
+                series.genreLabel,
+            ],
+            certification: series.certification.flatMap { $0.isEmpty || $0 == "0" ? nil : $0 },
+            overview: series.overview,
+            information: information
+        ) {
+            TVTag(label: series.stateLabel, systemImage: stateIcon, tint: stateTint)
+
+            TVTag(
+                label: series.monitored ? String(localized: "Monitored") : String(localized: "Unmonitored"),
+                systemImage: series.monitored ? "bookmark.fill" : "bookmark.slash"
+            )
+
+            if let rating = series.ratings, rating.votes > 0, rating.value > 0 {
+                Label(rating.value.formatted(.number.precision(.fractionLength(1))), systemImage: "star.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 12)
+            }
+        } actions: {
+            Group {
+                Button {
+                    Task { await dispatchSearch() }
+                } label: {
+                    Label("Automatic Search", systemImage: "magnifyingglass")
+                }
+                .tvDebugFocus("action")
+
+                Button {
+                    Task { await toggleMonitor() }
+                } label: {
+                    Label(
+                        series.monitored ? "Unmonitor" : "Monitor",
+                        systemImage: series.monitored ? "bookmark.slash" : "bookmark"
+                    )
+                }
+            }
+            .disabled(instance.series.isWorking)
+
+            TVStatusMessage(message: message)
+                .padding(.leading, 8)
+        }
+    }
+
+    @ViewBuilder
+    private var seasonsSection: some View {
+        if !seasons.isEmpty {
+            VStack(alignment: .leading, spacing: 24) {
+                TVSeasonPicker(seasons: seasons, selection: $seasonNumber)
+
+                if let season = selectedSeason {
+                    HStack(spacing: 16) {
+                        if let progress = season.progressLabel {
+                            TVTag(label: progress, systemImage: "square.stack")
+                        }
+
+                        TVTag(
+                            label: season.monitored ? String(localized: "Monitored") : String(localized: "Unmonitored"),
+                            systemImage: season.monitored ? "bookmark.fill" : "bookmark.slash"
+                        )
+                    }
+
+                    episodes(season)
+                }
+            }
+            .padding(.bottom, 40)
+            .onAppear {
+                if seasonNumber == nil {
+                    seasonNumber = seasons.last { $0.seasonNumber != 0 }?.id ?? seasons.first?.id
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func episodes(_ season: Season) -> some View {
+        let episodes = instance.episodes.bySeasonId(season.id).sorted { $0.episodeNumber < $1.episodeNumber }
+
+        if episodes.isEmpty, instance.episodes.isFetching {
+            ProgressView()
+                .frame(maxWidth: .infinity, minHeight: TVEpisodeCard.size.height)
+        } else if episodes.isEmpty {
+            Text("No Episodes")
+                .foregroundStyle(.secondary)
+                .frame(minHeight: TVEpisodeCard.size.height)
+        } else {
+            TVEpisodeShelf(episodes: episodes)
+        }
+    }
+
+    // regular seasons in order, specials last
+    private var seasons: [Season] {
+        series.seasons.sorted {
+            if $0.seasonNumber == 0 { return false }
+            if $1.seasonNumber == 0 { return true }
+            return $0.seasonNumber < $1.seasonNumber
+        }
+    }
+
+    private var selectedSeason: Season? {
+        seasons.first { $0.id == seasonNumber }
+    }
+
+    private var information: [TVInformationItem] {
+        [
+            TVInformationItem(String(localized: "Network"), series.network),
+            TVInformationItem(String(localized: "Status"), series.status.label),
+            TVInformationItem(String(localized: "Episodes"), "\(series.episodeFileCount) / \(series.episodeCount)"),
+            TVInformationItem(String(localized: "Next Airing"), series.nextAiring?.formatted(date: .abbreviated, time: .shortened)),
+            TVInformationItem(String(localized: "File Size"), series.sizeLabel),
+        ]
+    }
+
+    private var stateIcon: String {
+        if series.isDownloaded { return "checkmark.circle.fill" }
+        if series.isWaiting { return "clock.fill" }
+        if series.monitored { return "exclamationmark.circle.fill" }
+        return "minus.circle.fill"
+    }
+
+    private var stateTint: Color {
+        if series.isDownloaded { return .green }
+        if series.isWaiting { return .blue }
+        if series.monitored { return .orange }
+        return .secondary
+    }
+
+    private func toggleMonitor() async {
+        series.monitored.toggle()
+
+        guard await instance.series.update(series) else {
+            series.monitored.toggle()
+            message = instance.series.error?.errorDescription
+            instance.series.error = nil
+            return
+        }
+
+        message = series.monitored
+            ? String(localized: "Monitored")
+            : String(localized: "Unmonitored")
+    }
+
+    private func dispatchSearch() async {
+        guard await instance.series.command(.seriesSearch(series.id)) else {
+            message = instance.series.error?.errorDescription
+            instance.series.error = nil
+            return
+        }
+
+        message = String(localized: "Monitored Search Queued")
+    }
+}
+
+/// Row of season pills; like the Apple TV app, the selection follows the focus.
+struct TVSeasonPicker: View {
+    let seasons: [Season]
+    @Binding var selection: Season.ID?
+
+    @FocusState private var focused: Season.ID?
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 16) {
+                ForEach(seasons) { season in
+                    Button {
+                        selection = season.id
+                    } label: {
+                        Text(season.label)
+                    }
+                    .buttonStyle(TVPillButtonStyle(isSelected: selection == season.id))
+                    .focused($focused, equals: season.id)
+                }
+            }
+            .padding(.vertical, 16)
+        }
+        .scrollClipDisabled()
+        .focusSection()
+        .defaultFocus($focused, selection)
+        .onChange(of: focused) {
+            if let focused { selection = focused }
+        }
+    }
+}
+
+struct TVPillButtonStyle: ButtonStyle {
+    var isSelected: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        PillBody(configuration: configuration, isSelected: isSelected)
+    }
+
+    private struct PillBody: View {
+        let configuration: Configuration
+        let isSelected: Bool
+
+        @Environment(\.isFocused) private var isFocused
+
+        var body: some View {
+            configuration.label
+                .font(.callout.weight(.semibold))
+                .padding(.horizontal, 32)
+                .padding(.vertical, 14)
+                .foregroundStyle(isFocused ? Color.black : (isSelected ? Color.white : Color.secondary))
+                .background(background, in: .capsule)
+                .scaleEffect(isFocused ? 1.08 : 1)
+                .shadow(color: .black.opacity(isFocused ? 0.3 : 0), radius: 12, y: 6)
+                .animation(.smooth(duration: 0.2), value: isFocused)
+        }
+
+        private var background: Color {
+            if isFocused { return .white }
+            return isSelected ? .white.opacity(0.22) : .white.opacity(0.06)
+        }
+    }
+}

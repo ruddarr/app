@@ -1,5 +1,6 @@
 Added
 - Option to search right after adding a movie or series
+- Apple TV app to browse, monitor and search movies and series, with the calendar, activity queue and Top Shelf
 
 Fixed
 - Fixed notifications stopping after 30 days

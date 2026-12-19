@@ -1,0 +1,143 @@
+import SwiftUI
+
+struct TVActivityView: View {
+    @Environment(AppSettings.self) private var settings
+
+    private var queue = Queue.shared
+
+    var body: some View {
+        NavigationStack {
+            content
+        }
+        .task {
+            queue.instances = settings.instances
+
+            while !Task.isCancelled {
+                await queue.fetchTasks()
+                try? await Task.sleep(for: .seconds(5))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if items.isEmpty, let error = queue.error {
+            TVErrorView(error: error)
+        } else if items.isEmpty, queue.isLoading {
+            TVLoadingView()
+        } else if items.isEmpty {
+            ContentUnavailableView(
+                "Queue Empty",
+                systemImage: "tray",
+                description: Text("All instance queues are empty.")
+            )
+        } else {
+            ScrollView {
+                LazyVStack(spacing: 32) {
+                    ForEach(items, id: \.rowId) { item in
+                        Button {
+                            // rows are focusable so the list can scroll with the remote
+                        } label: {
+                            TVQueueRow(item: item)
+                        }
+                        .buttonStyle(.card)
+                        .tvDebugFocus("activity", if: item.rowId == items.first?.rowId)
+                    }
+                }
+                .padding(.horizontal, TVLayout.horizontalMargin)
+                .padding(.vertical, 40)
+            }
+        }
+    }
+
+    private var items: [QueueItem] {
+        queue.items.values
+            .flatMap { $0 }
+            .sorted { ($0.added ?? .distantPast) > ($1.added ?? .distantPast) }
+    }
+}
+
+private struct TVQueueRow: View {
+    let item: QueueItem
+
+    var body: some View {
+        HStack(spacing: 36) {
+            Group {
+                if let poster = item.movie?.remotePoster ?? item.series?.remotePoster {
+                    CachedAsyncImage(.poster, poster)
+                } else {
+                    // queue items of removed media have no artwork
+                    Image(systemName: item.movieId != nil ? "film" : "tv")
+                        .font(.title2)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(.white.opacity(0.08))
+                }
+            }
+            .frame(width: 100, height: 150)
+            .clipShape(.rect(cornerRadius: 10))
+
+            VStack(alignment: .leading, spacing: 12) {
+                Text(item.titleLabel)
+                    .font(.headline)
+                    .lineLimit(1)
+
+                HStack(spacing: 12) {
+                    Label(item.statusLabel, systemImage: item.hasIssue ? "exclamationmark.triangle.fill" : statusIcon)
+                        .foregroundStyle(item.hasIssue ? .orange : .primary)
+
+                    Text(details)
+                        .foregroundStyle(.secondary)
+                }
+                .font(.caption)
+                .lineLimit(1)
+
+                ProgressView(value: progress)
+                    .tint(item.hasIssue ? .orange : .accentColor)
+            }
+
+            VStack(alignment: .trailing, spacing: 6) {
+                Text(item.progressLabel)
+                    .font(.title3.bold())
+                    .monospacedDigit()
+
+                if let remaining = item.remainingLabel {
+                    Text(remaining)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: 240, alignment: .trailing)
+        }
+        .padding(.horizontal, 32)
+        .padding(.vertical, 24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var details: String {
+        [item.quality.quality.label, formatBytes(item.size)].joined(separator: " · ")
+    }
+
+    private var statusIcon: String {
+        switch item.status {
+        case "downloading": "arrow.down.circle"
+        case "paused": "pause.circle"
+        case "queued", "delay": "clock"
+        default: "checkmark.circle"
+        }
+    }
+
+    private var progress: Double {
+        guard item.size > 0 else { return 1 }
+        let remaining = item.sizeleft ?? item.size
+
+        return Double(max(0, min(1, (item.size - remaining) / item.size)))
+    }
+}
+
+private extension QueueItem {
+    // queue item ids are only unique within a single instance
+    var rowId: String {
+        "\(instanceId?.uuidString ?? ""):\(id)"
+    }
+}

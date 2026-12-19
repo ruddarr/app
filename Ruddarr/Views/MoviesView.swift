@@ -1,14 +1,5 @@
 import SwiftUI
 
-enum MoviesPath: Hashable {
-    case search(String = "")
-    case preview(Data?)
-    case movie(Movie.ID)
-    case edit(Movie.ID)
-    case releases(Movie.ID)
-    case metadata(Movie.ID)
-}
-
 struct MoviesView: View {
     @AppStorage("movieSort", store: dependencies.store) var sort: MovieSort = .init()
 

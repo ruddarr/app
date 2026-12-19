@@ -1,15 +1,5 @@
 import SwiftUI
 
-enum SeriesPath: Hashable {
-    case search(String = "")
-    case preview(Data?)
-    case series(Series.ID)
-    case edit(Series.ID)
-    case releases(Series.ID, Season.ID?, Episode.ID?)
-    case season(Series.ID, Season.ID, Episode.ID? = nil)
-    case episode(Series.ID, Episode.ID)
-}
-
 struct SeriesView: View {
     @AppStorage("seriesSort", store: dependencies.store) var sort: SeriesSort = .init()
 
