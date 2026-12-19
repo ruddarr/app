@@ -13,8 +13,9 @@ struct TVActivityView: View {
             content
                 .tvRouteDestinations()
         }
-        .sheet(item: $selection) { item in
-            TVQueueItemSheet(item: item) { route in
+        .sheet(item: $selection) { selected in
+            // the queue refreshes while the sheet is open
+            TVQueueItemSheet(item: items.first { $0.rowId == selected.rowId } ?? selected) { route in
                 selection = nil
 
                 // pushing while the sheet is still closing would be ignored
@@ -23,6 +24,10 @@ struct TVActivityView: View {
                     path.append(route)
                 }
             }
+        }
+        .onChange(of: items.map(\.rowId)) { _, rowIds in
+            // the download finished or was removed elsewhere
+            if let selection, !rowIds.contains(selection.rowId) { self.selection = nil }
         }
         .task {
             queue.instances = settings.instances
@@ -42,7 +47,7 @@ struct TVActivityView: View {
             TVLoadingView()
         } else if items.isEmpty {
             ContentUnavailableView(
-                "Queue Empty",
+                "Queues Empty",
                 systemImage: "tray",
                 description: Text("All instance queues are empty.")
             )

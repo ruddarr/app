@@ -152,7 +152,7 @@ struct TVSeriesDetailView: View {
                 Button {
                     releaseSearch = TVReleaseSearch(seasonId: season.id)
                 } label: {
-                    Label("Manual Search", systemImage: "list.bullet")
+                    Label("Interactive Search", systemImage: "list.bullet")
                 }
 
                 Button {

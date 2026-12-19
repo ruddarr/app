@@ -10,10 +10,13 @@ struct TVReleaseItem: Identifiable {
     let rejections: [String]
     /// Unset when the release can't be matched to the media, it can still be grabbed by forcing the match.
     let downloadAllowed: Bool
+    /// Confirmation shown before grabbing a release that can't be matched.
+    let unmatchedMessage: String
 }
 
 /// Interactive search: the releases indexers return, to grab one by hand.
 struct TVReleasesList: View {
+    let title: String
     let isSearching: Bool
     let error: API.Error?
     let items: [TVReleaseItem]
@@ -41,7 +44,7 @@ struct TVReleasesList: View {
                 Button("Cancel", role: .cancel) { }
             } message: { release in
                 if !release.downloadAllowed {
-                    Text("The release could not be matched and it may not import automatically.")
+                    Text(release.unmatchedMessage)
                 } else if !release.rejections.isEmpty {
                     Text(release.rejections.joined(separator: "\n"))
                 }
@@ -53,7 +56,7 @@ struct TVReleasesList: View {
         if isSearching {
             VStack(spacing: 32) {
                 ProgressView()
-                Text("Searching indexers…")
+                Text("Searching...")
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -61,9 +64,9 @@ struct TVReleasesList: View {
             TVErrorView(error: error)
         } else if items.isEmpty {
             ContentUnavailableView(
-                "No Releases",
+                "No Releases Found",
                 systemImage: "slash.circle",
-                description: Text("Indexers returned no releases.")
+                description: Text("No releases found for \"\(title)\".")
             )
         } else {
             List {
@@ -146,6 +149,7 @@ struct TVMovieReleasesView: View {
 
     var body: some View {
         TVReleasesList(
+            title: movie.title,
             isSearching: instance.releases.isSearching,
             error: instance.releases.error,
             // same order as the default sort on iOS and macOS: Radarr's own ranking
@@ -182,6 +186,7 @@ struct TVSeriesReleasesView: View {
 
     var body: some View {
         TVReleasesList(
+            title: series.title,
             isSearching: instance.releases.isSearching,
             error: instance.releases.error,
             // same order as the default sort on iOS and macOS: Sonarr's own ranking
@@ -220,7 +225,10 @@ private extension MovieRelease {
             quality: qualityLabel,
             score: customFormatScore != 0 ? scoreLabel : nil,
             rejections: rejections,
-            downloadAllowed: downloadAllowed
+            downloadAllowed: downloadAllowed,
+            unmatchedMessage: String(
+                localized: "The release for this movie could not be determined and it may not import automatically. Do you want to grab \"\(title)\"?"
+            )
         )
     }
 }
@@ -234,7 +242,10 @@ private extension SeriesRelease {
             quality: qualityLabel,
             score: customFormatScore != 0 ? scoreLabel : nil,
             rejections: rejections,
-            downloadAllowed: downloadAllowed
+            downloadAllowed: downloadAllowed,
+            unmatchedMessage: String(
+                localized: "The release for this series/episode could not be determined and it may not import automatically. Do you want to grab \"\(title)\"?"
+            )
         )
     }
 }

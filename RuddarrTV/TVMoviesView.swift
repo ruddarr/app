@@ -31,7 +31,7 @@ struct TVMoviesView: View {
     @ViewBuilder
     private var content: some View {
         if instance.isVoid {
-            ContentUnavailableView("No Radarr Instance", systemImage: "film")
+            ContentUnavailableView("No \("Radarr") Instance", systemImage: "film")
         } else if instance.movies.items.isEmpty, let error = instance.movies.error {
             TVErrorView(error: error)
         } else if instance.movies.items.isEmpty, instance.movies.isWorking {

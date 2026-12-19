@@ -27,11 +27,21 @@ private struct TVRouteDestinations: ViewModifier {
         content.navigationDestination(for: TVRoute.self) { route in
             switch route {
             case .movie(let id):
-                TVMovieView(movie: radarrInstance.movies.byId(id))
-                    .task { await loadMovies() }
+                TVLibraryPage(
+                    isInLibrary: radarrInstance.movies.byId(id) as Movie? != nil,
+                    error: radarrInstance.movies.error,
+                    deleted: TVLibraryPage.Deleted("Movie Deleted", systemImage: "film"),
+                    fetch: { if !radarrInstance.isVoid { _ = await radarrInstance.movies.fetch() } },
+                    page: { TVMovieView(movie: radarrInstance.movies.byId(id)) }
+                )
             case .series(let id):
-                TVSeriesDetailView(series: sonarrInstance.series.byId(id))
-                    .task { await loadSeries() }
+                TVLibraryPage(
+                    isInLibrary: sonarrInstance.series.byId(id) as Series? != nil,
+                    error: sonarrInstance.series.error,
+                    deleted: TVLibraryPage.Deleted("Series Deleted", systemImage: "tv"),
+                    fetch: { if !sonarrInstance.isVoid { _ = await sonarrInstance.series.fetch() } },
+                    page: { TVSeriesDetailView(series: sonarrInstance.series.byId(id)) }
+                )
             case .addMovie(let tmdbId):
                 if let movie = radarrInstance.lookup.items?.first(where: { $0.tmdbId == tmdbId }) {
                     TVAddMovieView(movie: movie)
@@ -49,16 +59,45 @@ private struct TVRouteDestinations: ViewModifier {
     }
 }
 
-extension TVRouteDestinations {
-    // pages can be opened from tabs that don't load the libraries, like the calendar or the queue
-    private func loadMovies() async {
-        guard !radarrInstance.isVoid, radarrInstance.movies.items.isEmpty else { return }
-        _ = await radarrInstance.movies.fetch()
+/// A detail page of a movie or series in the library. Pages can be opened from tabs that don't load the
+/// libraries, like the calendar or the queue, or for media added on another device since the library loaded,
+/// so the library is fetched when the media is missing.
+private struct TVLibraryPage<Page: View>: View {
+    struct Deleted {
+        let title: LocalizedStringKey
+        let systemImage: String
+
+        init(_ title: LocalizedStringKey, systemImage: String) {
+            self.title = title
+            self.systemImage = systemImage
+        }
     }
 
-    private func loadSeries() async {
-        guard !sonarrInstance.isVoid, sonarrInstance.series.items.isEmpty else { return }
-        _ = await sonarrInstance.series.fetch()
+    let isInLibrary: Bool
+    let error: API.Error?
+    let deleted: Deleted
+    let fetch: () async -> Void
+    @ViewBuilder let page: () -> Page
+
+    // keeps the page while it closes itself after deleting its media
+    @State private var wasInLibrary = false
+    @State private var isFetching = true
+
+    var body: some View {
+        if isInLibrary || wasInLibrary {
+            page()
+                .onAppear { wasInLibrary = true }
+        } else if isFetching {
+            TVLoadingView()
+                .task {
+                    await fetch()
+                    isFetching = false
+                }
+        } else if let error {
+            TVErrorView(error: error)
+        } else {
+            ContentUnavailableView(deleted.title, systemImage: deleted.systemImage)
+        }
     }
 }
 

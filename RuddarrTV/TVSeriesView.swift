@@ -31,7 +31,7 @@ struct TVSeriesView: View {
     @ViewBuilder
     private var content: some View {
         if instance.isVoid {
-            ContentUnavailableView("No Sonarr Instance", systemImage: "tv")
+            ContentUnavailableView("No \("Sonarr") Instance", systemImage: "tv")
         } else if instance.series.items.isEmpty, let error = instance.series.error {
             TVErrorView(error: error)
         } else if instance.series.items.isEmpty, instance.series.isWorking {

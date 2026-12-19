@@ -90,7 +90,7 @@ enum TVTab: String, Hashable {
 struct TVNoInstancesView: View {
     var body: some View {
         ContentUnavailableView(
-            "No Instances",
+            "No Instance",
             systemImage: "icloud",
             description: Text(
                 "Add a Radarr or Sonarr instance in Ruddarr on your iPhone, iPad or Mac. It will appear here through iCloud."

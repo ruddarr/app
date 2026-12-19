@@ -111,7 +111,7 @@ struct TVQueueItemSheet: View {
                     ProgressView()
                         .frame(maxWidth: .infinity)
                 } else {
-                    Label("Remove from Queue", systemImage: "trash")
+                    Label("Remove Task", systemImage: "trash")
                         .frame(maxWidth: .infinity)
                 }
             }

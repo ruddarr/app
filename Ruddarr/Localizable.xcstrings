@@ -2392,7 +2392,6 @@
         }
       }
     },
-    "Indexers returned no releases." : {},
     "Information" : {
       "localizations" : {
         "en" : {
@@ -2765,7 +2764,6 @@
         }
       }
     },
-    "Manual Search" : {},
     "Match Type" : {
       "comment" : "Release match type",
       "localizations" : {
@@ -3233,7 +3231,6 @@
         }
       }
     },
-    "No Sonarr Instance" : {},
     "No events match the selected filters." : {
       "localizations" : {
         "en" : {
@@ -3264,7 +3261,6 @@
         }
       }
     },
-    "No Instances" : {},
     "No Internet Connection" : {
       "localizations" : {
         "en" : {
@@ -3295,9 +3291,7 @@
         }
       }
     },
-    "No Radarr Instance" : {},
     "No Release Grabbed" : {},
-    "No Releases" : {},
     "No Releases Found" : {
       "localizations" : {
         "en" : {
@@ -4361,7 +4355,6 @@
         }
       }
     },
-    "Queue Empty" : {},
     "Queued" : {
       "comment" : "(Short) State of task in queue\nStatus of task in queue",
       "localizations" : {
@@ -4572,7 +4565,6 @@
         }
       }
     },
-    "Remove from Queue" : {},
     "Renamed" : {
       "comment" : "(Short) History event filter\n(Short) Title of history event",
       "localizations" : {
@@ -4805,7 +4797,6 @@
         }
       }
     },
-    "Searching indexers…" : {},
     "Searching..." : {
       "localizations" : {
         "en" : {
@@ -4816,7 +4807,6 @@
         }
       }
     },
-    "Searching…" : {},
     "Season %lld" : {
       "localizations" : {
         "en" : {
@@ -5388,7 +5378,6 @@
         }
       }
     },
-    "The release could not be matched and it may not import automatically." : {},
     "The release for this movie could not be determined and it may not import automatically. Do you want to grab \"%@\"?" : {
       "localizations" : {
         "en" : {

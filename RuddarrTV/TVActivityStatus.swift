@@ -11,7 +11,7 @@ final class TVSearchTracker {
 
         var label: String {
             switch self {
-            case .searching: String(localized: "Searching…")
+            case .searching: String(localized: "Searching...")
             case .nothingFound: String(localized: "No Release Grabbed")
             }
         }
