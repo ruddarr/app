@@ -67,21 +67,34 @@ private struct TVRouteDestinations: ViewModifier {
             // the library reloads when the instance configuration changed
             .id(ObjectIdentifier(sonarrInstance.series))
         case .addMovie(let tmdbId, _):
-            if let movie = radarrInstance.lookup.items?.first(where: { $0.tmdbId == tmdbId }) {
-                TVAddMovieView(movie: movie)
-            } else {
-                TVStalePage()
-            }
+            addMovie(tmdbId)
         case .addSeries(let tvdbId, _):
-            if let series = sonarrInstance.lookup.items?.first(where: { $0.tvdbId == tvdbId }) {
-                TVAddSeriesView(series: series)
-            } else {
-                TVStalePage()
-            }
+            addSeries(tvdbId)
         case .movieReleases(let id, _):
             if let movie: Movie = radarrInstance.movies.byId(id) {
                 TVMovieReleasesView(movie: movie)
             }
+        }
+    }
+}
+
+extension TVRouteDestinations {
+    // lookups are reset when switching instances, a search in progress refills them
+    @ViewBuilder
+    private func addMovie(_ tmdbId: Int) -> some View {
+        if let movie = radarrInstance.lookup.items?.first(where: { $0.tmdbId == tmdbId }) {
+            TVAddMovieView(movie: movie)
+        } else if !radarrInstance.lookup.isSearching {
+            TVStalePage()
+        }
+    }
+
+    @ViewBuilder
+    private func addSeries(_ tvdbId: Int) -> some View {
+        if let series = sonarrInstance.lookup.items?.first(where: { $0.tvdbId == tvdbId }) {
+            TVAddSeriesView(series: series)
+        } else if !sonarrInstance.lookup.isSearching {
+            TVStalePage()
         }
     }
 }
