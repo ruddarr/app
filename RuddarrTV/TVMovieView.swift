@@ -2,10 +2,13 @@ import SwiftUI
 
 struct TVMovieView: View {
     @Binding var movie: Movie
+    /// Set when the movie was just added with "Start Search", to follow that search too.
+    var searchStarted: Bool = false
 
     @Environment(RadarrInstance.self) private var instance
 
     @State private var message: String?
+    @State private var search = TVSearchTracker()
 
     var body: some View {
         TVDetailPage(backdrop: movie.remoteFanart ?? movie.remotePoster) {
@@ -16,7 +19,13 @@ struct TVMovieView: View {
                 overview: movie.overview,
                 information: information
             ) {
-                TVTag(label: movie.stateLabel, systemImage: stateIcon, tint: stateTint)
+                if let download {
+                    TVDownloadTag(item: download)
+                } else if let state = search.state {
+                    TVTag(label: state.label, systemImage: state.systemImage, tint: state.tint)
+                } else {
+                    TVTag(label: movie.stateLabel, systemImage: stateIcon, tint: stateTint)
+                }
 
                 TVTag(
                     label: movie.monitored ? String(localized: "Monitored") : String(localized: "Unmonitored"),
@@ -26,24 +35,7 @@ struct TVMovieView: View {
                 TVMovieRatings(movie: movie)
                     .padding(.leading, 12)
             } actions: {
-                Group {
-                    Button {
-                        Task { await dispatchSearch() }
-                    } label: {
-                        Label("Automatic Search", systemImage: "magnifyingglass")
-                    }
-                    .tvDebugFocus("action")
-
-                    Button {
-                        Task { await toggleMonitor() }
-                    } label: {
-                        Label(
-                            movie.monitored ? "Unmonitor" : "Monitor",
-                            systemImage: movie.monitored ? "bookmark.slash" : "bookmark"
-                        )
-                    }
-                }
-                .disabled(instance.movies.isWorking)
+                actions
 
                 TVStatusMessage(message: message)
                     .padding(.leading, 8)
@@ -52,6 +44,50 @@ struct TVMovieView: View {
         .task {
             _ = await instance.movies.get(movie)
         }
+        .task(id: search.startedAt) {
+            await search.follow(
+                isDone: { download != nil || movie.isDownloaded },
+                refresh: { _ = await instance.movies.get(movie) }
+            )
+        }
+        .onAppear {
+            if searchStarted, search.startedAt == nil { search.start() }
+        }
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        Group {
+            Button {
+                Task { await dispatchSearch() }
+            } label: {
+                Label("Automatic Search", systemImage: "magnifyingglass")
+            }
+            .tvDebugFocus("action")
+
+            NavigationLink(value: TVRoute.movieReleases(movie.id)) {
+                Label("Manual Search", systemImage: "list.bullet")
+            }
+
+            Button {
+                Task { await toggleMonitor() }
+            } label: {
+                Label(
+                    movie.monitored ? "Unmonitor" : "Monitor",
+                    systemImage: movie.monitored ? "bookmark.slash" : "bookmark"
+                )
+                .labelStyle(.iconOnly)
+            }
+        }
+        .fixedSize()
+        .disabled(instance.movies.isWorking)
+    }
+
+    // the most advanced download of this movie in the queue, if any
+    private var download: QueueItem? {
+        Queue.shared.active
+            .filter { $0.movieId == movie.id && $0.instanceId == instance.id }
+            .max { $0.queueStatus < $1.queueStatus }
     }
 
     private var information: [TVInformationItem] {
@@ -101,7 +137,8 @@ struct TVMovieView: View {
             return
         }
 
-        message = String(localized: "Movie Search Queued")
+        message = nil
+        search.start()
     }
 }
 

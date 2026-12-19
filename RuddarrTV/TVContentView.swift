@@ -48,6 +48,8 @@ struct TVContentView: View {
         #endif
         .onChange(of: settings.instances, initial: true) {
             selectInstances()
+            // the queue polls these in the background, for download states on posters and detail pages
+            Queue.shared.instances = settings.instances
         }
         .tvDeepLinks(selection: $tab)
         .tvTopShelfSnapshot()

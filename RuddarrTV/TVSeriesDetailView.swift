@@ -33,7 +33,11 @@ struct TVSeriesDetailView: View {
             overview: series.overview,
             information: information
         ) {
-            TVTag(label: series.stateLabel, systemImage: stateIcon, tint: stateTint)
+            if let download {
+                TVDownloadTag(item: download)
+            } else {
+                TVTag(label: series.stateLabel, systemImage: stateIcon, tint: stateTint)
+            }
 
             TVTag(
                 label: series.monitored ? String(localized: "Monitored") : String(localized: "Unmonitored"),
@@ -138,6 +142,13 @@ struct TVSeriesDetailView: View {
             TVInformationItem(String(localized: "Next Airing"), series.nextAiring?.formatted(date: .abbreviated, time: .shortened)),
             TVInformationItem(String(localized: "File Size"), series.sizeLabel),
         ]
+    }
+
+    // the most advanced download of this series' episodes in the queue, if any
+    private var download: QueueItem? {
+        Queue.shared.active
+            .filter { $0.seriesId == series.id && $0.instanceId == instance.id }
+            .max { $0.queueStatus < $1.queueStatus }
     }
 
     private var stateIcon: String {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Search tab filtering both libraries, the tvOS counterpart of searching the movie and series lists on iOS.
+/// Search tab filtering both libraries and looking up new movies and series to add through Radarr and Sonarr.
 struct TVSearchView: View {
     @Environment(RadarrInstance.self) private var radarrInstance
     @Environment(SonarrInstance.self) private var sonarrInstance
@@ -11,30 +11,17 @@ struct TVSearchView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    if !movies.isEmpty {
-                        shelf(
-                            String(localized: "Movies"),
-                            items: movies,
-                            route: { .movie($0.id) },
-                            label: { TVPosterLockup(movie: $0) }
-                        )
-                    }
+                    libraryResults
+                    lookupResults
 
-                    if !series.isEmpty {
-                        shelf(
-                            String(localized: "Series"),
-                            items: series,
-                            route: { .series($0.id) },
-                            label: { TVPosterLockup(series: $0) }
-                        )
+                    if noResults {
+                        ContentUnavailableView.search(text: trimmedQuery)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 60)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, TVLayout.horizontalMargin)
-            }
-            .overlay {
-                if !trimmedQuery.isEmpty, movies.isEmpty, series.isEmpty {
-                    ContentUnavailableView.search(text: trimmedQuery)
-                }
             }
             .searchable(text: $query)
             .tvRouteDestinations()
@@ -52,6 +39,20 @@ struct TVSearchView: View {
         .task(id: sonarrInstance.id) {
             guard !sonarrInstance.isVoid, sonarrInstance.series.items.isEmpty else { return }
             _ = await sonarrInstance.series.fetch()
+        }
+        // look up new titles once typing pauses, every letter typed on the remote would start a request otherwise
+        .task(id: trimmedQuery) {
+            guard !trimmedQuery.isEmpty else { return }
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !Task.isCancelled else { return }
+
+            if !radarrInstance.isVoid {
+                await radarrInstance.lookup.search(query: trimmedQuery)
+            }
+
+            if !sonarrInstance.isVoid {
+                await sonarrInstance.lookup.search(query: trimmedQuery)
+            }
         }
     }
 
@@ -80,6 +81,74 @@ struct TVSearchView: View {
         }
     }
 
+    @ViewBuilder
+    private var libraryResults: some View {
+        if !movies.isEmpty {
+            shelf(
+                String(localized: "Movies"),
+                items: movies,
+                route: { .movie($0.id) },
+                label: { TVPosterLockup(movie: $0) }
+            )
+        }
+
+        if !series.isEmpty {
+            shelf(
+                String(localized: "Series"),
+                items: series,
+                route: { .series($0.id) },
+                label: { TVPosterLockup(series: $0) }
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var lookupResults: some View {
+        let movieLookup = radarrInstance.lookup
+        let seriesLookup = sonarrInstance.lookup
+
+        if !lookupMovies.isEmpty {
+            shelf(
+                String(localized: "Add Movie"),
+                items: lookupMovies,
+                route: { .addMovie(tmdbId: $0.tmdbId) },
+                label: { TVPosterLockup(url: $0.remotePoster, title: $0.title, subtitle: $0.yearLabel) }
+            )
+        } else if !radarrInstance.isVoid {
+            lookupStatus(String(localized: "Add Movie"), isSearching: movieLookup.isSearching, error: movieLookup.error)
+        }
+
+        if !lookupSeries.isEmpty {
+            shelf(
+                String(localized: "Add Series"),
+                items: lookupSeries,
+                route: { .addSeries(tvdbId: $0.tvdbId) },
+                label: { TVPosterLockup(url: $0.remotePoster, title: $0.title, subtitle: $0.yearLabel) }
+            )
+        } else if !sonarrInstance.isVoid {
+            lookupStatus(String(localized: "Add Series"), isSearching: seriesLookup.isSearching, error: seriesLookup.error)
+        }
+    }
+
+    // shown while a lookup is running or after it failed
+    @ViewBuilder
+    private func lookupStatus(_ title: String, isSearching: Bool, error: API.Error?) -> some View {
+        if !trimmedQuery.isEmpty, isSearching || error != nil {
+            VStack(alignment: .leading, spacing: 24) {
+                TVSectionHeader(title: title)
+
+                if let error {
+                    Text(error.errorDescription ?? String(localized: "Something Went Wrong"))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ProgressView()
+                }
+            }
+            .padding(.bottom, 32)
+        }
+    }
+
     private var trimmedQuery: String {
         query.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -98,6 +167,32 @@ struct TVSearchView: View {
         return sonarrInstance.series.items
             .filter { matches($0.title) || matches($0.alternateTitlesString()) }
             .sorted { $0.sortTitle < $1.sortTitle }
+    }
+
+    // lookup results of the current query, without those already shown from the library
+    private var lookupMovies: [Movie] {
+        let lookup = radarrInstance.lookup
+        guard !trimmedQuery.isEmpty, lookup.searchedQuery == trimmedQuery else { return [] }
+
+        let shown = Set(movies.map(\.tmdbId))
+        return (lookup.items ?? []).filter { !shown.contains($0.tmdbId) }
+    }
+
+    private var lookupSeries: [Series] {
+        let lookup = sonarrInstance.lookup
+        guard !trimmedQuery.isEmpty, lookup.searchedQuery == trimmedQuery else { return [] }
+
+        let shown = Set(series.map(\.tvdbId))
+        return (lookup.items ?? []).filter { !shown.contains($0.tvdbId) }
+    }
+
+    private var noResults: Bool {
+        guard !trimmedQuery.isEmpty, movies.isEmpty, series.isEmpty else { return false }
+
+        let radarrDone = radarrInstance.isVoid || radarrInstance.lookup.noResults(trimmedQuery)
+        let sonarrDone = sonarrInstance.isVoid || sonarrInstance.lookup.noResults(trimmedQuery)
+
+        return radarrDone && sonarrDone
     }
 
     private func matches(_ text: String) -> Bool {

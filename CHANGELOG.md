@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Added
 - Option to search right after adding a movie or series
-- Apple TV app to browse, monitor and search movies and series, with the calendar, activity queue and Top Shelf
+- Apple TV app to browse, search, add and monitor movies and series, with manual search, download progress, the calendar, activity queue and Top Shelf
 
 ### Fixed
 - Fixed notifications stopping after 30 days

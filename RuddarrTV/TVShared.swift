@@ -13,6 +13,10 @@ enum TVLayout {
 enum TVRoute: Hashable {
     case movie(Movie.ID)
     case series(Series.ID)
+    // results of Radarr's and Sonarr's lookups, not yet in the library
+    case addMovie(tmdbId: Int)
+    case addSeries(tvdbId: Int)
+    case movieReleases(Movie.ID)
 }
 
 private struct TVRouteDestinations: ViewModifier {
@@ -26,6 +30,18 @@ private struct TVRouteDestinations: ViewModifier {
                 TVMovieView(movie: radarrInstance.movies.byId(id))
             case .series(let id):
                 TVSeriesDetailView(series: sonarrInstance.series.byId(id))
+            case .addMovie(let tmdbId):
+                if let movie = radarrInstance.lookup.items?.first(where: { $0.tmdbId == tmdbId }) {
+                    TVAddMovieView(movie: movie)
+                }
+            case .addSeries(let tvdbId):
+                if let series = sonarrInstance.lookup.items?.first(where: { $0.tvdbId == tvdbId }) {
+                    TVAddSeriesView(series: series)
+                }
+            case .movieReleases(let id):
+                if let movie: Movie = radarrInstance.movies.byId(id) {
+                    TVMovieReleasesView(movie: movie)
+                }
             }
         }
     }

@@ -93,12 +93,14 @@ enum TVPosterBadge {
     case missing
     case waiting
     case unmonitored
+    case downloading
 
     var systemImage: String {
         switch self {
         case .missing: "exclamationmark"
         case .waiting: "clock"
         case .unmonitored: "bookmark.slash"
+        case .downloading: "arrow.down"
         }
     }
 
@@ -106,6 +108,7 @@ enum TVPosterBadge {
         switch self {
         case .missing: .orange
         case .waiting, .unmonitored: .white
+        case .downloading: .blue
         }
     }
 }
@@ -187,8 +190,10 @@ extension TVPosterLockup {
     }
 }
 
+@MainActor
 private extension Movie {
     var posterBadge: TVPosterBadge? {
+        if Queue.shared.active.contains(where: { $0.movieId == id && $0.instanceId == instanceId }) { return .downloading }
         if isDownloaded { return nil }
         if !monitored { return .unmonitored }
         if isWaiting { return .waiting }
@@ -196,8 +201,10 @@ private extension Movie {
     }
 }
 
+@MainActor
 private extension Series {
     var posterBadge: TVPosterBadge? {
+        if Queue.shared.active.contains(where: { $0.seriesId == id && $0.instanceId == instanceId }) { return .downloading }
         if isDownloaded { return nil }
         if !monitored { return .unmonitored }
         if isWaiting { return .waiting }
