@@ -84,7 +84,9 @@ extension TVRouteDestinations {
     private func addMovie(_ tmdbId: Int) -> some View {
         if let movie = radarrInstance.lookup.items?.first(where: { $0.tmdbId == tmdbId }) {
             TVAddMovieView(movie: movie)
-        } else if !radarrInstance.lookup.isSearching {
+        } else if radarrInstance.lookup.isSearching {
+            TVLoadingView()
+        } else {
             TVStalePage()
         }
     }
@@ -93,7 +95,9 @@ extension TVRouteDestinations {
     private func addSeries(_ tvdbId: Int) -> some View {
         if let series = sonarrInstance.lookup.items?.first(where: { $0.tvdbId == tvdbId }) {
             TVAddSeriesView(series: series)
-        } else if !sonarrInstance.lookup.isSearching {
+        } else if sonarrInstance.lookup.isSearching {
+            TVLoadingView()
+        } else {
             TVStalePage()
         }
     }
