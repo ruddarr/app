@@ -78,6 +78,8 @@ struct TVSearchView: View {
                 .padding(.vertical, 32)
             }
             .scrollClipDisabled()
+            // shelves have different lengths, moving down must reach the next one from any item
+            .focusSection()
         }
     }
 

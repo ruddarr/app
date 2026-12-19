@@ -35,7 +35,8 @@ struct TVQueueItemSheet: View {
                     .font(.title2.bold())
                     .lineLimit(2)
 
-                if let title = item.title {
+                // the release name, unless it's already the title above
+                if let title = item.title, title != item.titleLabel {
                     Text(title)
                         .font(.callout)
                         .foregroundStyle(.secondary)
@@ -46,9 +47,12 @@ struct TVQueueItemSheet: View {
             HStack(spacing: 16) {
                 TVDownloadTag(item: item)
 
-                Text(item.progressLabel)
-                    .font(.callout.weight(.semibold))
-                    .monospacedDigit()
+                // the tag of a running download already shows its progress
+                if item.queueStatus != .downloading {
+                    Text(item.progressLabel)
+                        .font(.callout.weight(.semibold))
+                        .monospacedDigit()
+                }
             }
 
             TVInformationList(items: [

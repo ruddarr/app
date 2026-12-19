@@ -12,6 +12,8 @@ struct TVSeriesDetailView: View {
     @State private var seasonMessage: String?
     @State private var seasonNumber: Season.ID?
     @State private var releaseSearch: TVReleaseSearch?
+    @State private var hasFocusedAction = false
+    @FocusState private var actionFocused: Bool
 
     // what an interactive search looks for: a season pack or a single episode
     private struct TVReleaseSearch: Hashable {
@@ -25,7 +27,14 @@ struct TVSeriesDetailView: View {
         } content: {
             seasonsSection
         }
+        .defaultFocus($actionFocused, true)
         .task {
+            // pages pushed from the Top Shelf leave the focus on the hidden tab bar
+            if !hasFocusedAction {
+                hasFocusedAction = true
+                actionFocused = true
+            }
+
             await instance.episodes.maybeFetch(series)
             _ = await instance.series.get(series, silent: true)
         }
@@ -79,15 +88,16 @@ struct TVSeriesDetailView: View {
                 } label: {
                     Label("Automatic Search", systemImage: "magnifyingglass")
                 }
-                .tvDebugFocus("action")
+                .focused($actionFocused)
 
                 Button {
                     Task { await toggleMonitor() }
                 } label: {
                     Label(
                         series.monitored ? "Unmonitor" : "Monitor",
-                        systemImage: series.monitored ? "bookmark.slash" : "bookmark"
+                        systemImage: series.monitored ? "bookmark.fill" : "bookmark"
                     )
+                    .labelStyle(.iconOnly)
                 }
 
                 TVMediaMenu(edit: { presentingEdit = true }, delete: { presentingDelete = true })
@@ -160,13 +170,14 @@ struct TVSeriesDetailView: View {
                 } label: {
                     Label(
                         season.monitored ? "Unmonitor Season" : "Monitor Season",
-                        systemImage: season.monitored ? "bookmark.slash" : "bookmark"
+                        systemImage: season.monitored ? "bookmark.fill" : "bookmark"
                     )
                 }
                 // like on iOS, seasons of an unmonitored series can't be monitored
                 .disabled(!series.monitored)
             }
             .fixedSize()
+            .foregroundStyle(TVArtworkLabelStyle())
             .disabled(instance.series.isWorking)
         }
         .focusSection()
@@ -182,6 +193,10 @@ struct TVSeriesDetailView: View {
         if episodes.isEmpty, instance.episodes.isFetching {
             ProgressView()
                 .frame(maxWidth: .infinity, minHeight: TVEpisodeCard.size.height)
+        } else if episodes.isEmpty, let error = instance.episodes.error {
+            Text(error.errorDescription ?? String(localized: "Something Went Wrong"))
+                .foregroundStyle(.secondary)
+                .frame(minHeight: TVEpisodeCard.size.height)
         } else if episodes.isEmpty {
             Text("No Episodes")
                 .foregroundStyle(.secondary)
@@ -337,6 +352,7 @@ struct TVSeasonPicker: View {
                     }
                     .buttonStyle(TVPillButtonStyle(isSelected: selection == season.id))
                     .focused($focused, equals: season.id)
+                    .accessibilityAddTraits(selection == season.id ? .isSelected : [])
                 }
             }
             .padding(.vertical, 16)

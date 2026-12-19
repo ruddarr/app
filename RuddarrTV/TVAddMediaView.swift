@@ -9,6 +9,7 @@ struct TVAddMovieView: View {
 
     @State private var presentingForm = false
     @State private var message: String?
+    @FocusState private var actionFocused: Bool
 
     @AppStorage("movieDefaults", store: dependencies.store) private var movieDefaults: MovieDefaults = .init()
 
@@ -39,7 +40,7 @@ struct TVAddMovieView: View {
                     } label: {
                         Label("Add Movie", systemImage: "plus")
                     }
-                    .tvDebugFocus("action")
+                    .focused($actionFocused)
 
                     TVStatusMessage(message: message)
                         .padding(.leading, 8)
@@ -48,6 +49,8 @@ struct TVAddMovieView: View {
             .fullScreenCover(isPresented: $presentingForm) {
                 form
             }
+            .defaultFocus($actionFocused, true)
+            .onAppear { actionFocused = true }
             .task {
                 if let model = await instance.fetchMetadata() {
                     settings.saveInstanceMetadata(model)
@@ -191,6 +194,7 @@ struct TVAddSeriesView: View {
 
     @State private var presentingForm = false
     @State private var message: String?
+    @FocusState private var actionFocused: Bool
 
     @AppStorage("seriesDefaults", store: dependencies.store) private var seriesDefaults: SeriesDefaults = .init()
 
@@ -217,7 +221,7 @@ struct TVAddSeriesView: View {
                     } label: {
                         Label("Add Series", systemImage: "plus")
                     }
-                    .tvDebugFocus("action")
+                    .focused($actionFocused)
 
                     TVStatusMessage(message: message)
                         .padding(.leading, 8)
@@ -226,6 +230,8 @@ struct TVAddSeriesView: View {
             .fullScreenCover(isPresented: $presentingForm) {
                 form
             }
+            .defaultFocus($actionFocused, true)
+            .onAppear { actionFocused = true }
             .task {
                 if let model = await instance.fetchMetadata() {
                     settings.saveInstanceMetadata(model)

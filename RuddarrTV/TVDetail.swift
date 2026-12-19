@@ -15,6 +15,7 @@ struct TVDetailPage<Header: View, Content: View>: View {
     @State private var position = ScrollPosition(edge: .top)
     @State private var scrollOffset: CGFloat = 0
     @FocusedValue(\.tvDetailHeaderFocused) private var headerFocused
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollView {
@@ -46,10 +47,12 @@ struct TVDetailPage<Header: View, Content: View>: View {
         .onChange(of: headerFocused) {
             // keep the title visible when the focus moves back up into the header
             if headerFocused == true {
-                withAnimation(.smooth) { position.scrollTo(edge: .top) }
+                withAnimation(reduceMotion ? nil : .smooth) { position.scrollTo(edge: .top) }
             }
         }
         .toolbar(.hidden, for: .tabBar)
+        // text and controls sit on darkened artwork, they must stay light in the light appearance too
+        .environment(\.colorScheme, .dark)
     }
 }
 
@@ -101,6 +104,7 @@ struct TVDetailHeader<Tags: View, Actions: View>: View {
                 HStack(spacing: 32) {
                     actions
                 }
+                .foregroundStyle(TVArtworkLabelStyle())
                 .padding(.top, 12)
             }
             .frame(maxWidth: 1_060, alignment: .leading)
@@ -171,6 +175,7 @@ struct TVOverviewButton: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(TVHighlightButtonStyle())
+        .tvDebugFocus("overview")
         .sheet(isPresented: $isPresented) {
             TVTextSheet(title: title, text: overview)
         }
@@ -222,7 +227,8 @@ struct TVHighlightButtonStyle: ButtonStyle {
         var body: some View {
             configuration.label
                 .padding(24)
-                .background(.white.opacity(isFocused ? 0.16 : 0), in: .rect(cornerRadius: 20))
+                .background(.white.opacity(isFocused ? 0.22 : 0), in: .rect(cornerRadius: 20))
+                .shadow(color: .black.opacity(isFocused ? 0.3 : 0), radius: 16, y: 8)
                 .padding(-24)
                 .scaleEffect(isFocused ? (configuration.isPressed ? 1 : 1.03) : 1)
                 .animation(.smooth(duration: 0.2), value: isFocused)

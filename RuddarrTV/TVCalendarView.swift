@@ -83,6 +83,8 @@ struct TVCalendarView: View {
                 .padding(.vertical, 28)
             }
             .scrollClipDisabled()
+            // days have different numbers of items, moving down must reach the next one from any item
+            .focusSection()
         }
     }
 
@@ -118,9 +120,10 @@ private struct TVCalendarItem: View {
             NavigationLink(value: route) { label }
                 .buttonStyle(.borderless)
         } else {
-            // still focusable so the shelves can be scrolled with the remote
-            Button { } label: { label }
-                .buttonStyle(.borderless)
+            // still focusable so the shelves can be scrolled with the remote, but not a button
+            label
+                .focusable()
+                .accessibilityElement(children: .combine)
         }
     }
 
@@ -146,6 +149,7 @@ private struct TVCalendarItem: View {
                             .frame(width: 44, height: 44)
                             .background(.black.opacity(0.65), in: .circle)
                             .padding(12)
+                            .accessibilityLabel("Downloaded")
                     }
                 }
                 .clipShape(.rect(cornerRadius: TVLayout.cornerRadius))

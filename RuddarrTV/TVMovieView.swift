@@ -12,6 +12,8 @@ struct TVMovieView: View {
     @State private var search = TVSearchTracker()
     @State private var presentingEdit = false
     @State private var presentingDelete = false
+    @State private var hasFocusedAction = false
+    @FocusState private var actionFocused: Bool
 
     var body: some View {
         TVDetailPage(backdrop: movie.remoteFanart ?? movie.remotePoster) {
@@ -44,8 +46,16 @@ struct TVMovieView: View {
                     .padding(.leading, 8)
             }
         }
+        .defaultFocus($actionFocused, true)
         .task {
             _ = await instance.movies.get(movie)
+
+            // pages pushed from the Top Shelf leave the focus on the hidden tab bar, and the
+            // actions are disabled while the movie refreshes, so focus them once it's done
+            if !hasFocusedAction {
+                hasFocusedAction = true
+                actionFocused = true
+            }
         }
         .task(id: search.startedAt) {
             await search.follow(
@@ -74,7 +84,7 @@ struct TVMovieView: View {
             } label: {
                 Label("Automatic Search", systemImage: "magnifyingglass")
             }
-            .tvDebugFocus("action")
+            .focused($actionFocused)
 
             NavigationLink(value: TVRoute.movieReleases(movie.id, instance: instance.id)) {
                 Label("Interactive Search", systemImage: "list.bullet")
@@ -85,7 +95,7 @@ struct TVMovieView: View {
             } label: {
                 Label(
                     movie.monitored ? "Unmonitor" : "Monitor",
-                    systemImage: movie.monitored ? "bookmark.slash" : "bookmark"
+                    systemImage: movie.monitored ? "bookmark.fill" : "bookmark"
                 )
                 .labelStyle(.iconOnly)
             }

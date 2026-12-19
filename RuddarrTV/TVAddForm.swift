@@ -35,6 +35,7 @@ struct TVAddForm<Fields: View>: View {
             // a plain stack of buttons and menus, which unlike `Form` rows look alike on tvOS
             VStack(spacing: 24) {
                 fields
+                    .foregroundStyle(TVArtworkLabelStyle())
 
                 Button(action: action) {
                     if isWorking {
@@ -59,6 +60,8 @@ struct TVAddForm<Fields: View>: View {
                 .overlay(Color.black.opacity(0.6))
                 .ignoresSafeArea()
         }
+        // the form sits on darkened artwork, it must stay light in the light appearance too
+        .environment(\.colorScheme, .dark)
     }
 }
 

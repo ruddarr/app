@@ -60,6 +60,7 @@ struct TVEpisodeCard: View {
 
                 Image(systemName: status.icon)
                     .foregroundStyle(status.tint)
+                    .accessibilityLabel(status.label)
             }
             .font(.caption2.weight(.semibold))
             .foregroundStyle(.secondary)
@@ -85,11 +86,11 @@ struct TVEpisodeCard: View {
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
     }
 
-    private var status: (icon: String, tint: Color) {
-        if episode.isDownloaded { return ("checkmark.circle.fill", .green) }
-        if !episode.monitored { return ("bookmark.slash", .secondary) }
-        if episode.isMissing { return ("exclamationmark.circle.fill", .orange) }
-        return ("clock", .secondary)
+    private var status: (icon: String, tint: Color, label: String) {
+        if episode.isDownloaded { return ("checkmark.circle.fill", .green, episode.stateLabel) }
+        if !episode.monitored { return ("bookmark.slash", .secondary, String(localized: "Unmonitored")) }
+        if episode.isMissing { return ("exclamationmark.circle.fill", .orange, episode.stateLabel) }
+        return ("clock", .secondary, episode.stateLabel)
     }
 }
 
@@ -102,6 +103,7 @@ struct TVEpisodeSheet: View {
     @Environment(SonarrInstance.self) private var instance
 
     @State private var message: String?
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
         // read from the store, so monitoring changes show right away
@@ -119,6 +121,7 @@ struct TVEpisodeSheet: View {
                     } label: {
                         Label("Automatic Search", systemImage: "magnifyingglass")
                     }
+                    .focused($searchFocused)
 
                     Button {
                         manualSearch()
@@ -131,7 +134,7 @@ struct TVEpisodeSheet: View {
                     } label: {
                         Label(
                             episode.monitored ? "Unmonitor" : "Monitor",
-                            systemImage: episode.monitored ? "bookmark.slash" : "bookmark"
+                            systemImage: episode.monitored ? "bookmark.fill" : "bookmark"
                         )
                     }
                     .disabled(!seriesMonitored)
@@ -143,6 +146,8 @@ struct TVEpisodeSheet: View {
                 .padding(.horizontal, 60)
                 .padding(.bottom, 60)
             }
+            // open on the actions rather than on the overview, which has no visible focus
+            .defaultFocus($searchFocused, true)
         }
     }
 

@@ -217,6 +217,14 @@ struct TVSectionHeader: View {
     }
 }
 
+/// Labels of controls on artwork, white until focused like the Apple TV app, where the tint is hard to read.
+/// Resolved where the label is drawn, so disabled controls still look disabled.
+struct TVArtworkLabelStyle: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> Color {
+        environment.isEnabled ? .white : .white.opacity(0.35)
+    }
+}
+
 /// A pill shaped label used for states like "Downloaded" or "Monitored".
 struct TVTag: View {
     let label: String

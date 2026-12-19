@@ -6,6 +6,8 @@ struct TVSeriesView: View {
     @Environment(SonarrInstance.self) private var instance
 
     @State private var path: [TVRoute] = []
+    // the library whose fetch finished, an empty grid before that is still loading
+    @State private var fetchedLibrary: ObjectIdentifier?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -17,6 +19,7 @@ struct TVSeriesView: View {
         .task(id: ObjectIdentifier(instance.series)) {
             guard !instance.isVoid else { return }
             _ = await instance.series.fetch()
+            fetchedLibrary = ObjectIdentifier(instance.series)
 
             #if DEBUG
                 if let id = TVLaunchArgument.id("tvSeries"), path.isEmpty {
@@ -37,6 +40,8 @@ struct TVSeriesView: View {
             TVErrorView(error: error)
         } else if instance.series.items.isEmpty, instance.series.isWorking {
             TVLoadingView()
+        } else if instance.series.items.isEmpty, fetchedLibrary == ObjectIdentifier(instance.series) {
+            ContentUnavailableView("No Series", systemImage: "tv")
         } else {
             TVPosterGrid(
                 items: instance.series.cachedItems,

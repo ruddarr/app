@@ -72,16 +72,21 @@ struct TVBackdrop: View {
                     stops: [
                         .init(color: .black.opacity(0.85), location: 0),
                         .init(color: .black.opacity(0.55), location: 0.45),
-                        .init(color: .black.opacity(0.1), location: 1),
+                        .init(color: .black.opacity(0.3), location: 1),
                     ],
                     startPoint: .leading,
                     endPoint: .trailing
                 )
             }
             .overlay {
+                // the information column on the trailing side needs a dark base as well
                 LinearGradient(
-                    colors: [.clear, .black.opacity(0.4), .black],
-                    startPoint: .center,
+                    stops: [
+                        .init(color: .clear, location: 0.25),
+                        .init(color: .black.opacity(0.55), location: 0.6),
+                        .init(color: .black, location: 1),
+                    ],
+                    startPoint: .top,
                     endPoint: .bottom
                 )
             }
@@ -101,6 +106,16 @@ enum TVPosterBadge {
         case .waiting: "clock"
         case .unmonitored: "bookmark.slash"
         case .downloading: "arrow.down"
+        }
+    }
+
+    // existing state labels, read by VoiceOver instead of the symbol names
+    var label: LocalizedStringKey {
+        switch self {
+        case .missing: "Missing"
+        case .waiting: "Waiting"
+        case .unmonitored: "Unmonitored"
+        case .downloading: "Downloading"
         }
     }
 
@@ -132,6 +147,7 @@ struct TVPosterLockup: View {
                             .frame(width: 44, height: 44)
                             .background(.black.opacity(0.65), in: .circle)
                             .padding(12)
+                            .accessibilityLabel(badge.label)
                     }
                 }
                 .overlay(alignment: .bottom) {

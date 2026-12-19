@@ -6,6 +6,8 @@ struct TVMoviesView: View {
     @Environment(RadarrInstance.self) private var instance
 
     @State private var path: [TVRoute] = []
+    // the library whose fetch finished, an empty grid before that is still loading
+    @State private var fetchedLibrary: ObjectIdentifier?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -17,6 +19,7 @@ struct TVMoviesView: View {
         .task(id: ObjectIdentifier(instance.movies)) {
             guard !instance.isVoid else { return }
             _ = await instance.movies.fetch()
+            fetchedLibrary = ObjectIdentifier(instance.movies)
 
             #if DEBUG
                 if let id = TVLaunchArgument.id("tvMovie"), path.isEmpty {
@@ -37,6 +40,8 @@ struct TVMoviesView: View {
             TVErrorView(error: error)
         } else if instance.movies.items.isEmpty, instance.movies.isWorking {
             TVLoadingView()
+        } else if instance.movies.items.isEmpty, fetchedLibrary == ObjectIdentifier(instance.movies) {
+            ContentUnavailableView("No Movies", systemImage: "film")
         } else {
             TVPosterGrid(
                 items: instance.movies.cachedItems,
