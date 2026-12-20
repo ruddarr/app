@@ -86,6 +86,7 @@ extension TVRouteDestinations {
             TVAddMovieView(movie: movie)
         } else if radarrInstance.lookup.isSearching {
             TVLoadingView()
+                .tvPageFocus()
         } else {
             TVStalePage()
         }
@@ -97,6 +98,7 @@ extension TVRouteDestinations {
             TVAddSeriesView(series: series)
         } else if sonarrInstance.lookup.isSearching {
             TVLoadingView()
+                .tvPageFocus()
         } else {
             TVStalePage()
         }
@@ -109,6 +111,7 @@ private struct TVStalePage: View {
 
     var body: some View {
         Color.clear
+            .tvPageFocus()
             .task {
                 // a dismiss during the previous page's pop animation may be ignored
                 repeat {
@@ -147,16 +150,21 @@ private struct TVLibraryPage<Page: View>: View {
         if isInLibrary || wasInLibrary {
             page()
                 .onAppear { wasInLibrary = true }
-        } else if isFetching {
-            TVLoadingView()
-                .task {
-                    await fetch()
-                    isFetching = false
-                }
-        } else if let error {
-            TVErrorView(error: error)
         } else {
-            ContentUnavailableView(deleted.title, systemImage: deleted.systemImage)
+            Group {
+                if isFetching {
+                    TVLoadingView()
+                        .task {
+                            await fetch()
+                            isFetching = false
+                        }
+                } else if let error {
+                    TVErrorView(error: error)
+                } else {
+                    ContentUnavailableView(deleted.title, systemImage: deleted.systemImage)
+                }
+            }
+            .tvPageFocus()
         }
     }
 }
@@ -164,6 +172,12 @@ private struct TVLibraryPage<Page: View>: View {
 extension View {
     func tvRouteDestinations() -> some View {
         modifier(TVRouteDestinations())
+    }
+
+    /// Lets a pushed page without controls, like a loading, empty or error state, hold the focus.
+    /// With nothing focused, Menu leaves the app instead of going back.
+    func tvPageFocus() -> some View {
+        focusable()
     }
 }
 

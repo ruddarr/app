@@ -7,6 +7,10 @@ struct TVEpisodeShelf: View {
     let manualSearch: (Episode) -> Void
 
     @State private var selection: Episode?
+    @State private var lastFocused: Episode.ID?
+    /// The episode whose releases were pushed from its sheet, focused again when they're closed.
+    @State private var searchedEpisode: Episode.ID?
+    @FocusState private var focused: Episode.ID?
 
     var body: some View {
         ScrollView(.horizontal) {
@@ -18,6 +22,7 @@ struct TVEpisodeShelf: View {
                         TVEpisodeCard(episode: episode, seriesMonitored: seriesMonitored)
                     }
                     .buttonStyle(.card)
+                    .focused($focused, equals: episode.id)
                     .tvDebugFocus("episode", if: episode.id == episodes.first?.id)
                 }
             }
@@ -25,6 +30,18 @@ struct TVEpisodeShelf: View {
         }
         .scrollClipDisabled()
         .focusSection()
+        // coming back to the shelf returns to the last episode, not the one under the season buttons
+        .defaultFocus($focused, lastFocused ?? episodes.first?.id, priority: .userInitiated)
+        .onChange(of: focused) {
+            if let focused { lastFocused = focused }
+        }
+        .onAppear {
+            // the releases were pushed once the sheet was gone, when nothing held the focus to restore
+            if let searchedEpisode {
+                focused = searchedEpisode
+                self.searchedEpisode = nil
+            }
+        }
         .sheet(item: $selection) { episode in
             TVEpisodeSheet(episodeId: episode.id, seriesMonitored: seriesMonitored) {
                 selection = nil
@@ -32,6 +49,7 @@ struct TVEpisodeShelf: View {
                 // the release list is pushed on the series page, once the sheet is gone
                 Task {
                     try? await Task.sleep(for: .milliseconds(400))
+                    searchedEpisode = episode.id
                     manualSearch(episode)
                 }
             }

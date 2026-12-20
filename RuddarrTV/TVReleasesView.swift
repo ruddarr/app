@@ -68,21 +68,10 @@ struct TVReleasesList: View {
 
     @ViewBuilder
     private var content: some View {
-        if isSearching {
-            VStack(spacing: 32) {
-                ProgressView()
-                Text("Searching...")
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if let error {
-            TVErrorView(error: error)
-        } else if items.isEmpty {
-            ContentUnavailableView(
-                "No Releases Found",
-                systemImage: "slash.circle",
-                description: Text("No releases found for \"\(title)\".")
-            )
+        if isSearching || error != nil || items.isEmpty {
+            placeholder
+                // also hands the focus to the first release once they arrive
+                .tvPageFocus()
         } else {
             List {
                 Section {
@@ -102,6 +91,26 @@ struct TVReleasesList: View {
                     }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var placeholder: some View {
+        if isSearching {
+            VStack(spacing: 32) {
+                ProgressView()
+                Text("Searching...")
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if let error {
+            TVErrorView(error: error)
+        } else {
+            ContentUnavailableView(
+                "No Releases Found",
+                systemImage: "slash.circle",
+                description: Text("No releases found for \"\(title)\".")
+            )
         }
     }
 

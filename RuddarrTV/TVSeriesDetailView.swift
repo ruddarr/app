@@ -27,10 +27,11 @@ struct TVSeriesDetailView: View {
     var body: some View {
         TVDetailPage(backdrop: series.remoteFanart ?? series.remotePoster, heroHeight: 0.92) {
             header
+                // also when moving up from the seasons, rather than onto the overview or another action
+                .defaultFocus($actionFocused, true, priority: .userInitiated)
         } content: {
             seasonsSection
         }
-        .defaultFocus($actionFocused, true)
         .task {
             // pages pushed from the Top Shelf leave the focus on the hidden tab bar
             if !hasFocusedAction {
@@ -210,6 +211,8 @@ struct TVSeriesDetailView: View {
             TVEpisodeShelf(episodes: episodes, seriesMonitored: series.monitored) { episode in
                 releaseSearch = TVReleaseSearch(seasonId: episode.seasonNumber, episodeId: episode.id)
             }
+            // each season starts at its first episode
+            .id(season.id)
         }
     }
 
@@ -384,7 +387,8 @@ struct TVSeasonPicker: View {
         }
         .scrollClipDisabled()
         .focusSection()
-        .defaultFocus($focused, selection)
+        // entering the row from above or below lands on the selected season, any other would select it
+        .defaultFocus($focused, selection, priority: .userInitiated)
         .onChange(of: focused) {
             if let focused { selection = focused }
         }
