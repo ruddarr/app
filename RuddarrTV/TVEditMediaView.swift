@@ -3,7 +3,7 @@ import SwiftUI
 /// Full screen form to edit a movie of the library, with the same fields as `MovieForm` on iOS and macOS.
 struct TVEditMovieForm: View {
     @Binding var movie: Movie
-    @Binding var message: String?
+    @Binding var message: TVStatus?
 
     @Environment(AppSettings.self) private var settings
     @Environment(RadarrInstance.self) private var instance
@@ -15,7 +15,7 @@ struct TVEditMovieForm: View {
     @State private var isSaving = false
     @State private var error: String?
 
-    init(movie: Binding<Movie>, message: Binding<String?>) {
+    init(movie: Binding<Movie>, message: Binding<TVStatus?>) {
         self._movie = movie
         self._message = message
         self._draft = State(initialValue: movie.wrappedValue)
@@ -97,7 +97,7 @@ struct TVEditMovieForm: View {
             }
 
             movie = draft
-            message = String(localized: "Saved")
+            message = TVStatus(String(localized: "Saved"))
             dismiss()
         }
     }
@@ -106,7 +106,7 @@ struct TVEditMovieForm: View {
 /// Full screen form to edit a series of the library, with the same fields as `SeriesForm` on iOS and macOS.
 struct TVEditSeriesForm: View {
     @Binding var series: Series
-    @Binding var message: String?
+    @Binding var message: TVStatus?
 
     @Environment(AppSettings.self) private var settings
     @Environment(SonarrInstance.self) private var instance
@@ -118,7 +118,7 @@ struct TVEditSeriesForm: View {
     @State private var isSaving = false
     @State private var error: String?
 
-    init(series: Binding<Series>, message: Binding<String?>) {
+    init(series: Binding<Series>, message: Binding<TVStatus?>) {
         self._series = series
         self._message = message
         self._draft = State(initialValue: series.wrappedValue)
@@ -212,7 +212,7 @@ struct TVEditSeriesForm: View {
             }
 
             series = draft
-            message = String(localized: "Saved")
+            message = TVStatus(String(localized: "Saved"))
             dismiss()
         }
     }

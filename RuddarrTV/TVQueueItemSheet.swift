@@ -88,9 +88,8 @@ struct TVQueueItemSheet: View {
                 }
 
                 ForEach(message.messages, id: \.self) { line in
-                    Label(line, systemImage: "exclamationmark.triangle.fill")
+                    TVWarningLabel(text: line)
                         .font(.caption)
-                        .foregroundStyle(.orange)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

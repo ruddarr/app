@@ -133,9 +133,8 @@ private struct TVReleaseRow: View {
                     .lineLimit(1)
 
                 if let reason = release.rejections.first {
-                    Label(reason, systemImage: "exclamationmark.triangle.fill")
+                    TVWarningLabel(text: reason)
                         .font(.caption)
-                        .foregroundStyle(.orange)
                         .lineLimit(1)
                 }
             }

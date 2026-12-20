@@ -8,7 +8,7 @@ struct TVMovieView: View {
     @Environment(RadarrInstance.self) private var instance
     @Environment(\.dismiss) private var dismiss
 
-    @State private var message: String?
+    @State private var message: TVStatus?
     @State private var search = TVSearchTracker()
     @State private var presentingEdit = false
     @State private var presentingDelete = false
@@ -154,14 +154,12 @@ struct TVMovieView: View {
 
         guard await instance.movies.update(movie) else {
             movie.monitored.toggle()
-            message = instance.movies.error?.errorDescription
+            message = .error(instance.movies.error?.errorDescription)
             instance.movies.error = nil
             return
         }
 
-        message = movie.monitored
-            ? String(localized: "Monitored")
-            : String(localized: "Unmonitored")
+        message = TVStatus(movie.monitored ? String(localized: "Monitored") : String(localized: "Unmonitored"))
     }
 
     private func deleteMovie(exclude: Bool, deleteFiles: Bool) async {
@@ -170,7 +168,7 @@ struct TVMovieView: View {
 
         guard await instance.movies.delete(movie, addExclusion: exclude, deleteFiles: deleteFiles) else {
             presentingDelete = false
-            message = instance.movies.error?.errorDescription
+            message = .error(instance.movies.error?.errorDescription)
             instance.movies.error = nil
             return
         }
@@ -190,7 +188,7 @@ struct TVMovieView: View {
 
     private func dispatchSearch() async {
         guard await instance.movies.command(.search([movie.id])) else {
-            message = instance.movies.error?.errorDescription
+            message = .error(instance.movies.error?.errorDescription)
             instance.movies.error = nil
             return
         }

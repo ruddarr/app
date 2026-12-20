@@ -6,13 +6,13 @@ struct TVSeriesDetailView: View {
     @Environment(SonarrInstance.self) private var instance
     @Environment(\.dismiss) private var dismiss
 
-    @State private var message: String?
+    @State private var message: TVStatus?
     @State private var presentingEdit = false
     @State private var presentingDelete = false
     @State private var isActing = false
     @State private var actingSeasons: Set<Season.ID> = []
     @State private var isDeleting = false
-    @State private var seasonMessage: String?
+    @State private var seasonMessage: TVStatus?
     @State private var seasonNumber: Season.ID?
     @State private var releaseSearch: TVReleaseSearch?
     @State private var hasFocusedAction = false
@@ -153,7 +153,7 @@ struct TVSeriesDetailView: View {
                 systemImage: isMonitored(season) ? "bookmark.fill" : "bookmark.slash"
             )
 
-            TVStatusMessage(message: seasonMessage, isWorking: actingSeasons.contains(season.id))
+            TVStatusMessage(status: seasonMessage, isWorking: actingSeasons.contains(season.id))
                 .padding(.leading, 8)
 
             Spacer(minLength: 0)
@@ -281,14 +281,12 @@ struct TVSeriesDetailView: View {
 
         guard await instance.series.update(series) else {
             series.monitored.toggle()
-            message = instance.series.error?.errorDescription
+            message = .error(instance.series.error?.errorDescription)
             instance.series.error = nil
             return
         }
 
-        message = series.monitored
-            ? String(localized: "Monitored")
-            : String(localized: "Unmonitored")
+        message = TVStatus(series.monitored ? String(localized: "Monitored") : String(localized: "Unmonitored"))
     }
 
     // Sonarr only stores a season's monitoring on the series, which is pushed back whole
@@ -300,12 +298,12 @@ struct TVSeriesDetailView: View {
 
         guard await instance.series.push(series) else {
             series.seasons.revert(\.monitored, to: original, id: season.id)
-            showSeasonMessage(instance.series.error?.errorDescription, for: season)
+            showSeasonMessage(.error(instance.series.error?.errorDescription), for: season)
             instance.series.error = nil
             return
         }
 
-        showSeasonMessage(!original ? String(localized: "Monitored") : String(localized: "Unmonitored"), for: season)
+        showSeasonMessage(TVStatus(!original ? String(localized: "Monitored") : String(localized: "Unmonitored")), for: season)
 
         // monitoring a season changes the monitoring of its episodes too
         await instance.episodes.fetch(series)
@@ -313,17 +311,17 @@ struct TVSeriesDetailView: View {
 
     private func dispatchSeasonSearch(_ season: Season) async {
         guard await instance.series.command(.seasonSearch(series.id, season: season.id)) else {
-            showSeasonMessage(instance.series.error?.errorDescription, for: season)
+            showSeasonMessage(.error(instance.series.error?.errorDescription), for: season)
             instance.series.error = nil
             return
         }
 
-        showSeasonMessage(String(localized: "Season Search Queued"), for: season)
+        showSeasonMessage(TVStatus(String(localized: "Season Search Queued")), for: season)
     }
 
     // a late result of another season mustn't show under the selected one
-    private func showSeasonMessage(_ text: String?, for season: Season) {
-        if seasonNumber == season.id { seasonMessage = text }
+    private func showSeasonMessage(_ status: TVStatus?, for season: Season) {
+        if seasonNumber == season.id { seasonMessage = status }
     }
 
     private func deleteSeries(exclude: Bool, deleteFiles: Bool) async {
@@ -332,7 +330,7 @@ struct TVSeriesDetailView: View {
 
         guard await instance.series.delete(series, addExclusion: exclude, deleteFiles: deleteFiles) else {
             presentingDelete = false
-            message = instance.series.error?.errorDescription
+            message = .error(instance.series.error?.errorDescription)
             instance.series.error = nil
             return
         }
@@ -352,12 +350,12 @@ struct TVSeriesDetailView: View {
 
     private func dispatchSearch() async {
         guard await instance.series.command(.seriesSearch(series.id)) else {
-            message = instance.series.error?.errorDescription
+            message = .error(instance.series.error?.errorDescription)
             instance.series.error = nil
             return
         }
 
-        message = String(localized: "Monitored Search Queued")
+        message = TVStatus(String(localized: "Monitored Search Queued"))
     }
 }
 

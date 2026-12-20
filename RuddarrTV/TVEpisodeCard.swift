@@ -104,7 +104,7 @@ struct TVEpisodeSheet: View {
 
     @Environment(SonarrInstance.self) private var instance
 
-    @State private var message: String?
+    @State private var message: TVStatus?
     @State private var isActing = false
     @FocusState private var searchFocused: Bool
 
@@ -147,7 +147,7 @@ struct TVEpisodeSheet: View {
                     .fixedSize()
                     .foregroundStyle(TVControlLabelStyle())
 
-                    TVStatusMessage(message: message, isWorking: isActing)
+                    TVStatusMessage(status: message, isWorking: isActing)
                 }
                 .padding(.horizontal, 60)
                 .padding(.bottom, 60)
@@ -172,22 +172,20 @@ struct TVEpisodeSheet: View {
 
         guard await instance.episodes.monitor([episode.id], !original) else {
             instance.episodes.items.revert(\.monitored, to: original, id: episode.id)
-            message = instance.episodes.error?.errorDescription
+            message = .error(instance.episodes.error?.errorDescription)
             return
         }
 
-        message = !original
-            ? String(localized: "Monitored")
-            : String(localized: "Unmonitored")
+        message = TVStatus(!original ? String(localized: "Monitored") : String(localized: "Unmonitored"))
     }
 
     private func dispatchSearch(_ episode: Episode) async {
         guard await instance.series.command(.episodeSearch([episode.id])) else {
-            message = instance.series.error?.errorDescription
+            message = .error(instance.series.error?.errorDescription)
             instance.series.error = nil
             return
         }
 
-        message = String(localized: "Episode Search Queued")
+        message = TVStatus(String(localized: "Episode Search Queued"))
     }
 }
