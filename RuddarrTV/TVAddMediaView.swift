@@ -10,6 +10,7 @@ struct TVAddMovieView: View {
     @State private var presentingForm = false
     @State private var isAdding = false
     @State private var formError: String?
+    @State private var isLoadingMetadata = true
     @FocusState private var actionFocused: Bool
 
     @AppStorage("movieDefaults", store: dependencies.store) private var movieDefaults: MovieDefaults = .init()
@@ -54,6 +55,7 @@ struct TVAddMovieView: View {
                 if let model = await instance.fetchMetadata() {
                     settings.saveInstanceMetadata(model)
                 }
+                isLoadingMetadata = false
             }
         }
     }
@@ -77,6 +79,7 @@ struct TVAddMovieView: View {
         } fields: {
             fields
         }
+        .environment(\.tvIsLoadingMetadata, isLoadingMetadata)
         .onAppear(perform: selectDefaultValues)
         .onChange(of: instance.qualityProfiles.count + instance.rootFolders.count, selectAvailableValues)
     }
@@ -199,6 +202,7 @@ struct TVAddSeriesView: View {
     @State private var presentingForm = false
     @State private var isAdding = false
     @State private var formError: String?
+    @State private var isLoadingMetadata = true
     @FocusState private var actionFocused: Bool
 
     @AppStorage("seriesDefaults", store: dependencies.store) private var seriesDefaults: SeriesDefaults = .init()
@@ -244,6 +248,7 @@ struct TVAddSeriesView: View {
                 if let model = await instance.fetchMetadata() {
                     settings.saveInstanceMetadata(model)
                 }
+                isLoadingMetadata = false
             }
         }
     }
@@ -267,6 +272,7 @@ struct TVAddSeriesView: View {
         } fields: {
             fields
         }
+        .environment(\.tvIsLoadingMetadata, isLoadingMetadata)
         .onAppear(perform: selectDefaultValues)
         .onChange(of: instance.qualityProfiles.count + instance.rootFolders.count, selectAvailableValues)
     }

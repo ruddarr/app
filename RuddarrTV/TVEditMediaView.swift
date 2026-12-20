@@ -14,6 +14,7 @@ struct TVEditMovieForm: View {
     @State private var confirmingMove = false
     @State private var isSaving = false
     @State private var error: String?
+    @State private var isLoadingMetadata = true
 
     init(movie: Binding<Movie>, message: Binding<TVStatus?>) {
         self._movie = movie
@@ -64,6 +65,7 @@ struct TVEditMovieForm: View {
                 TVTagsMenu(selection: $draft.tags, tags: instance.tags)
             }
         }
+        .environment(\.tvIsLoadingMetadata, isLoadingMetadata)
         .alert("Move the movie files to \"\(draft.rootFolderPath ?? "")\"?", isPresented: $confirmingMove) {
             Button("Move Files", role: .destructive) { Task { await save(moveFiles: true) } }
             Button("No") { Task { await save() } }
@@ -77,6 +79,7 @@ struct TVEditMovieForm: View {
             if let model = await instance.fetchMetadata() {
                 settings.saveInstanceMetadata(model)
             }
+            isLoadingMetadata = false
         }
     }
 
@@ -117,6 +120,7 @@ struct TVEditSeriesForm: View {
     @State private var confirmingMove = false
     @State private var isSaving = false
     @State private var error: String?
+    @State private var isLoadingMetadata = true
 
     init(series: Binding<Series>, message: Binding<TVStatus?>) {
         self._series = series
@@ -143,6 +147,7 @@ struct TVEditSeriesForm: View {
         } fields: {
             fields
         }
+        .environment(\.tvIsLoadingMetadata, isLoadingMetadata)
         .alert("Move the series files to \"\(draft.rootFolderPath ?? "")\"?", isPresented: $confirmingMove) {
             Button("Move Files", role: .destructive) { Task { await save(moveFiles: true) } }
             Button("No") { Task { await save() } }
@@ -156,6 +161,7 @@ struct TVEditSeriesForm: View {
             if let model = await instance.fetchMetadata() {
                 settings.saveInstanceMetadata(model)
             }
+            isLoadingMetadata = false
         }
     }
 
@@ -233,14 +239,19 @@ struct TVDeleteMediaSheet: View {
                 .font(.title2.bold())
                 .lineLimit(2)
 
+            // the deletion is sent with the options of the press
             option("Add Exclusion", "Prevent from being readded to library by lists.", isOn: $exclude)
+                .disabled(isWorking)
             option("Delete Files", "Permanently erase the folder and its contents.", isOn: $deleteFiles)
+                .disabled(isWorking)
 
             Button(role: .destructive) {
                 if !isWorking { confirm(exclude, deleteFiles) }
             } label: {
                 if isWorking {
                     ProgressView()
+                        // the accent tint would vanish on the focused platter
+                        .tint(TVControlLabelStyle())
                         .frame(maxWidth: .infinity)
                 } else {
                     Label("Delete", systemImage: "trash")

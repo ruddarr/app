@@ -35,11 +35,13 @@ struct TVStatusMessage: View {
     var isWorking = false
     /// Marks the message as a failure, like the rejections of releases, where it can only be one.
     var isError = false
+    var lineLimit = 2
 
-    init(message: String?, isWorking: Bool = false, isError: Bool = false) {
+    init(message: String?, isWorking: Bool = false, isError: Bool = false, lineLimit: Int = 2) {
         self.message = message
         self.isWorking = isWorking
         self.isError = isError
+        self.lineLimit = lineLimit
     }
 
     init(status: TVStatus?, isWorking: Bool = false) {
@@ -49,7 +51,7 @@ struct TVStatusMessage: View {
     var body: some View {
         label
             .font(.callout)
-            .lineLimit(2)
+            .lineLimit(lineLimit)
             .opacity(message == nil || isWorking ? 0 : 1)
             .accessibilityHidden(message == nil || isWorking)
             .overlay(alignment: .leading) {

@@ -119,12 +119,16 @@ struct TVQueueItemSheet: View {
                 }
             }
             .foregroundStyle(TVControlLabelStyle())
+            // the removal is sent with the options of the press
+            .disabled(isWorking)
 
             Button(role: .destructive) {
                 Task { await remove() }
             } label: {
                 if isWorking {
                     ProgressView()
+                        // the accent tint would vanish on the focused platter
+                        .tint(TVControlLabelStyle())
                         .frame(maxWidth: .infinity)
                 } else {
                     Label("Remove Task", systemImage: "trash")
@@ -138,7 +142,8 @@ struct TVQueueItemSheet: View {
             // next to the button that failed, rather than below the messages
             TVStatusMessage(
                 message: error.map { $0.errorDescription ?? String(localized: "Something Went Wrong") },
-                isError: true
+                isError: true,
+                lineLimit: 3
             )
             .frame(maxWidth: .infinity, alignment: .leading)
         }

@@ -38,6 +38,8 @@ struct TVAddForm<Fields: View>: View {
             VStack(spacing: 24) {
                 fields
                     .foregroundStyle(TVControlLabelStyle())
+                    // the request is sent with the values of the press
+                    .disabled(isWorking)
 
                 // not disabled while working, the focus would leave the button
                 Button {
@@ -45,6 +47,8 @@ struct TVAddForm<Fields: View>: View {
                 } label: {
                     if isWorking {
                         ProgressView()
+                            // the accent tint would vanish on the focused platter
+                            .tint(TVControlLabelStyle())
                             .frame(maxWidth: .infinity)
                     } else {
                         Text(actionTitle)
@@ -83,6 +87,8 @@ struct TVFormPicker<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [(value: Value, label: String)]
 
+    @Environment(\.tvIsLoadingMetadata) private var isLoading
+
     var body: some View {
         Menu {
             Picker(title, selection: $selection) {
@@ -93,9 +99,18 @@ struct TVFormPicker<Value: Hashable>: View {
             .pickerStyle(.inline)
         } label: {
             // like `MovieForm` on iOS, missing profiles explain why the form can't be saved
-            LabeledContent(title, value: options.isEmpty ? String(localized: "Error") : options.first { $0.value == selection }?.label ?? "")
+            LabeledContent(title, value: options.isEmpty ? emptyLabel : options.first { $0.value == selection }?.label ?? "")
         }
     }
+
+    private var emptyLabel: String {
+        isLoading ? String(localized: "Loading...") : String(localized: "Error")
+    }
+}
+
+extension EnvironmentValues {
+    /// The profiles and folders of a form are still loading, empty pickers aren't an error yet.
+    @Entry var tvIsLoadingMetadata = false
 }
 
 /// Picks any number of tags from a menu, as tvOS has no multiple selection list.

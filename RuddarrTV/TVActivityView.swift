@@ -57,6 +57,14 @@ struct TVActivityView: View {
         } else {
             ScrollView {
                 LazyVStack(spacing: 32) {
+                    // the rows of the last successful fetch stay, they mustn't read as up to date
+                    if let lastError {
+                        TVWarningLabel(text: errorLabel(lastError))
+                            .font(.callout)
+                            .lineLimit(2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
                     ForEach(items, id: \.rowId) { item in
                         Button {
                             selection = item
@@ -75,7 +83,17 @@ struct TVActivityView: View {
 
     private func fetched() {
         hasFetched = true
-        lastError = queue.error
+
+        // announced once per failure, the next polls fail alike
+        if let error = queue.error, lastError == nil, !items.isEmpty {
+            AccessibilityNotification.Announcement(errorLabel(error)).post()
+        }
+
+        withAnimation { lastError = queue.error }
+    }
+
+    private func errorLabel(_ error: API.Error) -> String {
+        error.errorDescription ?? String(localized: "Something Went Wrong")
     }
 
     private var items: [QueueItem] {
