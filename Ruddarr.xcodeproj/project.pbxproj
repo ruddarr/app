@@ -490,7 +490,7 @@
 			name = RuddarrTVTopShelf;
 			productName = RuddarrTVTopShelf;
 			productReference = BBTV00000000000000000020 /* RuddarrTVTopShelf.appex */;
-			productType = "com.apple.product-type.tv-app-extension";
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
