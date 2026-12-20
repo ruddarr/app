@@ -170,10 +170,13 @@ struct TVMovieReleasesView: View {
 
     @Environment(RadarrInstance.self) private var instance
 
+    // the releases of the previous search stay in the store until this one starts
+    @State private var hasStarted = false
+
     var body: some View {
         TVReleasesList(
             title: movie.title,
-            isSearching: instance.releases.isSearching,
+            isSearching: !hasStarted || instance.releases.isSearching,
             error: instance.releases.error,
             // same order as the default sort on iOS and macOS: Radarr's own ranking
             items: MovieReleaseSort().filterAndSortItems(instance.releases.items, movie).map(\.tvItem),
@@ -196,6 +199,7 @@ struct TVMovieReleasesView: View {
         )
         .navigationTitle(movie.title)
         .task {
+            hasStarted = true
             await instance.releases.search(movie)
         }
     }
@@ -208,10 +212,13 @@ struct TVSeriesReleasesView: View {
 
     @Environment(SonarrInstance.self) private var instance
 
+    // the releases of the previous search stay in the store until this one starts
+    @State private var hasStarted = false
+
     var body: some View {
         TVReleasesList(
             title: series.title,
-            isSearching: instance.releases.isSearching,
+            isSearching: !hasStarted || instance.releases.isSearching,
             error: instance.releases.error,
             // same order as the default sort on iOS and macOS: Sonarr's own ranking
             items: SeriesReleaseSort().filterAndSortItems(instance.releases.items, series).map(\.tvItem),
@@ -236,6 +243,7 @@ struct TVSeriesReleasesView: View {
         )
         .navigationTitle(series.title)
         .task {
+            hasStarted = true
             await instance.releases.search(series, seasonId, episodeId)
         }
     }

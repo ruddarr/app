@@ -3,6 +3,8 @@ import SwiftUI
 extension FocusedValues {
     // set while the focus is inside a detail page header
     @Entry var tvDetailHeaderFocused: Bool?
+    // set while the focus is inside the content below a detail page header
+    @Entry var tvDetailContentFocused: Bool?
 }
 
 /// Detail page scaffold: a full-bleed backdrop, a hero header filling the first screen and optional content below it.
@@ -15,6 +17,7 @@ struct TVDetailPage<Header: View, Content: View>: View {
     @State private var position = ScrollPosition(edge: .top)
     @State private var scrollOffset: CGFloat = 0
     @FocusedValue(\.tvDetailHeaderFocused) private var headerFocused
+    @FocusedValue(\.tvDetailContentFocused) private var contentFocused
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -28,6 +31,7 @@ struct TVDetailPage<Header: View, Content: View>: View {
                     }
 
                 content
+                    .focusedValue(\.tvDetailContentFocused, true)
             }
             .padding(.horizontal, TVLayout.horizontalMargin)
         }
@@ -48,6 +52,12 @@ struct TVDetailPage<Header: View, Content: View>: View {
             // keep the title visible when the focus moves back up into the header
             if headerFocused == true {
                 withAnimation(reduceMotion ? nil : .smooth) { position.scrollTo(edge: .top) }
+            }
+        }
+        .onChange(of: contentFocused) {
+            // the content below fits on screen: it scrolls in once, rather than a step for each of its rows
+            if contentFocused == true {
+                withAnimation(reduceMotion ? nil : .smooth) { position.scrollTo(edge: .bottom) }
             }
         }
         .toolbar(.hidden, for: .tabBar)

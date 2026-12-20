@@ -73,6 +73,8 @@ private struct TVRouteDestinations: ViewModifier {
         case .movieReleases(let id, _):
             if let movie: Movie = radarrInstance.movies.byId(id) {
                 TVMovieReleasesView(movie: movie)
+            } else {
+                TVStalePage()
             }
         }
     }

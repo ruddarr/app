@@ -130,8 +130,9 @@ struct TVSeriesDetailView: View {
             }
             .padding(.bottom, 40)
             .onChange(of: seasonNumber) { seasonMessage = nil }
-            .onAppear {
-                if seasonNumber == nil {
+            // the latest season, also when a refresh removed the selected one
+            .onChange(of: seasons.map(\.id), initial: true) { _, ids in
+                if seasonNumber.map(ids.contains) != true {
                     seasonNumber = seasons.last { $0.seasonNumber != 0 }?.id ?? seasons.first?.id
                 }
             }
@@ -144,21 +145,8 @@ struct TVSeriesDetailView: View {
     }
 
     private func seasonBar(_ season: Season) -> some View {
+        // the buttons on the left, in line with the season pills and the episodes, as focus moves straight down
         HStack(spacing: 16) {
-            if let progress = season.progressLabel {
-                TVTag(label: progress, systemImage: "square.stack")
-            }
-
-            TVTag(
-                label: isMonitored(season) ? String(localized: "Monitored") : String(localized: "Unmonitored"),
-                systemImage: isMonitored(season) ? "bookmark.fill" : "bookmark.slash"
-            )
-
-            TVStatusMessage(status: seasonMessage, isWorking: actingSeasons.contains(season.id))
-                .padding(.leading, 8)
-
-            Spacer(minLength: 0)
-
             Group {
                 Button {
                     Task { await perform(in: season) { await dispatchSeasonSearch(season) } }
@@ -185,6 +173,22 @@ struct TVSeriesDetailView: View {
             }
             .fixedSize()
             .foregroundStyle(TVControlLabelStyle())
+
+            if let progress = season.progressLabel {
+                TVTag(label: progress, systemImage: "square.stack")
+                    .padding(.leading, 16)
+            }
+
+            TVTag(
+                label: isMonitored(season) ? String(localized: "Monitored") : String(localized: "Unmonitored"),
+                systemImage: isMonitored(season) ? "bookmark.fill" : "bookmark.slash"
+            )
+            .padding(.leading, season.progressLabel == nil ? 16 : 0)
+
+            TVStatusMessage(status: seasonMessage, isWorking: actingSeasons.contains(season.id))
+                .padding(.leading, 8)
+
+            Spacer(minLength: 0)
         }
         .focusSection()
     }
