@@ -57,7 +57,7 @@ struct TVAddForm<Fields: View>: View {
                 .disabled(disabled)
                 .padding(.top, 24)
 
-                TVStatusMessage(message: message)
+                TVStatusMessage(message: message, isError: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(width: 1_000)

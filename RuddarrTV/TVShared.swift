@@ -190,22 +190,39 @@ struct TVStatusMessage: View {
     let message: String?
     /// Shows a spinner while an action waits or runs, so the press visibly registered.
     var isWorking = false
+    /// Marks the message as a failure, like the rejections of releases, where it can only be one.
+    var isError = false
 
     var body: some View {
-        Text(message ?? " ")
+        label
             .font(.callout)
-            .foregroundStyle(.secondary)
             .lineLimit(2)
             .opacity(message == nil || isWorking ? 0 : 1)
+            .accessibilityHidden(message == nil || isWorking)
             .overlay(alignment: .leading) {
                 if isWorking {
                     ProgressView()
+                        .tint(.primary)
+                        .accessibilityLabel(Text("Loading..."))
                 }
             }
             .animation(.default, value: message)
+            .animation(.default, value: isWorking)
             .onChange(of: message) {
                 if let message { AccessibilityNotification.Announcement(message).post() }
             }
+    }
+
+    @ViewBuilder
+    private var label: some View {
+        if isError, let message {
+            Label(message, systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+        } else {
+            // the result of a press, it must read at a distance over artwork too
+            Text(message ?? " ")
+                .foregroundStyle(.primary)
+        }
     }
 }
 

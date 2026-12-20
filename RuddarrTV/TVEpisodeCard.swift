@@ -15,7 +15,7 @@ struct TVEpisodeShelf: View {
                     Button {
                         selection = episode
                     } label: {
-                        TVEpisodeCard(episode: episode)
+                        TVEpisodeCard(episode: episode, seriesMonitored: seriesMonitored)
                     }
                     .buttonStyle(.card)
                     .tvDebugFocus("episode", if: episode.id == episodes.first?.id)
@@ -41,6 +41,8 @@ struct TVEpisodeShelf: View {
 
 struct TVEpisodeCard: View {
     let episode: Episode
+    /// Episodes of an unmonitored series read as unmonitored, like in its sheet.
+    var seriesMonitored = true
 
     static let size = CGSize(width: 540, height: 300)
 
@@ -88,7 +90,7 @@ struct TVEpisodeCard: View {
 
     private var status: (icon: String, tint: Color, label: String) {
         if episode.isDownloaded { return ("checkmark.circle.fill", .green, episode.stateLabel) }
-        if !episode.monitored { return ("bookmark.slash", .secondary, String(localized: "Unmonitored")) }
+        if !seriesMonitored || !episode.monitored { return ("bookmark.slash", .secondary, String(localized: "Unmonitored")) }
         if episode.isMissing { return ("exclamationmark.circle.fill", .orange, episode.stateLabel) }
         return ("clock", .secondary, episode.stateLabel)
     }

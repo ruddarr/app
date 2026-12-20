@@ -86,9 +86,9 @@ struct TVEditMovieForm: View {
 
     // waits for the background refreshes of the page, which would otherwise make the button flicker
     private func save(moveFiles: Bool = false) async {
-        await tvPerform($isSaving, after: instance.movies.isWorking) {
-            error = nil
+        error = nil
 
+        await tvPerform($isSaving, after: instance.movies.isWorking) {
             // the form stays open on failure, the changes made with the remote aren't lost
             guard await instance.movies.update(draft, moveFiles: moveFiles) else {
                 error = instance.movies.error?.errorDescription
@@ -201,9 +201,9 @@ struct TVEditSeriesForm: View {
 
     // waits for the background refreshes of the page, which would otherwise make the button flicker
     private func save(moveFiles: Bool = false) async {
-        await tvPerform($isSaving, after: instance.series.isWorking) {
-            error = nil
+        error = nil
 
+        await tvPerform($isSaving, after: instance.series.isWorking) {
             // the form stays open on failure, the changes made with the remote aren't lost
             guard await instance.series.update(draft, moveFiles: moveFiles) else {
                 error = instance.series.error?.errorDescription

@@ -37,6 +37,7 @@ struct TVAddMovieView: View {
                     TVMovieRatings(movie: movie)
                 } actions: {
                     Button {
+                        formError = nil
                         presentingForm = true
                     } label: {
                         Label("Add Movie", systemImage: "plus")
@@ -69,7 +70,10 @@ struct TVAddMovieView: View {
             message: formError
         ) {
             // waits for the requests in flight rather than dropping the press
-            Task { await tvPerform($isAdding, after: instance.movies.isWorking) { await addMovie() } }
+            Task {
+                formError = nil
+                await tvPerform($isAdding, after: instance.movies.isWorking) { await addMovie() }
+            }
         } fields: {
             fields
         }
@@ -165,8 +169,6 @@ struct TVAddMovieView: View {
     private func addMovie() async {
         movieDefaults = .init(from: movie)
 
-        formError = nil
-
         // the form stays open on failure, with the error under its button
         guard await instance.movies.add(movie) else {
             formError = instance.movies.error?.errorDescription
@@ -225,6 +227,7 @@ struct TVAddSeriesView: View {
                     }
                 } actions: {
                     Button {
+                        formError = nil
                         presentingForm = true
                     } label: {
                         Label("Add Series", systemImage: "plus")
@@ -257,7 +260,10 @@ struct TVAddSeriesView: View {
             message: formError
         ) {
             // waits for the requests in flight rather than dropping the press
-            Task { await tvPerform($isAdding, after: instance.series.isWorking) { await addSeries() } }
+            Task {
+                formError = nil
+                await tvPerform($isAdding, after: instance.series.isWorking) { await addSeries() }
+            }
         } fields: {
             fields
         }
@@ -355,8 +361,6 @@ struct TVAddSeriesView: View {
 
     private func addSeries() async {
         seriesDefaults = .init(from: series)
-
-        formError = nil
 
         // the form stays open on failure, with the error under its button
         guard await instance.series.add(series) else {

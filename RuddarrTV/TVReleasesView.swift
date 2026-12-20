@@ -20,7 +20,8 @@ struct TVReleasesList: View {
     let isSearching: Bool
     let error: API.Error?
     let items: [TVReleaseItem]
-    let isWorking: Bool
+    /// Read live while a grab waits for the requests in flight.
+    let isWorking: () -> Bool
     /// Grabs a release, forcing its match when asked, and returns an error message on failure.
     let grab: (TVReleaseItem, _ force: Bool) async -> String?
 
@@ -39,7 +40,7 @@ struct TVReleasesList: View {
                 presenting: selection
             ) { release in
                 Button("Grab Release") {
-                    Task { await tvPerform($isGrabbing, after: isWorking) { await grab(release) } }
+                    Task { await tvPerform($isGrabbing, after: isWorking()) { await grab(release) } }
                 }
 
                 Button("Cancel", role: .cancel) { }
@@ -51,7 +52,12 @@ struct TVReleasesList: View {
                 }
             }
             .overlay {
-                if isGrabbing { ProgressView() }
+                // backed like a system HUD, to stand out over the rows
+                if isGrabbing {
+                    ProgressView()
+                        .padding(40)
+                        .background(.regularMaterial, in: .rect(cornerRadius: 24))
+                }
             }
             // an alert, as the list header holding a message may have scrolled away
             .alert(
@@ -163,22 +169,23 @@ struct TVMovieReleasesView: View {
             error: instance.releases.error,
             // same order as the default sort on iOS and macOS: Radarr's own ranking
             items: MovieReleaseSort().filterAndSortItems(instance.releases.items, movie).map(\.tvItem),
-            isWorking: instance.movies.isWorking
-        ) { release, force in
-            guard let item = instance.releases.items.first(where: { $0.guid == release.id }) else { return nil }
+            isWorking: { instance.movies.isWorking },
+            grab: { release, force in
+                guard let item = instance.releases.items.first(where: { $0.guid == release.id }) else { return nil }
 
-            guard await instance.movies.download(
-                guid: item.guid,
-                indexerId: item.indexerId,
-                movieId: force ? movie.id : nil
-            ) else {
-                defer { instance.movies.error = nil }
-                return instance.movies.error?.errorDescription
+                guard await instance.movies.download(
+                    guid: item.guid,
+                    indexerId: item.indexerId,
+                    movieId: force ? movie.id : nil
+                ) else {
+                    defer { instance.movies.error = nil }
+                    return instance.movies.error?.errorDescription
+                }
+
+                Telemetry.record(.movieDownloaded)
+                return nil
             }
-
-            Telemetry.record(.movieDownloaded)
-            return nil
-        }
+        )
         .navigationTitle(movie.title)
         .task {
             await instance.releases.search(movie)
@@ -200,24 +207,25 @@ struct TVSeriesReleasesView: View {
             error: instance.releases.error,
             // same order as the default sort on iOS and macOS: Sonarr's own ranking
             items: SeriesReleaseSort().filterAndSortItems(instance.releases.items, series).map(\.tvItem),
-            isWorking: instance.series.isWorking
-        ) { release, force in
-            guard let item = instance.releases.items.first(where: { $0.guid == release.id }) else { return nil }
+            isWorking: { instance.series.isWorking },
+            grab: { release, force in
+                guard let item = instance.releases.items.first(where: { $0.guid == release.id }) else { return nil }
 
-            guard await instance.series.download(
-                guid: item.guid,
-                indexerId: item.indexerId,
-                seriesId: force ? series.id : nil,
-                seasonId: force ? seasonId : nil,
-                episodeId: force ? episodeId : nil
-            ) else {
-                defer { instance.series.error = nil }
-                return instance.series.error?.errorDescription
+                guard await instance.series.download(
+                    guid: item.guid,
+                    indexerId: item.indexerId,
+                    seriesId: force ? series.id : nil,
+                    seasonId: force ? seasonId : nil,
+                    episodeId: force ? episodeId : nil
+                ) else {
+                    defer { instance.series.error = nil }
+                    return instance.series.error?.errorDescription
+                }
+
+                Telemetry.record(item.fullSeason ? .seasonDownloaded : .episodeDownloaded)
+                return nil
             }
-
-            Telemetry.record(item.fullSeason ? .seasonDownloaded : .episodeDownloaded)
-            return nil
-        }
+        )
         .navigationTitle(series.title)
         .task {
             await instance.releases.search(series, seasonId, episodeId)

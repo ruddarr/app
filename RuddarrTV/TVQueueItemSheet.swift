@@ -137,16 +137,11 @@ struct TVQueueItemSheet: View {
             .padding(.top, 16)
 
             // next to the button that failed, rather than below the messages
-            if let error {
-                Text(error.errorDescription ?? String(localized: "Something Went Wrong"))
-                    .font(.callout)
-                    .foregroundStyle(.red)
-                    .lineLimit(3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .onChange(of: error?.errorDescription) { _, text in
-            if let text { AccessibilityNotification.Announcement(text).post() }
+            TVStatusMessage(
+                message: error.map { $0.errorDescription ?? String(localized: "Something Went Wrong") },
+                isError: true
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

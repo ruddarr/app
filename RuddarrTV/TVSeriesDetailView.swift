@@ -10,7 +10,7 @@ struct TVSeriesDetailView: View {
     @State private var presentingEdit = false
     @State private var presentingDelete = false
     @State private var isActing = false
-    @State private var isSeasonActing = false
+    @State private var actingSeasons: Set<Season.ID> = []
     @State private var isDeleting = false
     @State private var seasonMessage: String?
     @State private var seasonNumber: Season.ID?
@@ -153,14 +153,14 @@ struct TVSeriesDetailView: View {
                 systemImage: isMonitored(season) ? "bookmark.fill" : "bookmark.slash"
             )
 
-            TVStatusMessage(message: seasonMessage, isWorking: isSeasonActing)
+            TVStatusMessage(message: seasonMessage, isWorking: actingSeasons.contains(season.id))
                 .padding(.leading, 8)
 
             Spacer(minLength: 0)
 
             Group {
                 Button {
-                    Task { await performInSeason { await dispatchSeasonSearch(season) } }
+                    Task { await perform(in: season) { await dispatchSeasonSearch(season) } }
                 } label: {
                     Label("Search Season", systemImage: "magnifyingglass")
                 }
@@ -172,7 +172,7 @@ struct TVSeriesDetailView: View {
                 }
 
                 Button {
-                    Task { await performInSeason { await toggleMonitor(season) } }
+                    Task { await perform(in: season) { await toggleMonitor(season) } }
                 } label: {
                     Label(
                         isMonitored(season) ? "Unmonitor Season" : "Monitor Season",
@@ -264,9 +264,16 @@ struct TVSeriesDetailView: View {
         await tvPerform($isActing, after: instance.series.isWorking, action)
     }
 
-    private func performInSeason(_ action: () async -> Void) async {
+    // tracked per season, so switching season neither shows nor blocks another season's action
+    private func perform(in season: Season, _ action: () async -> Void) async {
         seasonMessage = nil
-        await tvPerform($isSeasonActing, after: instance.series.isWorking, action)
+
+        let isActing = Binding(
+            get: { actingSeasons.contains(season.id) },
+            set: { if $0 { actingSeasons.insert(season.id) } else { actingSeasons.remove(season.id) } }
+        )
+
+        await tvPerform(isActing, after: instance.series.isWorking, action)
     }
 
     private func toggleMonitor() async {

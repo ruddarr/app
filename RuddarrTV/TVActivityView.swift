@@ -6,6 +6,8 @@ struct TVActivityView: View {
     @State private var path: [TVRoute] = []
     @State private var selection: QueueItem?
     @State private var hasFetched = false
+    // each poll clears the error until it ends, an unreachable instance mustn't read as an empty queue
+    @State private var lastError: API.Error?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -32,16 +34,16 @@ struct TVActivityView: View {
             // `Queue` polls every 5 seconds, fetch right away when the tab opens
             await queue.fetchTasks()
             // the fetch is skipped while a poll runs, which ends it
-            if !queue.isLoading { hasFetched = true }
+            if !queue.isLoading { fetched() }
         }
         .onChange(of: queue.isLoading) { _, isLoading in
-            if !isLoading { hasFetched = true }
+            if !isLoading { fetched() }
         }
     }
 
     @ViewBuilder
     private var content: some View {
-        if items.isEmpty, let error = queue.error {
+        if items.isEmpty, let error = queue.error ?? lastError {
             TVErrorView(error: error)
         } else if items.isEmpty, queue.isLoading, !hasFetched {
             // only for the first fetch, the polling would flash it over the empty state
@@ -69,6 +71,11 @@ struct TVActivityView: View {
                 .padding(.vertical, 40)
             }
         }
+    }
+
+    private func fetched() {
+        hasFetched = true
+        lastError = queue.error
     }
 
     private var items: [QueueItem] {
