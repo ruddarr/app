@@ -71,6 +71,7 @@ struct TVDetailHeader<Tags: View, Actions: View>: View {
     let information: [TVInformationItem]
     /// Result of the last action, shown below the actions.
     var message: String?
+    var isWorking = false
     @ViewBuilder let tags: Tags
     @ViewBuilder let actions: Actions
 
@@ -109,7 +110,7 @@ struct TVDetailHeader<Tags: View, Actions: View>: View {
                     }
                     .foregroundStyle(TVControlLabelStyle())
 
-                    TVStatusMessage(message: message)
+                    TVStatusMessage(message: message, isWorking: isWorking)
                 }
                 .padding(.top, 12)
             }

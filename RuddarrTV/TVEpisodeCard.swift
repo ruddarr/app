@@ -135,8 +135,9 @@ struct TVEpisodeSheet: View {
                             Task { await perform { await toggleMonitor(episode) } }
                         } label: {
                             Label(
-                                episode.monitored ? "Unmonitor" : "Monitor",
-                                systemImage: episode.monitored ? "bookmark.fill" : "bookmark"
+                                // like seasons, episodes of an unmonitored series read as unmonitored
+                                seriesMonitored && episode.monitored ? "Unmonitor" : "Monitor",
+                                systemImage: seriesMonitored && episode.monitored ? "bookmark.fill" : "bookmark"
                             )
                         }
                         .disabled(!seriesMonitored)
@@ -144,7 +145,7 @@ struct TVEpisodeSheet: View {
                     .fixedSize()
                     .foregroundStyle(TVControlLabelStyle())
 
-                    TVStatusMessage(message: message)
+                    TVStatusMessage(message: message, isWorking: isActing)
                 }
                 .padding(.horizontal, 60)
                 .padding(.bottom, 60)
@@ -156,6 +157,8 @@ struct TVEpisodeSheet: View {
 
     // waits for the background refreshes of the page, a press is never dropped
     private func perform(_ action: () async -> Void) async {
+        // cleared, so a repeated action shows and announces its result again
+        message = nil
         await tvPerform($isActing, after: instance.series.isWorking, action)
     }
 

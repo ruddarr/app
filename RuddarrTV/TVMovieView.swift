@@ -25,7 +25,8 @@ struct TVMovieView: View {
                 certification: movie.certification.flatMap { $0.isEmpty || $0 == "0" ? nil : $0 },
                 overview: movie.overview,
                 information: information,
-                message: message
+                message: message,
+                isWorking: isActing
             ) {
                 if let download {
                     TVDownloadTag(item: download)
@@ -143,6 +144,8 @@ struct TVMovieView: View {
 
     // waits for the background refreshes of the page, a press is never dropped
     private func perform(_ action: () async -> Void) async {
+        // cleared, so a repeated action shows and announces its result again
+        message = nil
         await tvPerform($isActing, after: instance.movies.isWorking, action)
     }
 

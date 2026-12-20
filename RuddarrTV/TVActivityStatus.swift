@@ -40,6 +40,8 @@ final class TVSearchTracker {
     func start() {
         startedAt = .now
         state = .searching
+        // the tag is the only feedback, VoiceOver users hear it too
+        AccessibilityNotification.Announcement(State.searching.label).post()
     }
 
     func follow(isDone: () -> Bool, refresh: () async -> Void) async {
@@ -58,6 +60,7 @@ final class TVSearchTracker {
 
             if Date.now.timeIntervalSince(startedAt) > timeout {
                 state = .nothingFound
+                AccessibilityNotification.Announcement(State.nothingFound.label).post()
                 return
             }
         }
@@ -77,7 +80,7 @@ struct TVDownloadTag: View {
 
         // the precise state, like "Import Pending", rather than its group
         guard status == .downloading else {
-            return item.statusLabel
+            return item.tvStatusLabel
         }
 
         return [status.label, item.progressLabel, item.remainingLabel]
@@ -100,6 +103,19 @@ struct TVDownloadTag: View {
         case .importBlocked, .failed: .red
         case .warning, .paused: .orange
         default: .blue
+        }
+    }
+}
+
+extension QueueItem {
+    /// `statusLabel`, except for completed downloads that failed or were ignored, which it reads as downloading.
+    var tvStatusLabel: String {
+        guard status == "completed" else { return statusLabel }
+
+        return switch trackedDownloadState {
+        case .failed: String(localized: "Failed", comment: "(Short) State of task in queue")
+        case .ignored: String(localized: "Ignored", comment: "(Short) Title of history event")
+        default: statusLabel
         }
     }
 }

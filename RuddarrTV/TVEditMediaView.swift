@@ -13,6 +13,7 @@ struct TVEditMovieForm: View {
     @State private var draft: Movie
     @State private var confirmingMove = false
     @State private var isSaving = false
+    @State private var error: String?
 
     init(movie: Binding<Movie>, message: Binding<String?>) {
         self._movie = movie
@@ -28,7 +29,8 @@ struct TVEditMovieForm: View {
             backdrop: movie.remoteFanart,
             actionTitle: String(localized: "Save"),
             isWorking: isSaving,
-            disabled: false
+            disabled: false,
+            message: error
         ) {
             if hasRootFolderChanged {
                 confirmingMove = true
@@ -85,10 +87,12 @@ struct TVEditMovieForm: View {
     // waits for the background refreshes of the page, which would otherwise make the button flicker
     private func save(moveFiles: Bool = false) async {
         await tvPerform($isSaving, after: instance.movies.isWorking) {
+            error = nil
+
+            // the form stays open on failure, the changes made with the remote aren't lost
             guard await instance.movies.update(draft, moveFiles: moveFiles) else {
-                message = instance.movies.error?.errorDescription
+                error = instance.movies.error?.errorDescription
                 instance.movies.error = nil
-                dismiss()
                 return
             }
 
@@ -112,6 +116,7 @@ struct TVEditSeriesForm: View {
     @State private var draft: Series
     @State private var confirmingMove = false
     @State private var isSaving = false
+    @State private var error: String?
 
     init(series: Binding<Series>, message: Binding<String?>) {
         self._series = series
@@ -127,7 +132,8 @@ struct TVEditSeriesForm: View {
             backdrop: series.remoteFanart,
             actionTitle: String(localized: "Save"),
             isWorking: isSaving,
-            disabled: false
+            disabled: false,
+            message: error
         ) {
             if hasRootFolderChanged {
                 confirmingMove = true
@@ -196,10 +202,12 @@ struct TVEditSeriesForm: View {
     // waits for the background refreshes of the page, which would otherwise make the button flicker
     private func save(moveFiles: Bool = false) async {
         await tvPerform($isSaving, after: instance.series.isWorking) {
+            error = nil
+
+            // the form stays open on failure, the changes made with the remote aren't lost
             guard await instance.series.update(draft, moveFiles: moveFiles) else {
-                message = instance.series.error?.errorDescription
+                error = instance.series.error?.errorDescription
                 instance.series.error = nil
-                dismiss()
                 return
             }
 

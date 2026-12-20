@@ -8,7 +8,8 @@ struct TVAddMovieView: View {
     @Environment(RadarrInstance.self) private var instance
 
     @State private var presentingForm = false
-    @State private var message: String?
+    @State private var isAdding = false
+    @State private var formError: String?
     @FocusState private var actionFocused: Bool
 
     @AppStorage("movieDefaults", store: dependencies.store) private var movieDefaults: MovieDefaults = .init()
@@ -31,8 +32,7 @@ struct TVAddMovieView: View {
                         TVInformationItem(String(localized: "Studio"), movie.studio),
                         TVInformationItem(String(localized: "In Cinemas"), movie.inCinemas?.formatted(date: .abbreviated, time: .omitted)),
                         TVInformationItem(String(localized: "Digital Release"), movie.digitalRelease?.formatted(date: .abbreviated, time: .omitted)),
-                    ],
-                    message: message
+                    ]
                 ) {
                     TVMovieRatings(movie: movie)
                 } actions: {
@@ -64,10 +64,12 @@ struct TVAddMovieView: View {
             poster: movie.remotePoster,
             backdrop: movie.remoteFanart,
             actionTitle: String(localized: "Add Movie"),
-            isWorking: instance.movies.isWorking,
-            disabled: instance.qualityProfiles.isEmpty || instance.rootFolders.isEmpty
+            isWorking: isAdding,
+            disabled: instance.qualityProfiles.isEmpty || instance.rootFolders.isEmpty,
+            message: formError
         ) {
-            Task { await addMovie() }
+            // waits for the requests in flight rather than dropping the press
+            Task { await tvPerform($isAdding, after: instance.movies.isWorking) { await addMovie() } }
         } fields: {
             fields
         }
@@ -163,9 +165,11 @@ struct TVAddMovieView: View {
     private func addMovie() async {
         movieDefaults = .init(from: movie)
 
+        formError = nil
+
+        // the form stays open on failure, with the error under its button
         guard await instance.movies.add(movie) else {
-            presentingForm = false
-            message = instance.movies.error?.errorDescription
+            formError = instance.movies.error?.errorDescription
             instance.movies.error = nil
             return
         }
@@ -191,7 +195,8 @@ struct TVAddSeriesView: View {
     @Environment(SonarrInstance.self) private var instance
 
     @State private var presentingForm = false
-    @State private var message: String?
+    @State private var isAdding = false
+    @State private var formError: String?
     @FocusState private var actionFocused: Bool
 
     @AppStorage("seriesDefaults", store: dependencies.store) private var seriesDefaults: SeriesDefaults = .init()
@@ -210,10 +215,14 @@ struct TVAddSeriesView: View {
                     information: [
                         TVInformationItem(String(localized: "Network"), series.network),
                         TVInformationItem(String(localized: "Seasons"), series.seasonCount.formatted()),
-                    ],
-                    message: message
+                    ]
                 ) {
-                    EmptyView()
+                    // like the series page, and the movie page with its ratings
+                    if let rating = series.ratings, rating.votes > 0, rating.value > 0 {
+                        Label(rating.value.formatted(.number.precision(.fractionLength(1))), systemImage: "star.fill")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
                 } actions: {
                     Button {
                         presentingForm = true
@@ -243,10 +252,12 @@ struct TVAddSeriesView: View {
             poster: series.remotePoster,
             backdrop: series.remoteFanart,
             actionTitle: String(localized: "Add Series"),
-            isWorking: instance.series.isWorking,
-            disabled: instance.qualityProfiles.isEmpty || instance.rootFolders.isEmpty
+            isWorking: isAdding,
+            disabled: instance.qualityProfiles.isEmpty || instance.rootFolders.isEmpty,
+            message: formError
         ) {
-            Task { await addSeries() }
+            // waits for the requests in flight rather than dropping the press
+            Task { await tvPerform($isAdding, after: instance.series.isWorking) { await addSeries() } }
         } fields: {
             fields
         }
@@ -345,9 +356,11 @@ struct TVAddSeriesView: View {
     private func addSeries() async {
         seriesDefaults = .init(from: series)
 
+        formError = nil
+
+        // the form stays open on failure, with the error under its button
         guard await instance.series.add(series) else {
-            presentingForm = false
-            message = instance.series.error?.errorDescription
+            formError = instance.series.error?.errorDescription
             instance.series.error = nil
             return
         }

@@ -28,6 +28,7 @@ struct TVReleasesList: View {
 
     @State private var selection: TVReleaseItem?
     @State private var message: String?
+    @State private var isGrabbing = false
 
     var body: some View {
         content
@@ -38,7 +39,7 @@ struct TVReleasesList: View {
                 presenting: selection
             ) { release in
                 Button("Grab Release") {
-                    Task { await grab(release) }
+                    Task { await tvPerform($isGrabbing, after: isWorking) { await grab(release) } }
                 }
 
                 Button("Cancel", role: .cancel) { }
@@ -49,6 +50,14 @@ struct TVReleasesList: View {
                     Text(release.rejections.joined(separator: "\n"))
                 }
             }
+            .overlay {
+                if isGrabbing { ProgressView() }
+            }
+            // an alert, as the list header holding a message may have scrolled away
+            .alert(
+                Text(verbatim: message ?? ""),
+                isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })
+            ) { }
     }
 
     @ViewBuilder
@@ -74,7 +83,7 @@ struct TVReleasesList: View {
                     ForEach(items) { release in
                         // not disabled while grabbing, the focus would leave the row
                         Button {
-                            if !isWorking { selection = release }
+                            if !isGrabbing { selection = release }
                         } label: {
                             TVReleaseRow(release: release)
                         }
@@ -84,8 +93,6 @@ struct TVReleasesList: View {
                         Text("Releases")
                         Text(items.count.formatted())
                             .foregroundStyle(.secondary)
-                        Spacer()
-                        TVStatusMessage(message: message)
                     }
                 }
             }

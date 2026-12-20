@@ -10,6 +10,7 @@ struct TVSeriesDetailView: View {
     @State private var presentingEdit = false
     @State private var presentingDelete = false
     @State private var isActing = false
+    @State private var isSeasonActing = false
     @State private var isDeleting = false
     @State private var seasonMessage: String?
     @State private var seasonNumber: Season.ID?
@@ -69,7 +70,8 @@ struct TVSeriesDetailView: View {
             certification: series.certification.flatMap { $0.isEmpty || $0 == "0" ? nil : $0 },
             overview: series.overview,
             information: information,
-            message: message
+            message: message,
+            isWorking: isActing
         ) {
             if let download {
                 TVDownloadTag(item: download)
@@ -151,14 +153,14 @@ struct TVSeriesDetailView: View {
                 systemImage: isMonitored(season) ? "bookmark.fill" : "bookmark.slash"
             )
 
-            TVStatusMessage(message: seasonMessage)
+            TVStatusMessage(message: seasonMessage, isWorking: isSeasonActing)
                 .padding(.leading, 8)
 
             Spacer(minLength: 0)
 
             Group {
                 Button {
-                    Task { await perform { await dispatchSeasonSearch(season) } }
+                    Task { await performInSeason { await dispatchSeasonSearch(season) } }
                 } label: {
                     Label("Search Season", systemImage: "magnifyingglass")
                 }
@@ -170,7 +172,7 @@ struct TVSeriesDetailView: View {
                 }
 
                 Button {
-                    Task { await perform { await toggleMonitor(season) } }
+                    Task { await performInSeason { await toggleMonitor(season) } }
                 } label: {
                     Label(
                         isMonitored(season) ? "Unmonitor Season" : "Monitor Season",
@@ -257,7 +259,14 @@ struct TVSeriesDetailView: View {
 
     // waits for the background refreshes of the page, a press is never dropped
     private func perform(_ action: () async -> Void) async {
+        // cleared, so a repeated action shows and announces its result again
+        message = nil
         await tvPerform($isActing, after: instance.series.isWorking, action)
+    }
+
+    private func performInSeason(_ action: () async -> Void) async {
+        seasonMessage = nil
+        await tvPerform($isSeasonActing, after: instance.series.isWorking, action)
     }
 
     private func toggleMonitor() async {
@@ -284,14 +293,12 @@ struct TVSeriesDetailView: View {
 
         guard await instance.series.push(series) else {
             series.seasons.revert(\.monitored, to: original, id: season.id)
-            seasonMessage = instance.series.error?.errorDescription
+            showSeasonMessage(instance.series.error?.errorDescription, for: season)
             instance.series.error = nil
             return
         }
 
-        seasonMessage = !original
-            ? String(localized: "Monitored")
-            : String(localized: "Unmonitored")
+        showSeasonMessage(!original ? String(localized: "Monitored") : String(localized: "Unmonitored"), for: season)
 
         // monitoring a season changes the monitoring of its episodes too
         await instance.episodes.fetch(series)
@@ -299,12 +306,17 @@ struct TVSeriesDetailView: View {
 
     private func dispatchSeasonSearch(_ season: Season) async {
         guard await instance.series.command(.seasonSearch(series.id, season: season.id)) else {
-            seasonMessage = instance.series.error?.errorDescription
+            showSeasonMessage(instance.series.error?.errorDescription, for: season)
             instance.series.error = nil
             return
         }
 
-        seasonMessage = String(localized: "Season Search Queued")
+        showSeasonMessage(String(localized: "Season Search Queued"), for: season)
+    }
+
+    // a late result of another season mustn't show under the selected one
+    private func showSeasonMessage(_ text: String?, for season: Season) {
+        if seasonNumber == season.id { seasonMessage = text }
     }
 
     private func deleteSeries(exclude: Bool, deleteFiles: Bool) async {

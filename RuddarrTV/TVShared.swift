@@ -188,13 +188,20 @@ struct TVLoadingView: View {
 
 struct TVStatusMessage: View {
     let message: String?
+    /// Shows a spinner while an action waits or runs, so the press visibly registered.
+    var isWorking = false
 
     var body: some View {
         Text(message ?? " ")
             .font(.callout)
             .foregroundStyle(.secondary)
             .lineLimit(2)
-            .opacity(message == nil ? 0 : 1)
+            .opacity(message == nil || isWorking ? 0 : 1)
+            .overlay(alignment: .leading) {
+                if isWorking {
+                    ProgressView()
+                }
+            }
             .animation(.default, value: message)
             .onChange(of: message) {
                 if let message { AccessibilityNotification.Announcement(message).post() }

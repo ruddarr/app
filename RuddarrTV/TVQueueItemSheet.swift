@@ -19,12 +19,17 @@ struct TVQueueItemSheet: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 100) {
-            // long import warnings scroll as their groups get the focus
-            ScrollView {
+            // compact when it fits, long import warnings scroll as their groups get the focus
+            ViewThatFits(in: .vertical) {
                 details
                     .frame(maxWidth: .infinity, alignment: .leading)
+
+                ScrollView {
+                    details
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .scrollClipDisabled()
             }
-            .scrollClipDisabled()
 
             actions
                 .frame(width: 760)
@@ -65,6 +70,8 @@ struct TVQueueItemSheet: View {
                 TVInformationItem(String(localized: "Size"), formatBytes(item.size)),
                 TVInformationItem(String(localized: "Client"), item.downloadClient),
                 TVInformationItem(String(localized: "Indexer"), item.indexer),
+                // the queue gathers every instance, say which one the removal applies to
+                TVInformationItem(String(localized: "Instance"), settings.instances.count > 1 ? instanceLabel : nil),
             ])
 
             messages
@@ -138,6 +145,13 @@ struct TVQueueItemSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .onChange(of: error?.errorDescription) { _, text in
+            if let text { AccessibilityNotification.Announcement(text).post() }
+        }
+    }
+
+    private var instanceLabel: String? {
+        item.instanceId.flatMap { settings.instanceById($0)?.label }
     }
 
     // detail pages show the selected instance, downloads of others can't be opened

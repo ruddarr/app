@@ -9,6 +9,8 @@ struct TVAddForm<Fields: View>: View {
     let actionTitle: String
     let isWorking: Bool
     let disabled: Bool
+    /// Error of the last attempt, shown under the button so the form and its changes stay open.
+    var message: String?
     let action: () -> Void
     @ViewBuilder let fields: Fields
 
@@ -54,6 +56,9 @@ struct TVAddForm<Fields: View>: View {
                 .foregroundStyle(TVControlLabelStyle())
                 .disabled(disabled)
                 .padding(.top, 24)
+
+                TVStatusMessage(message: message)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(width: 1_000)
         }

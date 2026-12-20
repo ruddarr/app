@@ -5,6 +5,7 @@ struct TVActivityView: View {
 
     @State private var path: [TVRoute] = []
     @State private var selection: QueueItem?
+    @State private var hasFetched = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -30,6 +31,11 @@ struct TVActivityView: View {
         .task {
             // `Queue` polls every 5 seconds, fetch right away when the tab opens
             await queue.fetchTasks()
+            // the fetch is skipped while a poll runs, which ends it
+            if !queue.isLoading { hasFetched = true }
+        }
+        .onChange(of: queue.isLoading) { _, isLoading in
+            if !isLoading { hasFetched = true }
         }
     }
 
@@ -37,7 +43,8 @@ struct TVActivityView: View {
     private var content: some View {
         if items.isEmpty, let error = queue.error {
             TVErrorView(error: error)
-        } else if items.isEmpty, queue.isLoading {
+        } else if items.isEmpty, queue.isLoading, !hasFetched {
+            // only for the first fetch, the polling would flash it over the empty state
             TVLoadingView()
         } else if items.isEmpty {
             ContentUnavailableView(
@@ -97,7 +104,7 @@ private struct TVQueueRow: View {
                     .lineLimit(1)
 
                 HStack(spacing: 12) {
-                    Label(item.statusLabel, systemImage: item.hasIssue ? "exclamationmark.triangle.fill" : statusIcon)
+                    Label(item.tvStatusLabel, systemImage: item.hasIssue ? "exclamationmark.triangle.fill" : statusIcon)
                         .foregroundStyle(item.hasIssue ? .orange : .primary)
 
                     Text(details)
