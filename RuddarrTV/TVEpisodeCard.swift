@@ -1,10 +1,46 @@
 import SwiftUI
 
+/// Row of season pills; like the Apple TV app, the selection follows the focus.
+struct TVSeasonPicker: View {
+    let seasons: [Season]
+    @Binding var selection: Season.ID?
+
+    @FocusState private var focused: Season.ID?
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 16) {
+                ForEach(seasons) { season in
+                    Button {
+                        selection = season.id
+                    } label: {
+                        Text(season.label)
+                    }
+                    .buttonStyle(TVPillButtonStyle(isSelected: selection == season.id))
+                    .focused($focused, equals: season.id)
+                    .accessibilityAddTraits(selection == season.id ? .isSelected : [])
+                }
+            }
+            .padding(.vertical, 16)
+        }
+        .scrollClipDisabled()
+        .focusSection()
+        // entering the row from above or below lands on the selected season, any other would select it
+        .defaultFocus($focused, selection, priority: .userInitiated)
+        .onChange(of: focused) {
+            if let focused { selection = focused }
+        }
+    }
+}
+
 /// Horizontal shelf of episode cards, pressing a card shows the full episode overview.
 struct TVEpisodeShelf: View {
     let episodes: [Episode]
     let seriesMonitored: Bool
     let manualSearch: (Episode) -> Void
+
+    static let padding: CGFloat = 24
+    static let height = TVEpisodeCard.size.height + padding * 2
 
     @State private var selection: Episode?
     @State private var lastFocused: Episode.ID?
@@ -26,7 +62,7 @@ struct TVEpisodeShelf: View {
                     .tvDebugFocus("episode", if: episode.id == episodes.first?.id)
                 }
             }
-            .padding(.vertical, 24)
+            .padding(.vertical, Self.padding)
         }
         .scrollClipDisabled()
         .focusSection()

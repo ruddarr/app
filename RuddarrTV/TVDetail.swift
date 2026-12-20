@@ -72,6 +72,23 @@ extension TVDetailPage where Content == EmptyView {
     }
 }
 
+/// Actions of a detail page header, to return to the last one used.
+enum TVDetailAction: Hashable {
+    case search
+    case interactiveSearch
+    case monitor
+    case more
+}
+
+extension View {
+    /// Makes the actions of a detail page header a row of its own: moving into it, down from the overview
+    /// or up from the content below, returns to the last focused action rather than the nearest one.
+    func tvDetailActions(_ focus: FocusState<TVDetailAction?>.Binding, last: TVDetailAction) -> some View {
+        focusSection()
+            .defaultFocus(focus, last, priority: .userInitiated)
+    }
+}
+
 /// Hero header shared by movies and series: title, metadata, tags, overview, actions and an information column.
 struct TVDetailHeader<Tags: View, Actions: View>: View {
     let title: String

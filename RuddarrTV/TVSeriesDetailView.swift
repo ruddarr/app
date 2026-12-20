@@ -16,7 +16,8 @@ struct TVSeriesDetailView: View {
     @State private var seasonNumber: Season.ID?
     @State private var releaseSearch: TVReleaseSearch?
     @State private var hasFocusedAction = false
-    @FocusState private var actionFocused: Bool
+    @State private var lastAction: TVDetailAction = .search
+    @FocusState private var focusedAction: TVDetailAction?
 
     // what an interactive search looks for: a season pack or a single episode
     private struct TVReleaseSearch: Hashable {
@@ -28,7 +29,7 @@ struct TVSeriesDetailView: View {
         TVDetailPage(backdrop: series.remoteFanart ?? series.remotePoster, heroHeight: 0.92) {
             header
                 // also when moving up from the seasons, rather than onto the overview or another action
-                .defaultFocus($actionFocused, true, priority: .userInitiated)
+                .defaultFocus($focusedAction, lastAction, priority: .userInitiated)
         } content: {
             seasonsSection
         }
@@ -36,11 +37,14 @@ struct TVSeriesDetailView: View {
             // pages pushed from the Top Shelf leave the focus on the hidden tab bar
             if !hasFocusedAction {
                 hasFocusedAction = true
-                actionFocused = true
+                focusedAction = .search
             }
 
             await instance.episodes.maybeFetch(series)
             _ = await instance.series.get(series, silent: true)
+        }
+        .onChange(of: focusedAction) {
+            if let focusedAction { lastAction = focusedAction }
         }
         .navigationDestination(item: $releaseSearch) { search in
             TVSeriesReleasesView(series: series, seasonId: search.seasonId, episodeId: search.episodeId)
@@ -92,28 +96,33 @@ struct TVSeriesDetailView: View {
                     .padding(.leading, 12)
             }
         } actions: {
-            Group {
-                Button {
-                    Task { await perform(dispatchSearch) }
-                } label: {
-                    Label("Automatic Search", systemImage: "magnifyingglass")
-                }
-                .focused($actionFocused)
+            HStack(spacing: 32) {
+                Group {
+                    Button {
+                        Task { await perform(dispatchSearch) }
+                    } label: {
+                        Label("Automatic Search", systemImage: "magnifyingglass")
+                    }
+                    .focused($focusedAction, equals: .search)
 
-                Button {
-                    Task { await perform(toggleMonitor) }
-                } label: {
-                    Label(
-                        series.monitored ? "Unmonitor" : "Monitor",
-                        systemImage: series.monitored ? "bookmark.fill" : "bookmark"
-                    )
-                    .labelStyle(.iconOnly)
-                }
+                    Button {
+                        Task { await perform(toggleMonitor) }
+                    } label: {
+                        Label(
+                            series.monitored ? "Unmonitor" : "Monitor",
+                            systemImage: series.monitored ? "bookmark.fill" : "bookmark"
+                        )
+                        .labelStyle(.iconOnly)
+                    }
+                    .focused($focusedAction, equals: .monitor)
 
-                TVMediaMenu(edit: { presentingEdit = true }, delete: { presentingDelete = true })
+                    TVMediaMenu(edit: { presentingEdit = true }, delete: { presentingDelete = true })
+                        .focused($focusedAction, equals: .more)
+                }
+                // not disabled while a request runs, the focus would leave the pressed button
+                .fixedSize()
             }
-            // not disabled while a request runs, the focus would leave the pressed button
-            .fixedSize()
+            .tvDetailActions($focusedAction, last: lastAction)
         }
     }
 
@@ -200,17 +209,18 @@ struct TVSeriesDetailView: View {
             .filter { $0.seriesId == series.id }
             .sorted { $0.episodeNumber < $1.episodeNumber }
 
+        // as tall as the shelf, the page is scrolled to its bottom and the seasons above mustn't move
         if episodes.isEmpty, instance.episodes.isFetching {
             ProgressView()
-                .frame(maxWidth: .infinity, minHeight: TVEpisodeCard.size.height)
+                .frame(maxWidth: .infinity, minHeight: TVEpisodeShelf.height)
         } else if episodes.isEmpty, let error = instance.episodes.error {
             Text(error.errorDescription ?? String(localized: "Something Went Wrong"))
                 .foregroundStyle(.secondary)
-                .frame(minHeight: TVEpisodeCard.size.height)
+                .frame(minHeight: TVEpisodeShelf.height)
         } else if episodes.isEmpty {
             Text("No Episodes")
                 .foregroundStyle(.secondary)
-                .frame(minHeight: TVEpisodeCard.size.height)
+                .frame(minHeight: TVEpisodeShelf.height)
         } else {
             TVEpisodeShelf(episodes: episodes, seriesMonitored: series.monitored) { episode in
                 releaseSearch = TVReleaseSearch(seasonId: episode.seasonNumber, episodeId: episode.id)
@@ -363,38 +373,5 @@ struct TVSeriesDetailView: View {
         }
 
         message = TVStatus(String(localized: "Monitored Search Queued"))
-    }
-}
-
-/// Row of season pills; like the Apple TV app, the selection follows the focus.
-struct TVSeasonPicker: View {
-    let seasons: [Season]
-    @Binding var selection: Season.ID?
-
-    @FocusState private var focused: Season.ID?
-
-    var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 16) {
-                ForEach(seasons) { season in
-                    Button {
-                        selection = season.id
-                    } label: {
-                        Text(season.label)
-                    }
-                    .buttonStyle(TVPillButtonStyle(isSelected: selection == season.id))
-                    .focused($focused, equals: season.id)
-                    .accessibilityAddTraits(selection == season.id ? .isSelected : [])
-                }
-            }
-            .padding(.vertical, 16)
-        }
-        .scrollClipDisabled()
-        .focusSection()
-        // entering the row from above or below lands on the selected season, any other would select it
-        .defaultFocus($focused, selection, priority: .userInitiated)
-        .onChange(of: focused) {
-            if let focused { selection = focused }
-        }
     }
 }

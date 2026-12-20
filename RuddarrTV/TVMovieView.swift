@@ -15,7 +15,8 @@ struct TVMovieView: View {
     @State private var isActing = false
     @State private var isDeleting = false
     @State private var hasFocusedAction = false
-    @FocusState private var actionFocused: Bool
+    @State private var lastAction: TVDetailAction = .search
+    @FocusState private var focusedAction: TVDetailAction?
 
     var body: some View {
         TVDetailPage(backdrop: movie.remoteFanart ?? movie.remotePoster) {
@@ -47,12 +48,15 @@ struct TVMovieView: View {
                 actions
             }
         }
-        .defaultFocus($actionFocused, true)
+        .defaultFocus($focusedAction, lastAction)
+        .onChange(of: focusedAction) {
+            if let focusedAction { lastAction = focusedAction }
+        }
         .task {
             // pages pushed from the Top Shelf leave the focus on the hidden tab bar
             if !hasFocusedAction {
                 hasFocusedAction = true
-                actionFocused = true
+                focusedAction = .search
             }
 
             _ = await instance.movies.get(movie)
@@ -82,32 +86,38 @@ struct TVMovieView: View {
 
     @ViewBuilder
     private var actions: some View {
-        Group {
-            Button {
-                Task { await perform(dispatchSearch) }
-            } label: {
-                Label("Automatic Search", systemImage: "magnifyingglass")
-            }
-            .focused($actionFocused)
+        HStack(spacing: 32) {
+            Group {
+                Button {
+                    Task { await perform(dispatchSearch) }
+                } label: {
+                    Label("Automatic Search", systemImage: "magnifyingglass")
+                }
+                .focused($focusedAction, equals: .search)
 
-            NavigationLink(value: TVRoute.movieReleases(movie.id, instance: instance.id)) {
-                Label("Interactive Search", systemImage: "list.bullet")
-            }
+                NavigationLink(value: TVRoute.movieReleases(movie.id, instance: instance.id)) {
+                    Label("Interactive Search", systemImage: "list.bullet")
+                }
+                .focused($focusedAction, equals: .interactiveSearch)
 
-            Button {
-                Task { await perform(toggleMonitor) }
-            } label: {
-                Label(
-                    movie.monitored ? "Unmonitor" : "Monitor",
-                    systemImage: movie.monitored ? "bookmark.fill" : "bookmark"
-                )
-                .labelStyle(.iconOnly)
-            }
+                Button {
+                    Task { await perform(toggleMonitor) }
+                } label: {
+                    Label(
+                        movie.monitored ? "Unmonitor" : "Monitor",
+                        systemImage: movie.monitored ? "bookmark.fill" : "bookmark"
+                    )
+                    .labelStyle(.iconOnly)
+                }
+                .focused($focusedAction, equals: .monitor)
 
-            TVMediaMenu(edit: { presentingEdit = true }, delete: { presentingDelete = true })
+                TVMediaMenu(edit: { presentingEdit = true }, delete: { presentingDelete = true })
+                    .focused($focusedAction, equals: .more)
+            }
+            // not disabled while a request runs, the focus would leave the pressed button
+            .fixedSize()
         }
-        // not disabled while a request runs, the focus would leave the pressed button
-        .fixedSize()
+        .tvDetailActions($focusedAction, last: lastAction)
     }
 
     // the most advanced download of this movie in the queue, if any

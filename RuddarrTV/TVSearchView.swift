@@ -46,6 +46,16 @@ struct TVSearchView: View {
             try? await Task.sleep(for: .milliseconds(600))
             guard !Task.isCancelled else { return }
 
+            // back to the last query looked up, while a lookup of another one runs: it cleared those
+            // results and the lookups skip the last query, so it must be looked up again
+            if radarrInstance.lookup.isSearching, radarrInstance.lookup.searchedQuery == trimmedQuery {
+                radarrInstance.lookup.searchedQuery = ""
+            }
+
+            if sonarrInstance.lookup.isSearching, sonarrInstance.lookup.searchedQuery == trimmedQuery {
+                sonarrInstance.lookup.searchedQuery = ""
+            }
+
             if !radarrInstance.isVoid {
                 await radarrInstance.lookup.search(query: trimmedQuery)
             }
