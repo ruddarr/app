@@ -21,8 +21,16 @@ struct TVContentView: View {
                         TVMoviesView()
                     }
 
-                    Tab(TabItem.series.label, image: TabItem.series.icon, value: .series) {
+                    Tab(value: .series) {
                         TVSeriesView()
+                    } label: {
+                        // the shared symbol renders hierarchically, which tvOS doesn't invert on the selected tab
+                        Label {
+                            Text(TabItem.series.label)
+                        } icon: {
+                            Image(TabItem.series.icon)
+                                .symbolRenderingMode(.monochrome)
+                        }
                     }
 
                     Tab(TabItem.calendar.label, systemImage: TabItem.calendar.icon, value: .calendar) {
