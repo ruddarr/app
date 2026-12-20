@@ -49,23 +49,11 @@ struct TVSettingsView: View {
         return Form {
             Section {
                 if !settings.radarrInstances.isEmpty {
-                    Picker(selection: $settings.radarrInstanceId) {
-                        ForEach(settings.radarrInstances) { instance in
-                            Text(instance.label).tag(Optional(instance.id))
-                        }
-                    } label: {
-                        Label { Text(verbatim: "Radarr") } icon: { Image(systemName: "film") }
-                    }
+                    instancePicker("Radarr", systemImage: "film", selection: $settings.radarrInstanceId, instances: settings.radarrInstances)
                 }
 
                 if !settings.sonarrInstances.isEmpty {
-                    Picker(selection: $settings.sonarrInstanceId) {
-                        ForEach(settings.sonarrInstances) { instance in
-                            Text(instance.label).tag(Optional(instance.id))
-                        }
-                    } label: {
-                        Label { Text(verbatim: "Sonarr") } icon: { Image(systemName: "tv") }
-                    }
+                    instancePicker("Sonarr", systemImage: "tv", selection: $settings.sonarrInstanceId, instances: settings.sonarrInstances)
                 }
             } header: {
                 Text("Instances")
@@ -79,6 +67,33 @@ struct TVSettingsView: View {
                 Text("About")
             }
         }
+    }
+
+    // a menu over the form, like the pickers of the add and edit forms:
+    // the list a form picker pushes stays empty, and Menu then leaves the app
+    private func instancePicker(
+        _ title: String,
+        systemImage: String,
+        selection: Binding<Instance.ID?>,
+        instances: [Instance]
+    ) -> some View {
+        Menu {
+            Picker(selection: selection) {
+                ForEach(instances) { instance in
+                    Text(instance.label).tag(Optional(instance.id))
+                }
+            } label: {
+                Text(verbatim: title)
+            }
+            .pickerStyle(.inline)
+        } label: {
+            LabeledContent {
+                Text(instances.first { $0.id == selection.wrappedValue }?.label ?? "")
+            } label: {
+                Label { Text(verbatim: title) } icon: { Image(systemName: systemImage) }
+            }
+        }
+        .foregroundStyle(TVControlLabelStyle())
     }
 
     private var version: String {
