@@ -5,6 +5,7 @@ struct TVSeriesDetailView: View {
 
     @Environment(SonarrInstance.self) private var instance
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.tvIsClosingPage) private var isClosing
 
     @State private var message: TVStatus?
     @State private var presentingEdit = false
@@ -42,6 +43,9 @@ struct TVSeriesDetailView: View {
 
             await instance.episodes.maybeFetch(series)
             _ = await instance.series.get(series, silent: true)
+        }
+        .onBecomeActive {
+            await instance.episodes.fetch(series)
         }
         .onChange(of: focusedAction) {
             if let focusedAction { lastAction = focusedAction }
@@ -345,7 +349,10 @@ struct TVSeriesDetailView: View {
         let lookup = instance.lookup
         let tvdbId = series.tvdbId
 
+        isClosing.wrappedValue = true
+
         guard await instance.series.delete(series, addExclusion: exclude, deleteFiles: deleteFiles) else {
+            isClosing.wrappedValue = false
             presentingDelete = false
             message = .error(instance.series.error?.errorDescription)
             instance.series.error = nil

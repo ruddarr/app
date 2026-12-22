@@ -19,6 +19,8 @@ struct TVMoviesView: View {
         .task(id: ObjectIdentifier(instance.movies)) {
             guard !instance.isVoid else { return }
             _ = await instance.movies.fetch()
+            // cancelled when the tab is left, an empty library isn't known to be empty then
+            guard !Task.isCancelled else { return }
             fetchedLibrary = ObjectIdentifier(instance.movies)
 
             #if DEBUG
@@ -37,7 +39,9 @@ struct TVMoviesView: View {
         if instance.isVoid {
             ContentUnavailableView("No \(InstanceType.radarr.rawValue) Instance", systemImage: "film")
         } else if instance.movies.items.isEmpty, let error = instance.movies.error {
-            TVErrorView(error: error)
+            TVErrorView(error: error) {
+                Task { _ = await instance.movies.fetch() }
+            }
         } else if instance.movies.items.isEmpty, instance.movies.isWorking {
             TVLoadingView()
         } else if instance.movies.items.isEmpty, fetchedLibrary == ObjectIdentifier(instance.movies) {

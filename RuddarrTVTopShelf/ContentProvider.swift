@@ -8,11 +8,11 @@ final class ContentProvider: TVTopShelfContentProvider {
     }
 
     private func content() -> (any TVTopShelfContent)? {
-        guard let snapshot = TopShelfSnapshot.load(), !snapshot.isEmpty else {
+        guard let current = TopShelfSnapshot.load()?.currentSections(), !current.isEmpty else {
             return nil // falls back to the static Top Shelf image
         }
 
-        let sections = snapshot.sections.filter { !$0.items.isEmpty }.map { section in
+        let sections = current.map { section in
             let collection = TVTopShelfItemCollection(items: section.items.map(item))
             collection.title = section.title
 

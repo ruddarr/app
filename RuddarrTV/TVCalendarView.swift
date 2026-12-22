@@ -12,17 +12,32 @@ struct TVCalendarView: View {
             content
                 .tvRouteDestinations()
         }
-        .task(id: settings.configuredInstances) {
-            calendar.reset()
-            calendar.instances = settings.configuredInstances
-            await calendar.load()
+        // not the instances themselves, which change whenever their profiles or tags are refreshed
+        .task(id: settings.configuredInstances.map(\.configuration)) {
+            await load()
         }
+        .onBecomeActive(perform: load)
+    }
+
+    private func load() async {
+        let instances = settings.configuredInstances
+
+        if !calendar.instances.sameConfiguration(as: instances) {
+            // a new calendar, the previous one may still be loading and would skip this load
+            calendar = MediaCalendar()
+            calendar.instances = instances
+        }
+
+        // finishes when the tab is left, a cancelled load would read as an empty calendar
+        await Task { await calendar.load() }.value
     }
 
     @ViewBuilder
     private var content: some View {
         if upcomingDates.isEmpty, let error = calendar.error {
-            TVErrorView(error: error)
+            TVErrorView(error: error) {
+                Task { await load() }
+            }
         } else if upcomingDates.isEmpty, calendar.isLoading {
             TVLoadingView()
         } else if upcomingDates.isEmpty {
@@ -47,7 +62,9 @@ struct TVCalendarView: View {
     private func day(_ timestamp: TimeInterval) -> some View {
         let date = Date(timeIntervalSince1970: timestamp)
         let movies = calendar.movies[timestamp] ?? []
-        let episodes = calendar.episodes[timestamp] ?? []
+        // grouped by instance as they load
+        let episodes = (calendar.episodes[timestamp] ?? [])
+            .sorted { ($0.airDateUtc ?? .distantPast) < ($1.airDateUtc ?? .distantPast) }
         let isFirstDay = timestamp == upcomingDates.first
 
         return VStack(alignment: .leading, spacing: 0) {

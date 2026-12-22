@@ -33,11 +33,14 @@ final class TVSearchTracker {
 
     private(set) var startedAt: Date?
     private(set) var state: State?
+    /// The file of the movie when the search started, unset when it had none.
+    private(set) var fileId: MediaFile.ID?
 
     // indexers can be slow, after this long a search most likely found nothing suitable
     private let timeout: TimeInterval = 120
 
-    func start() {
+    func start(fileId: MediaFile.ID?) {
+        self.fileId = fileId
         startedAt = .now
         state = .searching
         // the tag is the only feedback, VoiceOver users hear it too
@@ -45,10 +48,12 @@ final class TVSearchTracker {
     }
 
     func follow(isDone: () -> Bool, refresh: () async -> Void) async {
-        guard let startedAt else { return }
+        // called again whenever the page reappears, a search that ended keeps its result
+        guard let startedAt, state == .searching else { return }
 
-        while !Task.isCancelled {
+        while true {
             try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
 
             await Queue.shared.fetchTasks()
             await refresh()

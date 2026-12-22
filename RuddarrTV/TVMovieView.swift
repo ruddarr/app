@@ -7,6 +7,7 @@ struct TVMovieView: View {
 
     @Environment(RadarrInstance.self) private var instance
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.tvIsClosingPage) private var isClosing
 
     @State private var message: TVStatus?
     @State private var search = TVSearchTracker()
@@ -63,12 +64,13 @@ struct TVMovieView: View {
         }
         .task(id: search.startedAt) {
             await search.follow(
-                isDone: { download != nil || movie.isDownloaded },
+                // a new file, as searching a downloaded movie looks for an upgrade
+                isDone: { download != nil || movie.movieFile?.id != search.fileId },
                 refresh: { _ = await instance.movies.get(movie) }
             )
         }
         .onAppear {
-            if searchStarted, search.startedAt == nil { search.start() }
+            if searchStarted, search.startedAt == nil { search.start(fileId: movie.movieFile?.id) }
         }
         .fullScreenCover(isPresented: $presentingEdit) {
             TVEditMovieForm(movie: $movie, message: $message)
@@ -176,7 +178,10 @@ struct TVMovieView: View {
         let lookup = instance.lookup
         let tmdbId = movie.tmdbId
 
+        isClosing.wrappedValue = true
+
         guard await instance.movies.delete(movie, addExclusion: exclude, deleteFiles: deleteFiles) else {
+            isClosing.wrappedValue = false
             presentingDelete = false
             message = .error(instance.movies.error?.errorDescription)
             instance.movies.error = nil
@@ -204,7 +209,7 @@ struct TVMovieView: View {
         }
 
         message = nil
-        search.start()
+        search.start(fileId: movie.movieFile?.id)
     }
 }
 

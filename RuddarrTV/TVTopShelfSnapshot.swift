@@ -117,14 +117,14 @@ extension TopShelfSnapshot {
                     .filter { $0 >= today }
                     .min()
 
-                guard let date, let item = item(movie, moviesInstance, .upcoming) else { return nil }
+                guard let date, let item = item(movie, moviesInstance, .upcoming, date) else { return nil }
                 return (date, item)
             }
 
         let upcomingSeries: [(Date, Item)] = series
             .filter(\.monitored)
             .compactMap { series in
-                guard let date = series.nextAiring, date >= today, let item = item(series, seriesInstance, .upcoming) else { return nil }
+                guard let date = series.nextAiring, date >= today, let item = item(series, seriesInstance, .upcoming, date) else { return nil }
                 return (date, item)
             }
 
@@ -134,25 +134,27 @@ extension TopShelfSnapshot {
             .map(\.1)
     }
 
-    private static func item(_ movie: Movie, _ instance: Instance.ID, _ section: SectionID) -> Item? {
+    private static func item(_ movie: Movie, _ instance: Instance.ID, _ section: SectionID, _ date: Date? = nil) -> Item? {
         guard let url = QuickActions.Deeplink.openMovie(movie.id, instance.uuidString).url else { return nil }
 
         return Item(
             id: "\(section.rawValue)-movie-\(movie.id)",
             title: movie.title,
             poster: poster(movie.remotePoster),
-            url: url
+            url: url,
+            date: date
         )
     }
 
-    private static func item(_ series: Series, _ instance: Instance.ID, _ section: SectionID) -> Item? {
+    private static func item(_ series: Series, _ instance: Instance.ID, _ section: SectionID, _ date: Date? = nil) -> Item? {
         guard let url = QuickActions.Deeplink.openSeries(series.id, instance.uuidString).url else { return nil }
 
         return Item(
             id: "\(section.rawValue)-series-\(series.id)",
             title: series.title,
             poster: poster(series.remotePoster),
-            url: url
+            url: url,
+            date: date
         )
     }
 

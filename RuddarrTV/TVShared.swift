@@ -144,31 +144,34 @@ private struct TVLibraryPage<Page: View>: View {
     let fetch: () async -> Void
     @ViewBuilder let page: () -> Page
 
-    // keeps the page while it closes itself after deleting its media
-    @State private var wasInLibrary = false
+    @State private var isClosing = false
     @State private var isFetching = true
 
     var body: some View {
-        if isInLibrary || wasInLibrary {
+        if isInLibrary || isClosing {
             page()
-                .onAppear { wasInLibrary = true }
-        } else {
-            Group {
-                if isFetching {
-                    TVLoadingView()
-                        .task {
-                            await fetch()
-                            isFetching = false
-                        }
-                } else if let error {
-                    TVErrorView(error: error)
-                } else {
-                    ContentUnavailableView(deleted.title, systemImage: deleted.systemImage)
+                .environment(\.tvIsClosingPage, $isClosing)
+        } else if isFetching {
+            TVLoadingView()
+                .tvPageFocus()
+                .task {
+                    await fetch()
+                    // cancelled when the tab is left, the fetch starts over when the page is shown again
+                    if !Task.isCancelled { isFetching = false }
                 }
-            }
-            .tvPageFocus()
+        } else if let error {
+            TVErrorView(error: error) { isFetching = true }
+        } else {
+            ContentUnavailableView(deleted.title, systemImage: deleted.systemImage)
+                .tvPageFocus()
         }
     }
+}
+
+extension EnvironmentValues {
+    /// Set by a detail page while it deletes its media, to stay on screen until it has closed itself.
+    /// A page whose media is deleted elsewhere is replaced instead, its actions would apply to a placeholder.
+    @Entry var tvIsClosingPage: Binding<Bool> = .constant(false)
 }
 
 extension View {
@@ -185,13 +188,22 @@ extension View {
 
 struct TVErrorView: View {
     let error: API.Error
+    var retry: (() -> Void)?
 
     var body: some View {
-        ContentUnavailableView(
-            error.errorDescription ?? String(localized: "Something Went Wrong"),
-            systemImage: "exclamationmark.triangle",
-            description: Text(error.recoverySuggestionFallback)
-        )
+        ContentUnavailableView {
+            Label(
+                error.errorDescription ?? String(localized: "Something Went Wrong"),
+                systemImage: "exclamationmark.triangle"
+            )
+        } description: {
+            Text(error.recoverySuggestionFallback)
+        } actions: {
+            if let retry {
+                Button("Retry", action: retry)
+                    .foregroundStyle(TVControlLabelStyle())
+            }
+        }
     }
 }
 

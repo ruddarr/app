@@ -4,6 +4,7 @@ struct TVContentView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(RadarrInstance.self) private var radarrInstance
     @Environment(SonarrInstance.self) private var sonarrInstance
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var tab: TVTab = .movies
 
@@ -45,6 +46,10 @@ struct TVContentView: View {
                         TVSettingsView()
                     }
                 }
+                .onAppear {
+                    // without Radarr, don't open on an empty movies tab
+                    if tab == .movies, settings.radarrInstances.isEmpty { tab = .series }
+                }
             }
         }
         #if DEBUG
@@ -57,8 +62,20 @@ struct TVContentView: View {
         .onChange(of: settings.instances, initial: true) {
             selectInstances()
         }
+        // not on the `App` like iOS: its phase starts in the background on tvOS, a launch would count as a return
+        .onChange(of: scenePhase, initial: true, Lifecycle.shared.phaseChanged)
+        .onBecomeActive(perform: refreshLibraries)
         .tvDeepLinks(selection: $tab)
         .tvTopShelfSnapshot()
+    }
+
+    // The app can stay suspended for days. Every tab, detail page and the Top Shelf read these
+    // libraries, so they're refreshed here once rather than by each of them.
+    private func refreshLibraries() async {
+        async let movies = radarrInstance.isVoid ? true : radarrInstance.movies.fetch()
+        async let series = sonarrInstance.isVoid ? true : sonarrInstance.series.fetch()
+
+        _ = await (movies, series)
     }
 
     // Instances are configured on iPhone, iPad or Mac and arrive through iCloud,

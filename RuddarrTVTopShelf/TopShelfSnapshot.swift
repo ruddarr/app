@@ -16,10 +16,20 @@ struct TopShelfSnapshot: Codable, Equatable, Sendable {
         let title: String
         let poster: URL?
         let url: URL
+        /// Release or air date of upcoming items, unset in the other sections.
+        var date: Date?
     }
 
-    var isEmpty: Bool {
-        sections.allSatisfy(\.items.isEmpty)
+    /// The sections to show. The snapshot is only written while the app runs, so upcoming items
+    /// whose day has passed since are left out.
+    func currentSections(now: Date = .now) -> [Section] {
+        let today = Calendar.current.startOfDay(for: now)
+
+        return sections
+            .map { section in
+                Section(id: section.id, title: section.title, items: section.items.filter { $0.date.map { $0 >= today } ?? true })
+            }
+            .filter { !$0.items.isEmpty }
     }
 }
 
