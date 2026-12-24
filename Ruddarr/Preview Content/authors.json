@@ -1,0 +1,147 @@
+[
+  {
+    "id": 1,
+    "authorName": "Byung-Chul Han",
+    "sortName": "han, byung-chul",
+    "overview": "",
+    "images": [],
+    "audiobookStatistics": {
+      "bookCount": 3,
+      "availableBookCount": 1,
+      "sizeOnDisk": 412000000
+    },
+    "ebookStatistics": {
+      "bookCount": 3,
+      "availableBookCount": 0,
+      "sizeOnDisk": 0
+    },
+    "audiobookMonitored": true,
+    "ebookMonitored": false,
+    "audiobookMonitorNewItems": "all",
+    "ebookMonitorNewItems": "none",
+    "audiobookQualityProfileId": 1,
+    "ebookQualityProfileId": 1,
+    "audiobookMetadataProfileId": 1,
+    "ebookMetadataProfileId": 1,
+    "audiobookRootFolderPath": "/volume2/Media/Audiobooks",
+    "ebookRootFolderPath": "/volume2/Media/Books",
+    "audiobookTags": [],
+    "ebookTags": []
+  },
+  {
+    "id": 100,
+    "authorName": "Frank Herbert",
+    "sortName": "herbert, frank",
+    "overview": "",
+    "images": [],
+    "audiobookStatistics": {
+      "bookCount": 6,
+      "availableBookCount": 4,
+      "sizeOnDisk": 1648000000
+    },
+    "ebookStatistics": {
+      "bookCount": 6,
+      "availableBookCount": 0,
+      "sizeOnDisk": 0
+    },
+    "audiobookMonitored": true,
+    "ebookMonitored": false,
+    "audiobookMonitorNewItems": "all",
+    "ebookMonitorNewItems": "none",
+    "audiobookQualityProfileId": 1,
+    "ebookQualityProfileId": 1,
+    "audiobookMetadataProfileId": 1,
+    "ebookMetadataProfileId": 1,
+    "audiobookRootFolderPath": "/volume2/Media/Audiobooks",
+    "ebookRootFolderPath": "/volume2/Media/Books",
+    "audiobookTags": [],
+    "ebookTags": []
+  },
+  {
+    "id": 34,
+    "authorName": "Ursula K. Le Guin",
+    "sortName": "le guin, ursula k.",
+    "overview": "",
+    "images": [],
+    "audiobookStatistics": {
+      "bookCount": 3,
+      "availableBookCount": 1,
+      "sizeOnDisk": 412000000
+    },
+    "ebookStatistics": {
+      "bookCount": 3,
+      "availableBookCount": 0,
+      "sizeOnDisk": 0
+    },
+    "audiobookMonitored": true,
+    "ebookMonitored": false,
+    "audiobookMonitorNewItems": "all",
+    "ebookMonitorNewItems": "none",
+    "audiobookQualityProfileId": 1,
+    "ebookQualityProfileId": 1,
+    "audiobookMetadataProfileId": 1,
+    "ebookMetadataProfileId": 1,
+    "audiobookRootFolderPath": "/volume2/Media/Audiobooks",
+    "ebookRootFolderPath": "/volume2/Media/Books",
+    "audiobookTags": [],
+    "ebookTags": []
+  },
+  {
+    "id": 75,
+    "authorName": "Louise Penny",
+    "sortName": "penny, louise",
+    "overview": "",
+    "images": [],
+    "audiobookStatistics": {
+      "bookCount": 5,
+      "availableBookCount": 3,
+      "sizeOnDisk": 1236000000
+    },
+    "ebookStatistics": {
+      "bookCount": 5,
+      "availableBookCount": 0,
+      "sizeOnDisk": 0
+    },
+    "audiobookMonitored": true,
+    "ebookMonitored": false,
+    "audiobookMonitorNewItems": "all",
+    "ebookMonitorNewItems": "none",
+    "audiobookQualityProfileId": 1,
+    "ebookQualityProfileId": 1,
+    "audiobookMetadataProfileId": 1,
+    "ebookMetadataProfileId": 1,
+    "audiobookRootFolderPath": "/volume2/Media/Audiobooks",
+    "ebookRootFolderPath": "/volume2/Media/Books",
+    "audiobookTags": [],
+    "ebookTags": []
+  },
+  {
+    "id": 29,
+    "authorName": "J.K. Rowling",
+    "sortName": "rowling, j.k.",
+    "overview": "",
+    "images": [],
+    "audiobookStatistics": {
+      "bookCount": 5,
+      "availableBookCount": 3,
+      "sizeOnDisk": 1236000000
+    },
+    "ebookStatistics": {
+      "bookCount": 5,
+      "availableBookCount": 0,
+      "sizeOnDisk": 0
+    },
+    "audiobookMonitored": true,
+    "ebookMonitored": false,
+    "audiobookMonitorNewItems": "all",
+    "ebookMonitorNewItems": "none",
+    "audiobookQualityProfileId": 1,
+    "ebookQualityProfileId": 1,
+    "audiobookMetadataProfileId": 1,
+    "ebookMetadataProfileId": 1,
+    "audiobookRootFolderPath": "/volume2/Media/Audiobooks",
+    "ebookRootFolderPath": "/volume2/Media/Books",
+    "audiobookTags": [],
+    "ebookTags": []
+  }
+]

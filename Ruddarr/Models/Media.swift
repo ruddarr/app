@@ -220,6 +220,8 @@ func mediaDetailsSubtitles(_ file: MediaFile?, _ deviceType: DeviceType) -> Stri
 }
 
 struct MediaDetailsPosterModifier: ViewModifier {
+    var ratio: CGFloat = 1.5
+
     @Environment(\.deviceType) private var deviceType
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -227,7 +229,7 @@ struct MediaDetailsPosterModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .frame(width: posterWidth, height: posterWidth * 1.5)
+            .frame(width: posterWidth, height: posterWidth * ratio)
             .onGeometryChange(for: CGFloat.self) { proxy in
                 proxy.bounds(of: .scrollView)?.width ?? 0
             } action: { width in

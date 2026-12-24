@@ -94,12 +94,69 @@ struct SeriesDestination: View {
     }
 }
 
+struct BooksDestination: View {
+    var path: BooksPath
+
+    @AppStorage("bookSort", store: dependencies.store) private var sort: BookSort = .init()
+
+    @Environment(AppSettings.self) private var settings
+    @Environment(ChaptarrInstance.self) private var instance
+
+    var body: some View {
+        switch path {
+        case .search(let query):
+            BookSearchView(searchQuery: query)
+                .environment(instance)
+        case .preview(let data):
+            if let data, let book = try? JSONDecoder().decode(Book.self, from: data) {
+                BookPreviewView(book: book)
+                    .environment(instance)
+                    .environment(settings)
+            }
+        case .book(let id):
+            BookVersionScreen(id: id)
+                .environment(instance)
+                .environment(settings)
+        case .releases(let id):
+            if let book = instance.books.byId(id) {
+                BookReleasesView(book: book)
+                    .environment(instance)
+                    .environment(settings)
+            }
+        case .author(let id):
+            if let author = instance.books.authors.first(where: { $0.id == id }) {
+                AuthorView(author: author)
+                    .environment(instance)
+                    .environment(settings)
+            }
+        case .editAuthor(let id):
+            if let author = instance.books.authors.first(where: { $0.id == id }) {
+                AuthorEditView(author: author, mediaType: sort.mediaType)
+                    .environment(instance)
+                    .environment(settings)
+            }
+        case .editions(let id):
+            if let book = instance.books.byId(id) {
+                BookEditionsView(book: book)
+                    .environment(instance)
+                    .environment(settings)
+            }
+        case .metadata(let id):
+            if let book = instance.books.byId(id) {
+                BookMetadataView(book: book)
+                    .environment(instance)
+            }
+        }
+    }
+}
+
 struct SettingsDestination: View {
     var path: SettingsView.Path
 
     @Environment(AppSettings.self) private var settings
     @Environment(RadarrInstance.self) private var radarrInstance
     @Environment(SonarrInstance.self) private var sonarrInstance
+    @Environment(ChaptarrInstance.self) private var chaptarrInstance
 
     var body: some View {
         switch path {
@@ -115,12 +172,14 @@ struct SettingsDestination: View {
             InstanceEditView(mode: .create, instance: Instance())
                 .environment(radarrInstance)
                 .environment(sonarrInstance)
+                .environment(chaptarrInstance)
                 .environment(settings)
         case .viewInstance(let instanceId):
             if let instance = settings.instanceById(instanceId) {
                 InstanceView(instance: instance)
                     .environment(radarrInstance)
                     .environment(sonarrInstance)
+                    .environment(chaptarrInstance)
                     .environment(settings)
             }
         case .editInstance(let instanceId, let advanced):
@@ -128,6 +187,7 @@ struct SettingsDestination: View {
                 InstanceEditView(mode: .update, openAdvanced: advanced, instance: instance)
                     .environment(radarrInstance)
                     .environment(sonarrInstance)
+                    .environment(chaptarrInstance)
                     .environment(settings)
             }
         }
