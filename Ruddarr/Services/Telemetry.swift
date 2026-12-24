@@ -77,7 +77,7 @@ actor Telemetry {
                 "subscribed": String(await Subscription.entitledToService()),
             ]
 
-            TelemetryDeck.signal("ping", parameters: payload)
+            await TelemetryDeck.event("ping", parameters: EventParameters(payload))
             Telemetry.record(.ping, attributes: payload)
             Occurrence.occurred("telemetryUploaded")
 

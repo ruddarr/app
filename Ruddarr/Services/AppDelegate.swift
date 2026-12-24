@@ -1,5 +1,6 @@
 import SwiftUI
 import MetricKit
+import Sentry
 import TelemetryDeck
 
 #if os(iOS)
@@ -96,14 +97,20 @@ class AppDelegate:
     }
 
     func configureTelemetryDeck() {
-        let configuration = TelemetryDeck.Config(
-            appID: Secrets.TelemetryAppId
-        )
+        let deviceId = Platform.deviceId
 
-        configuration.defaultUser = Platform.deviceId
-        configuration.sendNewSessionBeganSignal = false
-
-        TelemetryDeck.initialize(config: configuration)
+        Task {
+            do {
+                try await TelemetryDeck.initialize(
+                    appID: Secrets.TelemetryAppId,
+                    namespace: Secrets.TelemetryNamespace,
+                    defaultUser: deviceId,
+                    sendSessionStartedEvent: false
+                )
+            } catch {
+                leaveBreadcrumb(.error, category: "telemetry", message: "Failed to initialize", data: ["error": error])
+            }
+        }
     }
 }
 
