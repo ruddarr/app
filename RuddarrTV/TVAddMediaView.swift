@@ -4,13 +4,11 @@ import SwiftUI
 struct TVAddMovieView: View {
     @State var movie: Movie
 
-    @Environment(AppSettings.self) private var settings
     @Environment(RadarrInstance.self) private var instance
 
     @State private var presentingForm = false
     @State private var isAdding = false
     @State private var formError: String?
-    @State private var isLoadingMetadata = true
     @FocusState private var actionFocused: Bool
 
     @AppStorage("movieDefaults", store: dependencies.store) private var movieDefaults: MovieDefaults = .init()
@@ -51,17 +49,12 @@ struct TVAddMovieView: View {
             }
             .defaultFocus($actionFocused, true)
             .onAppear { actionFocused = true }
-            .task {
-                if let model = await instance.fetchMetadata() {
-                    settings.saveInstanceMetadata(model)
-                }
-                isLoadingMetadata = false
-            }
+            .tvLoadsMetadata { await instance.fetchMetadata() }
         }
     }
 
     private var form: some View {
-        TVAddForm(
+        TVMediaForm(
             title: movie.title,
             subtitle: movie.yearLabel,
             poster: movie.remotePoster,
@@ -77,68 +70,11 @@ struct TVAddMovieView: View {
                 await tvPerform($isAdding, after: instance.movies.isWorking) { await addMovie() }
             }
         } fields: {
-            fields
+            TVMovieFields(movie: $movie)
         }
-        .environment(\.tvIsLoadingMetadata, isLoadingMetadata)
         .onAppear(perform: selectDefaultValues)
-        .onChange(of: instance.qualityProfiles.count + instance.rootFolders.count, selectAvailableValues)
-    }
-
-    @ViewBuilder
-    private var fields: some View {
-        TVFormPicker(
-            title: String(localized: "Monitor"),
-            selection: monitor,
-            options: MovieMonitorType.allCases.map { ($0, $0.label) }
-        )
-
-        TVFormPicker(
-            title: String(localized: "Minimum Availability"),
-            selection: $movie.minimumAvailability,
-            options: [MovieStatus.announced, .inCinemas, .released].map { ($0, $0.label) }
-        )
-
-        TVFormPicker(
-            title: String(localized: "Quality Profile"),
-            selection: $movie.qualityProfileId,
-            options: instance.qualityProfiles.map { ($0.id, $0.name) }
-        )
-
-        if instance.rootFolders.count != 1 {
-            TVFormPicker(
-                title: String(localized: "Root Folder"),
-                selection: $movie.rootFolderPath,
-                options: instance.rootFolders.map { ($0.path?.untrailingSlashIt, $0.label) }
-            )
-        }
-
-        if !instance.tags.isEmpty {
-            TVTagsMenu(selection: $movie.tags, tags: instance.tags)
-        }
-
-        Toggle("Start Search", isOn: searchForMovie)
-            .disabled(!movie.monitored)
-    }
-
-    private var monitor: Binding<MovieMonitorType> {
-        Binding(
-            get: { movie.addOptions?.monitor ?? .movieOnly },
-            set: { type in
-                movie.addOptions?.monitor = type
-                movie.monitored = type != .none
-
-                if type == .none {
-                    movie.addOptions?.searchForMovie = false
-                }
-            }
-        )
-    }
-
-    private var searchForMovie: Binding<Bool> {
-        Binding(
-            get: { movie.addOptions?.searchForMovie ?? false },
-            set: { movie.addOptions?.searchForMovie = $0 }
-        )
+        .onChange(of: instance.qualityProfiles, selectAvailableValues)
+        .onChange(of: instance.rootFolders, selectAvailableValues)
     }
 
     // same defaults as `MovieForm` on iOS and macOS
@@ -158,14 +94,14 @@ struct TVAddMovieView: View {
         selectAvailableValues()
     }
 
-    // profiles and folders may still be loading when the form appears
+    // profiles and folders may still be loading when the form appears, the defaults are kept until then
     private func selectAvailableValues() {
-        if !instance.qualityProfiles.contains(where: { $0.id == movie.qualityProfileId }) {
-            movie.qualityProfileId = instance.qualityProfiles.first?.id ?? 0
+        if let first = instance.qualityProfiles.first, !instance.qualityProfiles.contains(where: { $0.id == movie.qualityProfileId }) {
+            movie.qualityProfileId = first.id
         }
 
-        if !instance.rootFolders.contains(where: { $0.path?.untrailingSlashIt == movie.rootFolderPath }) {
-            movie.rootFolderPath = instance.rootFolders.first?.path?.untrailingSlashIt
+        if let first = instance.rootFolders.first, !instance.rootFolders.contains(where: { $0.path?.untrailingSlashIt == movie.rootFolderPath }) {
+            movie.rootFolderPath = first.path?.untrailingSlashIt
         }
     }
 
@@ -196,13 +132,11 @@ struct TVAddMovieView: View {
 struct TVAddSeriesView: View {
     @State var series: Series
 
-    @Environment(AppSettings.self) private var settings
     @Environment(SonarrInstance.self) private var instance
 
     @State private var presentingForm = false
     @State private var isAdding = false
     @State private var formError: String?
-    @State private var isLoadingMetadata = true
     @FocusState private var actionFocused: Bool
 
     @AppStorage("seriesDefaults", store: dependencies.store) private var seriesDefaults: SeriesDefaults = .init()
@@ -244,17 +178,12 @@ struct TVAddSeriesView: View {
             }
             .defaultFocus($actionFocused, true)
             .onAppear { actionFocused = true }
-            .task {
-                if let model = await instance.fetchMetadata() {
-                    settings.saveInstanceMetadata(model)
-                }
-                isLoadingMetadata = false
-            }
+            .tvLoadsMetadata { await instance.fetchMetadata() }
         }
     }
 
     private var form: some View {
-        TVAddForm(
+        TVMediaForm(
             title: series.title,
             subtitle: series.yearLabel,
             poster: series.remotePoster,
@@ -270,75 +199,11 @@ struct TVAddSeriesView: View {
                 await tvPerform($isAdding, after: instance.series.isWorking) { await addSeries() }
             }
         } fields: {
-            fields
+            TVSeriesFields(series: $series)
         }
-        .environment(\.tvIsLoadingMetadata, isLoadingMetadata)
         .onAppear(perform: selectDefaultValues)
-        .onChange(of: instance.qualityProfiles.count + instance.rootFolders.count, selectAvailableValues)
-    }
-
-    @ViewBuilder
-    private var fields: some View {
-        TVFormPicker(
-            title: String(localized: "Monitor"),
-            selection: monitor,
-            options: SeriesMonitorType.allCases
-                .filter { ![.unknown, .latestSeason, .skip].contains($0) }
-                .map { ($0, $0.label) }
-        )
-
-        TVFormPicker(
-            title: String(localized: "Quality Profile"),
-            selection: $series.qualityProfileId,
-            options: instance.qualityProfiles.map { (Optional($0.id), $0.name) }
-        )
-
-        TVFormPicker(
-            title: String(localized: "Series Type"),
-            selection: $series.seriesType,
-            options: SeriesType.allCases.map { ($0, $0.label) }
-        )
-
-        Toggle("Season Folders", isOn: $series.seasonFolder)
-
-        if !instance.tags.isEmpty {
-            TVTagsMenu(selection: $series.tags, tags: instance.tags)
-        }
-
-        if instance.rootFolders.count != 1 {
-            TVFormPicker(
-                title: String(localized: "Root Folder"),
-                selection: $series.rootFolderPath,
-                options: instance.rootFolders.map { ($0.path?.untrailingSlashIt, $0.label) }
-            )
-        }
-
-        TVFormPicker(
-            title: String(localized: "Start Search"),
-            selection: search,
-            options: SeriesSearchType.allCases.map { ($0, $0.label) }
-        )
-        .disabled(series.addOptions?.monitor == SeriesMonitorType.none)
-    }
-
-    private var monitor: Binding<SeriesMonitorType> {
-        Binding(
-            get: { series.addOptions?.monitor ?? .none },
-            set: { type in
-                series.addOptions?.monitor = type
-
-                if type == .none {
-                    series.addOptions?.search = .none
-                }
-            }
-        )
-    }
-
-    private var search: Binding<SeriesSearchType> {
-        Binding(
-            get: { series.addOptions?.search ?? .none },
-            set: { series.addOptions?.search = $0 }
-        )
+        .onChange(of: instance.qualityProfiles, selectAvailableValues)
+        .onChange(of: instance.rootFolders, selectAvailableValues)
     }
 
     // same defaults as `SeriesForm` on iOS and macOS
@@ -354,14 +219,14 @@ struct TVAddSeriesView: View {
         selectAvailableValues()
     }
 
-    // profiles and folders may still be loading when the form appears
+    // profiles and folders may still be loading when the form appears, the defaults are kept until then
     private func selectAvailableValues() {
-        if !instance.qualityProfiles.contains(where: { $0.id == series.qualityProfileId }) {
-            series.qualityProfileId = instance.qualityProfiles.first?.id ?? 0
+        if let first = instance.qualityProfiles.first, !instance.qualityProfiles.contains(where: { $0.id == series.qualityProfileId }) {
+            series.qualityProfileId = first.id
         }
 
-        if !instance.rootFolders.contains(where: { $0.path?.untrailingSlashIt == series.rootFolderPath }) {
-            series.rootFolderPath = instance.rootFolders.first?.path?.untrailingSlashIt
+        if let first = instance.rootFolders.first, !instance.rootFolders.contains(where: { $0.path?.untrailingSlashIt == series.rootFolderPath }) {
+            series.rootFolderPath = first.path?.untrailingSlashIt
         }
     }
 

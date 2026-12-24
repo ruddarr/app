@@ -52,16 +52,10 @@ struct TVContentView: View {
                 }
             }
         }
-        #if DEBUG
-            .onAppear {
-                if let value = TVLaunchArgument.value("tvTab"), let launchTab = TVTab(rawValue: value) {
-                    tab = launchTab
-                }
-            }
-        #endif
-        .onChange(of: settings.instances, initial: true) {
-            selectInstances()
-        }
+        .onChange(of: settings.instances, initial: true, selectInstances)
+        // the settings and deep links only select an instance, it's switched here
+        .onChange(of: settings.radarrInstanceId, selectInstances)
+        .onChange(of: settings.sonarrInstanceId, selectInstances)
         // not on the `App` like iOS: its phase starts in the background on tvOS, a launch would count as a return
         .onChange(of: scenePhase, initial: true, Lifecycle.shared.phaseChanged)
         .onBecomeActive(perform: refreshLibraries)
@@ -102,7 +96,7 @@ struct TVContentView: View {
     }
 }
 
-enum TVTab: String, Hashable {
+enum TVTab: Hashable {
     case movies
     case series
     case calendar

@@ -30,15 +30,20 @@ enum TVRoute: Hashable {
 }
 
 private struct TVRouteDestinations: ViewModifier {
+    @Environment(AppSettings.self) private var settings
     @Environment(RadarrInstance.self) private var radarrInstance
     @Environment(SonarrInstance.self) private var sonarrInstance
 
     func body(content: Content) -> some View {
         content.navigationDestination(for: TVRoute.self) { route in
-            if ![radarrInstance.id, sonarrInstance.id].contains(route.instanceId) {
-                TVStalePage()
-            } else {
+            if [radarrInstance.id, sonarrInstance.id].contains(route.instanceId) {
                 destination(route)
+            } else if [settings.radarrInstance?.id, settings.sonarrInstance?.id].contains(route.instanceId) {
+                // a deep link just selected this instance, `TVContentView` is about to switch to it
+                TVLoadingView()
+                    .tvPageFocus()
+            } else {
+                TVStalePage()
             }
         }
     }
@@ -186,6 +191,14 @@ extension View {
     }
 }
 
+/// Leaves a page once the sheet over it has closed, popping both at once may be ignored.
+@MainActor
+func tvDismiss(_ isPresented: Binding<Bool>, then dismiss: DismissAction) async {
+    isPresented.wrappedValue = false
+    try? await Task.sleep(for: .milliseconds(400))
+    dismiss()
+}
+
 struct TVErrorView: View {
     let error: API.Error
     var retry: (() -> Void)?
@@ -302,57 +315,5 @@ struct TVCertification: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 2)
             .overlay(RoundedRectangle(cornerRadius: 6).stroke(.secondary, lineWidth: 2))
-    }
-}
-
-#if DEBUG
-    /// Launch arguments to open screens directly when taking screenshots, e.g. `-tvTab series -tvSeries 15`.
-    enum TVLaunchArgument {
-        static func value(_ name: String) -> String? {
-            let arguments = ProcessInfo.processInfo.arguments
-
-            guard let index = arguments.firstIndex(of: "-\(name)"), arguments.indices.contains(index + 1) else {
-                return nil
-            }
-
-            return arguments[index + 1]
-        }
-
-        static func id(_ name: String) -> Int? {
-            value(name).flatMap(Int.init)
-        }
-    }
-
-    /// Moves the focus to a view when launched with `-tvFocus <name>`, the simulator has no remote to drive.
-    private struct TVDebugFocus: ViewModifier {
-        let name: String
-
-        @FocusState private var isFocused: Bool
-
-        func body(content: Content) -> some View {
-            content
-                .focused($isFocused)
-                .task {
-                    guard TVLaunchArgument.value("tvFocus") == name else { return }
-                    // wait for mock requests that disable controls while loading
-                    try? await Task.sleep(for: .seconds(3))
-                    isFocused = true
-                }
-        }
-    }
-#endif
-
-extension View {
-    @ViewBuilder
-    func tvDebugFocus(_ name: String, if condition: Bool = true) -> some View {
-        #if DEBUG
-            if condition {
-                modifier(TVDebugFocus(name: name))
-            } else {
-                self
-            }
-        #else
-            self
-        #endif
     }
 }

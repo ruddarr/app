@@ -6,6 +6,9 @@ struct Ruddarr: App {
     nonisolated static let group = "group.com.ruddarr"
 
     init() {
+        // instances sync through the iCloud key-value store, the app has no CloudKit entitlement
+        dependencies.cloudkit = .mock
+
         Migrations.run()
         startSentry()
         InstancesStore.shared.start()

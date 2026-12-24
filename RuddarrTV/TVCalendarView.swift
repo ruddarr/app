@@ -65,7 +65,6 @@ struct TVCalendarView: View {
         // grouped by instance as they load
         let episodes = (calendar.episodes[timestamp] ?? [])
             .sorted { ($0.airDateUtc ?? .distantPast) < ($1.airDateUtc ?? .distantPast) }
-        let isFirstDay = timestamp == upcomingDates.first
 
         return VStack(alignment: .leading, spacing: 0) {
             TVSectionHeader(title: dayLabel(date), subtitle: date.formatted(.dateTime.month(.wide).day()))
@@ -83,7 +82,6 @@ struct TVCalendarView: View {
                             // detail pages show the selected instance, items of others can't be opened
                             route: movie.instanceId == radarrInstance.id ? .movie(movie.id, instance: radarrInstance.id) : nil
                         )
-                        .tvDebugFocus("calendar", if: isFirstDay && movie.id == movies.first?.id)
                     }
 
                     ForEach(episodes) { episode in
@@ -96,7 +94,6 @@ struct TVCalendarView: View {
                             isDownloaded: episode.isDownloaded,
                             route: episode.instanceId == sonarrInstance.id ? .series(episode.seriesId, instance: sonarrInstance.id) : nil
                         )
-                        .tvDebugFocus("calendar", if: isFirstDay && movies.isEmpty && episode.id == episodes.first?.id)
                     }
                 }
                 .padding(.vertical, 28)

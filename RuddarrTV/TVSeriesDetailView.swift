@@ -338,6 +338,8 @@ struct TVSeriesDetailView: View {
         }
 
         showSeasonMessage(TVStatus(String(localized: "Season Search Queued")), for: season)
+
+        Telemetry.record(.seasonSearchDispatched)
     }
 
     // a late result of another season mustn't show under the selected one
@@ -359,16 +361,11 @@ struct TVSeriesDetailView: View {
             return
         }
 
-        // leave the page once the sheet has closed, popping both at once may be ignored
-        presentingDelete = false
-        try? await Task.sleep(for: .milliseconds(400))
-        dismiss()
+        await tvDismiss($presentingDelete, then: dismiss)
 
         // search results still list the series as added, refresh them once the page is gone
         if !lookup.isSearching, lookup.items?.contains(where: { $0.tvdbId == tvdbId }) == true {
-            let query = lookup.searchedQuery
-            lookup.searchedQuery = ""
-            await lookup.search(query: query)
+            await lookup.search(query: lookup.searchedQuery, force: true)
         }
     }
 
@@ -380,5 +377,7 @@ struct TVSeriesDetailView: View {
         }
 
         message = TVStatus(String(localized: "Monitored Search Queued"))
+
+        Telemetry.record(.seriesSearchDispatched)
     }
 }

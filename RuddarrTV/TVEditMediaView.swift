@@ -1,11 +1,10 @@
 import SwiftUI
 
-/// Full screen form to edit a movie of the library, with the same fields as `MovieForm` on iOS and macOS.
+/// Full screen form to edit a movie of the library.
 struct TVEditMovieForm: View {
     @Binding var movie: Movie
     @Binding var message: TVStatus?
 
-    @Environment(AppSettings.self) private var settings
     @Environment(RadarrInstance.self) private var instance
     @Environment(\.dismiss) private var dismiss
 
@@ -14,7 +13,6 @@ struct TVEditMovieForm: View {
     @State private var confirmingMove = false
     @State private var isSaving = false
     @State private var error: String?
-    @State private var isLoadingMetadata = true
 
     init(movie: Binding<Movie>, message: Binding<TVStatus?>) {
         self._movie = movie
@@ -23,7 +21,7 @@ struct TVEditMovieForm: View {
     }
 
     var body: some View {
-        TVAddForm(
+        TVMediaForm(
             title: movie.title,
             subtitle: movie.yearLabel,
             poster: movie.remotePoster,
@@ -39,33 +37,8 @@ struct TVEditMovieForm: View {
                 Task { await save() }
             }
         } fields: {
-            Toggle("Monitored", isOn: $draft.monitored)
-
-            TVFormPicker(
-                title: String(localized: "Minimum Availability"),
-                selection: $draft.minimumAvailability,
-                options: [MovieStatus.announced, .inCinemas, .released].map { ($0, $0.label) }
-            )
-
-            TVFormPicker(
-                title: String(localized: "Quality Profile"),
-                selection: $draft.qualityProfileId,
-                options: instance.qualityProfiles.map { ($0.id, $0.name) }
-            )
-
-            if instance.rootFolders.count != 1 {
-                TVFormPicker(
-                    title: String(localized: "Root Folder"),
-                    selection: $draft.rootFolderPath,
-                    options: instance.rootFolders.map { ($0.path?.untrailingSlashIt, $0.label) }
-                )
-            }
-
-            if !instance.tags.isEmpty {
-                TVTagsMenu(selection: $draft.tags, tags: instance.tags)
-            }
+            TVMovieFields(movie: $draft)
         }
-        .environment(\.tvIsLoadingMetadata, isLoadingMetadata)
         .alert("Move the movie files to \"\(draft.rootFolderPath ?? "")\"?", isPresented: $confirmingMove) {
             Button("Move Files", role: .destructive) { Task { await save(moveFiles: true) } }
             Button("No") { Task { await save() } }
@@ -75,12 +48,7 @@ struct TVEditMovieForm: View {
             // the root folder list holds paths without trailing slashes
             draft.rootFolderPath = draft.rootFolderPath?.untrailingSlashIt
         }
-        .task {
-            if let model = await instance.fetchMetadata() {
-                settings.saveInstanceMetadata(model)
-            }
-            isLoadingMetadata = false
-        }
+        .tvLoadsMetadata { await instance.fetchMetadata() }
     }
 
     private var hasRootFolderChanged: Bool {
@@ -106,12 +74,11 @@ struct TVEditMovieForm: View {
     }
 }
 
-/// Full screen form to edit a series of the library, with the same fields as `SeriesForm` on iOS and macOS.
+/// Full screen form to edit a series of the library.
 struct TVEditSeriesForm: View {
     @Binding var series: Series
     @Binding var message: TVStatus?
 
-    @Environment(AppSettings.self) private var settings
     @Environment(SonarrInstance.self) private var instance
     @Environment(\.dismiss) private var dismiss
 
@@ -120,7 +87,6 @@ struct TVEditSeriesForm: View {
     @State private var confirmingMove = false
     @State private var isSaving = false
     @State private var error: String?
-    @State private var isLoadingMetadata = true
 
     init(series: Binding<Series>, message: Binding<TVStatus?>) {
         self._series = series
@@ -129,7 +95,7 @@ struct TVEditSeriesForm: View {
     }
 
     var body: some View {
-        TVAddForm(
+        TVMediaForm(
             title: series.title,
             subtitle: series.yearLabel,
             poster: series.remotePoster,
@@ -145,9 +111,8 @@ struct TVEditSeriesForm: View {
                 Task { await save() }
             }
         } fields: {
-            fields
+            TVSeriesFields(series: $draft)
         }
-        .environment(\.tvIsLoadingMetadata, isLoadingMetadata)
         .alert("Move the series files to \"\(draft.rootFolderPath ?? "")\"?", isPresented: $confirmingMove) {
             Button("Move Files", role: .destructive) { Task { await save(moveFiles: true) } }
             Button("No") { Task { await save() } }
@@ -157,48 +122,7 @@ struct TVEditSeriesForm: View {
             // the root folder list holds paths without trailing slashes
             draft.rootFolderPath = draft.rootFolderPath?.untrailingSlashIt
         }
-        .task {
-            if let model = await instance.fetchMetadata() {
-                settings.saveInstanceMetadata(model)
-            }
-            isLoadingMetadata = false
-        }
-    }
-
-    @ViewBuilder
-    private var fields: some View {
-        Toggle("Monitored", isOn: $draft.monitored)
-
-        Toggle("Monitor New Seasons", isOn: Binding(
-            get: { draft.monitorNewItems == .all },
-            set: { draft.monitorNewItems = $0 ? .all : SeriesMonitorNewItems.none }
-        ))
-
-        TVFormPicker(
-            title: String(localized: "Quality Profile"),
-            selection: $draft.qualityProfileId,
-            options: instance.qualityProfiles.map { (Optional($0.id), $0.name) }
-        )
-
-        TVFormPicker(
-            title: String(localized: "Series Type"),
-            selection: $draft.seriesType,
-            options: SeriesType.allCases.map { ($0, $0.label) }
-        )
-
-        Toggle("Season Folders", isOn: $draft.seasonFolder)
-
-        if !instance.tags.isEmpty {
-            TVTagsMenu(selection: $draft.tags, tags: instance.tags)
-        }
-
-        if instance.rootFolders.count != 1 {
-            TVFormPicker(
-                title: String(localized: "Root Folder"),
-                selection: $draft.rootFolderPath,
-                options: instance.rootFolders.map { ($0.path?.untrailingSlashIt, $0.label) }
-            )
-        }
+        .tvLoadsMetadata { await instance.fetchMetadata() }
     }
 
     private var hasRootFolderChanged: Bool {

@@ -50,14 +50,7 @@ struct TVArtwork: View {
 
     // TMDb serves huge originals, a smaller rendition is plenty
     private var sizedURL: URL? {
-        guard let url = URL(string: url ?? "") else { return nil }
-
-        guard url.host()?.hasSuffix("image.tmdb.org") == true else { return url }
-
-        let size = width > 800 ? "w1280" : "w780"
-        let sized = url.absoluteString.replacingOccurrences(of: "/t/p/original/", with: "/t/p/\(size)/")
-
-        return URL(string: sized) ?? url
+        URL(string: url ?? "").map { Images.sized($0, tmdb: width > 800 ? "w1280" : "w780") }
     }
 }
 
@@ -246,7 +239,6 @@ struct TVPosterGrid<Item: Identifiable, Label: View>: View {
                         label(item)
                     }
                     .buttonStyle(.borderless)
-                    .tvDebugFocus("grid", if: item.id == items.first?.id)
                 }
             }
             .padding(.horizontal, TVLayout.horizontalMargin)

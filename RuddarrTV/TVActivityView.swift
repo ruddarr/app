@@ -16,7 +16,7 @@ struct TVActivityView: View {
         }
         .sheet(item: $selection) { selected in
             // the queue refreshes while the sheet is open
-            TVQueueItemSheet(item: items.first { $0.rowId == selected.rowId } ?? selected) { route in
+            TVQueueItemSheet(item: current(selected) ?? selected) { route in
                 selection = nil
 
                 // pushing while the sheet is still closing would be ignored
@@ -26,9 +26,9 @@ struct TVActivityView: View {
                 }
             }
         }
-        .onChange(of: items.map(\.rowId)) { _, rowIds in
+        .onChange(of: queue.items) {
             // the download finished or was removed elsewhere
-            if let selection, !rowIds.contains(selection.rowId) { self.selection = nil }
+            if let selection, current(selection) == nil { self.selection = nil }
         }
         .task {
             // `Queue` polls every 5 seconds, fetch right away when the tab opens
@@ -72,7 +72,6 @@ struct TVActivityView: View {
                             TVQueueRow(item: item)
                         }
                         .buttonStyle(.card)
-                        .tvDebugFocus("activity", if: item.rowId == items.first?.rowId)
                     }
                 }
                 .padding(.horizontal, TVLayout.horizontalMargin)
@@ -96,9 +95,18 @@ struct TVActivityView: View {
         error.errorDescription ?? String(localized: "Something Went Wrong")
     }
 
+    // looked up by its task, another episode may lead its season pack by now
+    private func current(_ selected: QueueItem) -> QueueItem? {
+        guard let instanceId = selected.instanceId else { return nil }
+        guard let task = queue.items[instanceId]?.first(where: { $0.id == selected.id }) else { return nil }
+
+        return items.first { $0.taskGroup == task.taskGroup }
+    }
+
     private var items: [QueueItem] {
         queue.items.values
             .flatMap { $0 }
+            .groupedByTask()
             .sorted { ($0.added ?? .distantPast) > ($1.added ?? .distantPast) }
     }
 }

@@ -59,12 +59,12 @@ class Images {
         )
     }
 
-    private static func sized(_ url: URL) -> URL {
+    // TMDb serves huge originals, a smaller rendition is plenty
+    static func sized(_ url: URL, tmdb size: String = "w780") -> URL {
         guard let host = url.host(percentEncoded: false) else { return url }
 
-        // use w780 as source for TMDb posters
         if host.hasSuffix("image.tmdb.org") {
-            let sized = url.absoluteString.replacingOccurrences(of: "/t/p/original/", with: "/t/p/w780/")
+            let sized = url.absoluteString.replacingOccurrences(of: "/t/p/original/", with: "/t/p/\(size)/")
             return URL(string: sized) ?? url
         }
 

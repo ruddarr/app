@@ -2,8 +2,6 @@ import SwiftUI
 
 struct TVSettingsView: View {
     @Environment(AppSettings.self) private var settings
-    @Environment(RadarrInstance.self) private var radarrInstance
-    @Environment(SonarrInstance.self) private var sonarrInstance
 
     var body: some View {
         NavigationStack {
@@ -16,16 +14,6 @@ struct TVSettingsView: View {
                     .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, TVLayout.horizontalMargin)
-        }
-        .onChange(of: settings.radarrInstanceId) {
-            if let instance = settings.radarrInstance, instance.id != radarrInstance.id {
-                radarrInstance.switchTo(instance)
-            }
-        }
-        .onChange(of: settings.sonarrInstanceId) {
-            if let instance = settings.sonarrInstance, instance.id != sonarrInstance.id {
-                sonarrInstance.switchTo(instance)
-            }
         }
     }
 

@@ -59,7 +59,6 @@ struct TVEpisodeShelf: View {
                     }
                     .buttonStyle(.card)
                     .focused($focused, equals: episode.id)
-                    .tvDebugFocus("episode", if: episode.id == episodes.first?.id)
                 }
             }
             .padding(.vertical, Self.padding)
@@ -175,7 +174,7 @@ struct TVEpisodeSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(spacing: 32) {
                         Button {
-                            Task { await perform { await dispatchSearch(episode) } }
+                            Task { await perform(after: instance.series.isWorking) { await dispatchSearch(episode) } }
                         } label: {
                             Label("Automatic Search", systemImage: "magnifyingglass")
                         }
@@ -188,7 +187,7 @@ struct TVEpisodeSheet: View {
                         }
 
                         Button {
-                            Task { await perform { await toggleMonitor(episode) } }
+                            Task { await perform(after: isUpdatingEpisodes) { await toggleMonitor(episode) } }
                         } label: {
                             Label(
                                 // like seasons, episodes of an unmonitored series read as unmonitored
@@ -211,11 +210,16 @@ struct TVEpisodeSheet: View {
         }
     }
 
+    // a fetch would overwrite the new state and share its error with the request
+    private var isUpdatingEpisodes: Bool {
+        instance.episodes.isFetching || instance.episodes.isMonitoring != 0
+    }
+
     // waits for the background refreshes of the page, a press is never dropped
-    private func perform(_ action: () async -> Void) async {
+    private func perform(after isBusy: @autoclosure () -> Bool, _ action: () async -> Void) async {
         // cleared, so a repeated action shows and announces its result again
         message = nil
-        await tvPerform($isActing, after: instance.series.isWorking, action)
+        await tvPerform($isActing, after: isBusy(), action)
     }
 
     private func toggleMonitor(_ episode: Episode) async {
@@ -227,6 +231,7 @@ struct TVEpisodeSheet: View {
         guard await instance.episodes.monitor([episode.id], !original) else {
             instance.episodes.items.revert(\.monitored, to: original, id: episode.id)
             message = .error(instance.episodes.error?.errorDescription)
+            instance.episodes.error = nil
             return
         }
 
@@ -241,5 +246,7 @@ struct TVEpisodeSheet: View {
         }
 
         message = TVStatus(String(localized: "Episode Search Queued"))
+
+        Telemetry.record(.episodeSearchDispatched)
     }
 }

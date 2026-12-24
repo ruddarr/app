@@ -26,11 +26,6 @@ struct TVSearchView: View {
             .searchable(text: $query)
             .tvRouteDestinations()
         }
-        #if DEBUG
-            .onAppear {
-                query = TVLaunchArgument.value("tvQuery") ?? query
-            }
-        #endif
         // libraries are normally loaded by their tabs, but search may be opened first
         .task(id: radarrInstance.id) {
             guard !radarrInstance.isVoid, radarrInstance.movies.items.isEmpty else { return }
@@ -48,22 +43,14 @@ struct TVSearchView: View {
 
             // back to the last query looked up, while a lookup of another one runs or after it failed: it
             // cleared those results and the lookups skip the last query, so it must be looked up again
-            let radarrLookup = radarrInstance.lookup
-            if radarrLookup.isSearching || radarrLookup.error != nil, radarrLookup.searchedQuery == trimmedQuery {
-                radarrLookup.searchedQuery = ""
-            }
-
-            let sonarrLookup = sonarrInstance.lookup
-            if sonarrLookup.isSearching || sonarrLookup.error != nil, sonarrLookup.searchedQuery == trimmedQuery {
-                sonarrLookup.searchedQuery = ""
-            }
-
             if !radarrInstance.isVoid {
-                await radarrInstance.lookup.search(query: trimmedQuery)
+                let lookup = radarrInstance.lookup
+                await lookup.search(query: trimmedQuery, force: lookup.isSearching || lookup.error != nil)
             }
 
             if !sonarrInstance.isVoid {
-                await sonarrInstance.lookup.search(query: trimmedQuery)
+                let lookup = sonarrInstance.lookup
+                await lookup.search(query: trimmedQuery, force: lookup.isSearching || lookup.error != nil)
             }
         }
     }

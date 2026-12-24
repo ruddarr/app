@@ -209,7 +209,6 @@ struct TVOverviewButton: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(TVHighlightButtonStyle())
-        .tvDebugFocus("overview")
         .sheet(isPresented: $isPresented) {
             TVTextSheet(title: title, text: overview)
         }

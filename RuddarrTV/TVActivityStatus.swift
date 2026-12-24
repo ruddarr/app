@@ -55,7 +55,7 @@ final class TVSearchTracker {
             try? await Task.sleep(for: .seconds(5))
             guard !Task.isCancelled else { return }
 
-            await Queue.shared.fetchTasks()
+            // `Queue` polls the downloads on its own
             await refresh()
 
             if isDone() {

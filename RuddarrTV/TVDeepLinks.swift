@@ -20,11 +20,6 @@ final class TVDeepLinks {
 extension TVDeepLinks {
     /// The tab a URL opens and, in the movies and series tabs, the media to show and the instance it belongs to.
     static func destination(for url: URL) -> (tab: TVTab, mediaId: Int?, instance: String?)? {
-        // `QuickActions.Deeplink` maps `ruddarr://series` to the movies tab
-        if url.host() == "series", url.path().isEmpty || url.path() == "/" {
-            return (.series, nil, nil)
-        }
-
         guard let deeplink = try? QuickActions.Deeplink(url: url) else {
             return nil
         }
@@ -34,6 +29,7 @@ extension TVDeepLinks {
         case .openCalendar: (.calendar, nil, nil)
         case .openActivity: (.activity, nil, nil)
         case .openMovies: (.movies, nil, nil)
+        case .openSeriesTab: (.series, nil, nil)
         case .addMovie, .addSeries: (.search, nil, nil)
         case .openMovie(let id, let instance): (.movies, id, instance)
         case .openSeries(let id, let instance),
@@ -65,33 +61,27 @@ private struct TVDeepLinkHandler: ViewModifier {
     // a link naming an instance that's gone only opens the tab, the same id is another title in the current one
     private func route(_ tab: TVTab, _ id: Int, _ instance: String?) -> TVRoute? {
         switch tab {
-        case .movies where switchInstance(instance, .radarr):
-            .movie(id, instance: radarrInstance.id)
-        case .series where switchInstance(instance, .sonarr):
-            .series(id, instance: sonarrInstance.id)
-        default:
-            nil
+        case .movies: selectInstance(instance, .radarr).map { TVRoute.movie(id, instance: $0) }
+        case .series: selectInstance(instance, .sonarr).map { TVRoute.series(id, instance: $0) }
+        default: nil
         }
     }
 
-    /// Switches to the instance a link names, `false` when it can't be found.
-    private func switchInstance(_ idOrName: String?, _ type: InstanceType) -> Bool {
+    /// Selects the instance a link names, the current one without a name, `nil` when it can't be found.
+    private func selectInstance(_ idOrName: String?, _ type: InstanceType) -> Instance.ID? {
         // `QuickActions.Deeplink` writes `instance=` without one
-        guard let idOrName, !idOrName.isEmpty else { return true }
-        guard let target = settings.instanceBy(idOrName), target.type == type else { return false }
-
-        switch type {
-        case .radarr where radarrInstance.id != target.id:
-            settings.radarrInstanceId = target.id
-            radarrInstance.switchTo(target)
-        case .sonarr where sonarrInstance.id != target.id:
-            settings.sonarrInstanceId = target.id
-            sonarrInstance.switchTo(target)
-        default:
-            break
+        guard let idOrName, !idOrName.isEmpty else {
+            return type == .radarr ? radarrInstance.id : sonarrInstance.id
         }
 
-        return true
+        guard let target = settings.instanceBy(idOrName), target.type == type else { return nil }
+
+        switch type {
+        case .radarr: settings.radarrInstanceId = target.id
+        case .sonarr: settings.sonarrInstanceId = target.id
+        }
+
+        return target.id
     }
 }
 

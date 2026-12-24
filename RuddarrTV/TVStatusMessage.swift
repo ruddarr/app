@@ -94,5 +94,7 @@ func tvPerform(_ isActing: Binding<Bool>, after isBusy: @autoclosure () -> Bool,
         try? await Task.sleep(for: .milliseconds(50))
     }
 
+    guard !Task.isCancelled else { return }
+
     await action()
 }

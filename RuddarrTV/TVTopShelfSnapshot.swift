@@ -158,8 +158,8 @@ extension TopShelfSnapshot {
         )
     }
 
-    // Top Shelf posters are at most ~400pt wide, like `Images` use w780 instead of TMDb originals
+    // Top Shelf posters are at most ~400pt wide
     private static func poster(_ remote: String?) -> URL? {
-        remote.flatMap { URL(string: $0.replacingOccurrences(of: "/t/p/original/", with: "/t/p/w780/")) }
+        remote.flatMap { URL(string: $0) }.map { Images.sized($0) }
     }
 }

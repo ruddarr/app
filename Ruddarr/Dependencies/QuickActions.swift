@@ -45,6 +45,10 @@ final class QuickActions {
         dependencies.router.selectedTab = .movies
     }
 
+    var openSeriesTab: @MainActor () -> Void = {
+        dependencies.router.selectedTab = .series
+    }
+
     var openMovieSearch: @MainActor (String) -> Void = { query in
         var searchText: String = query
 
@@ -146,6 +150,7 @@ extension QuickActions {
         case openCalendar
         case openActivity
         case openMovies
+        case openSeriesTab
         case openMovie(_ id: Movie.ID, _ instance: String?)
         case addMovie(_ query: String = "")
         case openSeries(_ id: Series.ID, _ instance: String?)
@@ -154,6 +159,7 @@ extension QuickActions {
         case addSeries(_ query: String = "")
 
         @MainActor
+        // swiftlint:disable:next cyclomatic_complexity
         func callAsFunction() {
             switch self {
             case .openApp:
@@ -164,6 +170,8 @@ extension QuickActions {
                 dependencies.quickActions.openActivity()
             case .openMovies:
                 dependencies.quickActions.openMovies()
+            case .openSeriesTab:
+                dependencies.quickActions.openSeriesTab()
             case .addMovie(let query):
                 dependencies.quickActions.openMovieSearch(query)
             case .openMovie(let movie, let instance):
@@ -211,7 +219,7 @@ extension QuickActions.Deeplink {
             let instance = components.queryItems?.first { $0.name == "instance" }?.value
             self = .openMovie(id, instance)
         case "series":
-            self = .openMovies
+            self = .openSeriesTab
         case "series/search":
             self = .addSeries()
         case _ where action.hasPrefix("series/search/"):
