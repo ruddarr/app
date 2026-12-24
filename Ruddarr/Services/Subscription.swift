@@ -112,6 +112,7 @@ enum SubscriptionStatus: String {
     }
 }
 
+#if !os(tvOS)
 struct RuddarrPlusSheet: View {
     let privacy = URL(string: "https://ruddarr.com/privacy")!
     let terms = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
@@ -157,3 +158,4 @@ struct RuddarrPlusSheetContent: View {
         .padding()
     }
 }
+#endif

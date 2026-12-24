@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Added
 - Option to search right after adding a movie or series
+- Apple TV app to browse, search, add, edit and monitor movies and series, with manual search, download progress, the calendar, activity queue and Top Shelf
 
 ### Fixed
 - Fixed notifications stopping after 30 days
@@ -19,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show human-readable subtitle types in movie file details
 - Hide redundant audio track titles in movie file details
 - Fixed Popular This Week showing an outdated list
+- Fixed `ruddarr://series` links opening the Movies tab
 
 ## 2.2.0 - 2026-11-30
 ### Added

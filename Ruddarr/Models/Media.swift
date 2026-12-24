@@ -6,7 +6,9 @@ protocol Media: Identifiable, Sendable where ID: Sendable {
     var remotePoster: String? { get }
 
     var searchableHash: String { get }
+    #if !os(tvOS)
     func searchableItem(poster: URL?) -> CSSearchableItem
+    #endif
 }
 
 struct Tag: Identifiable, Equatable, Codable {

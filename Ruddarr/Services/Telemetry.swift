@@ -1,6 +1,8 @@
 import Foundation
 import CloudKit
-import TelemetryDeck
+#if !os(tvOS)
+    import TelemetryDeck
+#endif
 @preconcurrency import Sentry
 
 enum Metric: String {
@@ -41,6 +43,7 @@ actor Telemetry {
         }
     }
 
+#if !os(tvOS)
     static func maybePing(with settings: AppSettings) {
         let hoursSincePing = Occurrence.hoursSince("telemetryUploaded")
 
@@ -84,4 +87,5 @@ actor Telemetry {
             leaveBreadcrumb(.info, category: "telemetry", message: "Sent ping", data: payload)
         }
     }
+#endif
 }

@@ -251,6 +251,7 @@ struct Movie: Media, Identifiable, Equatable, Codable {
 }
 
 extension Movie {
+    #if !os(tvOS)
     func searchableItem(poster: URL?) -> CSSearchableItem {
         let attributes = CSSearchableItemAttributeSet(contentType: UTType.movie)
         attributes.title = title
@@ -276,6 +277,7 @@ extension Movie {
             attributeSet: attributes
         )
     }
+    #endif
 
     var searchableHash: String {
         "\(id):\(sortTitle):\(year):\(runtime)"

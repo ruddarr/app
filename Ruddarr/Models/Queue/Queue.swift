@@ -234,3 +234,20 @@ private extension Queue {
         }
     }
 }
+
+extension Sequence where Element == QueueItem {
+    /// One item per download, as season packs have a task for each of their episodes.
+    func groupedByTask() -> [QueueItem] {
+        let groups = Dictionary(grouping: self, by: \.taskGroup)
+        var seen: Set<String> = []
+
+        return compactMap { item in
+            guard seen.insert(item.taskGroup).inserted else { return nil }
+            guard let count = groups[item.taskGroup]?.count, count > 1 else { return item }
+
+            var group = item
+            group.groupTasks(count)
+            return group
+        }
+    }
+}

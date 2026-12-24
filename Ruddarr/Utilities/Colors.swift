@@ -41,6 +41,11 @@ extension ShapeStyle where Self == Color {
     static var secondarySystemGroupedBackground: Color { Color(UIColor.secondarySystemGroupedBackground) }
 
     static var buttonFill: Color { Color(UIColor.secondarySystemFill) }
+#elseif os(tvOS)
+    // tvOS has no system fill or background colors, approximate those the shared views use
+    static var card: Color { Color.primary.opacity(0.08) }
+    static var systemFill: Color { Color.primary.opacity(0.2) }
+    static var systemBackground: Color { .clear }
 #else
     static var card: Color { .tertiarySystemFill }
     static var elevatedCard: Color { .secondarySystemFill }

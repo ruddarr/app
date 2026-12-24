@@ -55,7 +55,9 @@ class SeriesLookup {
         return searchedQuery == query && isEmpty()
     }
 
-    func search(query: String) async {
+    func search(query: String, force: Bool = false) async {
+        if force { searchedQuery = "" }
+
         if searchedQuery == query || searchTaskQuery == query {
             return
         }

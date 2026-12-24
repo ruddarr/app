@@ -1,5 +1,6 @@
 Added
 - Option to search right after adding a movie or series
+- Apple TV app to browse, search, add, edit and monitor movies and series, with manual search, download progress, the calendar, activity queue and Top Shelf
 
 Fixed
 - Fixed notifications stopping after 30 days
@@ -11,3 +12,4 @@ Fixed
 - Show human-readable subtitle types in movie file details
 - Hide redundant audio track titles in movie file details
 - Fixed Popular This Week showing an outdated list
+- Fixed `ruddarr://series` links opening the Movies tab
