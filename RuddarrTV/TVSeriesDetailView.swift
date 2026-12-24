@@ -76,7 +76,7 @@ struct TVSeriesDetailView: View {
                 series.runtimeLabel ?? "",
                 series.genreLabel,
             ],
-            certification: series.certification.flatMap { $0.isEmpty || $0 == "0" ? nil : $0 },
+            certification: series.certification,
             overview: series.overview,
             information: information,
             message: message,
@@ -85,20 +85,13 @@ struct TVSeriesDetailView: View {
             if let download {
                 TVDownloadTag(item: download)
             } else {
-                TVTag(label: series.stateLabel, systemImage: stateIcon, tint: stateTint)
+                TVStateTag(series: series)
             }
 
-            TVTag(
-                label: series.monitored ? String(localized: "Monitored") : String(localized: "Unmonitored"),
-                systemImage: series.monitored ? "bookmark.fill" : "bookmark.slash"
-            )
+            TVMonitoredTag(isMonitored: series.monitored)
 
-            if let rating = series.ratings, rating.votes > 0, rating.value > 0 {
-                Label(rating.value.formatted(.number.precision(.fractionLength(1))), systemImage: "star.fill")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.leading, 12)
-            }
+            TVSeriesRating(series: series)
+                .padding(.leading, 12)
         } actions: {
             HStack(spacing: 32) {
                 Group {
@@ -112,11 +105,8 @@ struct TVSeriesDetailView: View {
                     Button {
                         Task { await perform(toggleMonitor) }
                     } label: {
-                        Label(
-                            series.monitored ? "Unmonitor" : "Monitor",
-                            systemImage: series.monitored ? "bookmark.fill" : "bookmark"
-                        )
-                        .labelStyle(.iconOnly)
+                        TVMonitorLabel(isMonitored: series.monitored)
+                            .labelStyle(.iconOnly)
                     }
                     .focused($focusedAction, equals: .monitor)
 
@@ -192,11 +182,8 @@ struct TVSeriesDetailView: View {
                     .padding(.leading, 16)
             }
 
-            TVTag(
-                label: isMonitored(season) ? String(localized: "Monitored") : String(localized: "Unmonitored"),
-                systemImage: isMonitored(season) ? "bookmark.fill" : "bookmark.slash"
-            )
-            .padding(.leading, season.progressLabel == nil ? 16 : 0)
+            TVMonitoredTag(isMonitored: isMonitored(season))
+                .padding(.leading, season.progressLabel == nil ? 16 : 0)
 
             TVStatusMessage(status: seasonMessage, isWorking: actingSeasons.contains(season.id))
                 .padding(.leading, 8)
@@ -218,7 +205,7 @@ struct TVSeriesDetailView: View {
             ProgressView()
                 .frame(maxWidth: .infinity, minHeight: TVEpisodeShelf.height)
         } else if episodes.isEmpty, let error = instance.episodes.error {
-            Text(error.errorDescription ?? String(localized: "Something Went Wrong"))
+            Text(error.errorDescriptionFallback)
                 .foregroundStyle(.secondary)
                 .frame(minHeight: TVEpisodeShelf.height)
         } else if episodes.isEmpty {
@@ -259,23 +246,7 @@ struct TVSeriesDetailView: View {
 
     // the most advanced download of this series' episodes in the queue, if any
     private var download: QueueItem? {
-        Queue.shared.active
-            .filter { $0.seriesId == series.id && $0.instanceId == instance.id }
-            .max { $0.queueStatus < $1.queueStatus }
-    }
-
-    private var stateIcon: String {
-        if series.isDownloaded { return "checkmark.circle.fill" }
-        if series.isWaiting { return "clock.fill" }
-        if series.monitored { return "exclamationmark.circle.fill" }
-        return "minus.circle.fill"
-    }
-
-    private var stateTint: Color {
-        if series.isDownloaded { return .green }
-        if series.isWaiting { return .blue }
-        if series.monitored { return .orange }
-        return .secondary
+        Queue.shared.download(of: instance.id) { $0.seriesId == series.id }
     }
 
     // waits for the background refreshes of the page, a press is never dropped
@@ -302,12 +273,11 @@ struct TVSeriesDetailView: View {
 
         guard await instance.series.update(series) else {
             series.monitored.toggle()
-            message = .error(instance.series.error?.errorDescription)
-            instance.series.error = nil
+            message = .error(instance.series.error.take()?.errorDescription)
             return
         }
 
-        message = TVStatus(series.monitored ? String(localized: "Monitored") : String(localized: "Unmonitored"))
+        message = .monitored(series.monitored)
     }
 
     // Sonarr only stores a season's monitoring on the series, which is pushed back whole
@@ -319,12 +289,11 @@ struct TVSeriesDetailView: View {
 
         guard await instance.series.push(series) else {
             series.seasons.revert(\.monitored, to: original, id: season.id)
-            showSeasonMessage(.error(instance.series.error?.errorDescription), for: season)
-            instance.series.error = nil
+            showSeasonMessage(.error(instance.series.error.take()?.errorDescription), for: season)
             return
         }
 
-        showSeasonMessage(TVStatus(!original ? String(localized: "Monitored") : String(localized: "Unmonitored")), for: season)
+        showSeasonMessage(.monitored(!original), for: season)
 
         // monitoring a season changes the monitoring of its episodes too
         await instance.episodes.fetch(series)
@@ -332,8 +301,7 @@ struct TVSeriesDetailView: View {
 
     private func dispatchSeasonSearch(_ season: Season) async {
         guard await instance.series.command(.seasonSearch(series.id, season: season.id)) else {
-            showSeasonMessage(.error(instance.series.error?.errorDescription), for: season)
-            instance.series.error = nil
+            showSeasonMessage(.error(instance.series.error.take()?.errorDescription), for: season)
             return
         }
 
@@ -356,8 +324,7 @@ struct TVSeriesDetailView: View {
         guard await instance.series.delete(series, addExclusion: exclude, deleteFiles: deleteFiles) else {
             isClosing.wrappedValue = false
             presentingDelete = false
-            message = .error(instance.series.error?.errorDescription)
-            instance.series.error = nil
+            message = .error(instance.series.error.take()?.errorDescription)
             return
         }
 
@@ -371,8 +338,7 @@ struct TVSeriesDetailView: View {
 
     private func dispatchSearch() async {
         guard await instance.series.command(.seriesSearch(series.id)) else {
-            message = .error(instance.series.error?.errorDescription)
-            instance.series.error = nil
+            message = .error(instance.series.error.take()?.errorDescription)
             return
         }
 

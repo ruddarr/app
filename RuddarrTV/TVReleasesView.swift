@@ -189,8 +189,7 @@ struct TVMovieReleasesView: View {
                     indexerId: item.indexerId,
                     movieId: force ? movie.id : nil
                 ) else {
-                    defer { instance.movies.error = nil }
-                    return instance.movies.error?.errorDescription
+                    return instance.movies.error.take()?.errorDescription
                 }
 
                 Telemetry.record(.movieDownloaded)
@@ -233,8 +232,7 @@ struct TVSeriesReleasesView: View {
                     seasonId: force ? seasonId : nil,
                     episodeId: force ? episodeId : nil
                 ) else {
-                    defer { instance.series.error = nil }
-                    return instance.series.error?.errorDescription
+                    return instance.series.error.take()?.errorDescription
                 }
 
                 Telemetry.record(item.fullSeason ? .seasonDownloaded : .episodeDownloaded)

@@ -72,6 +72,15 @@ final class TVSearchTracker {
     }
 }
 
+extension Queue {
+    /// The most advanced download of a movie or series, if any.
+    func download(of instanceId: Instance.ID, where matches: (QueueItem) -> Bool) -> QueueItem? {
+        active
+            .filter { $0.instanceId == instanceId && matches($0) }
+            .max { $0.queueStatus < $1.queueStatus }
+    }
+}
+
 /// Status of a download in the queue, with its progress and remaining time.
 struct TVDownloadTag: View {
     let item: QueueItem

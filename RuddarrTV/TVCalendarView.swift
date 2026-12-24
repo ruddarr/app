@@ -162,13 +162,7 @@ private struct TVCalendarItem: View {
                 }
                 .overlay(alignment: .topTrailing) {
                     if isDownloaded {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundStyle(.green)
-                            .frame(width: 44, height: 44)
-                            .background(.black.opacity(0.65), in: .circle)
-                            .padding(12)
-                            .accessibilityLabel("Downloaded")
+                        TVArtworkBadge(systemImage: "checkmark", tint: .green, label: "Downloaded")
                     }
                 }
                 .clipShape(.rect(cornerRadius: TVLayout.cornerRadius))

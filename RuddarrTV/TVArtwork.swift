@@ -134,13 +134,7 @@ struct TVPosterLockup: View {
             TVPoster(url: url, title: title)
                 .overlay(alignment: .topTrailing) {
                     if let badge {
-                        Image(systemName: badge.systemImage)
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundStyle(badge.tint)
-                            .frame(width: 44, height: 44)
-                            .background(.black.opacity(0.65), in: .circle)
-                            .padding(12)
-                            .accessibilityLabel(badge.label)
+                        TVArtworkBadge(systemImage: badge.systemImage, tint: badge.tint, label: badge.label)
                     }
                 }
                 .overlay(alignment: .bottom) {

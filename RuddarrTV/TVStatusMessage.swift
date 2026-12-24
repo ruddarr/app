@@ -13,6 +13,16 @@ struct TVStatus: Equatable {
     static func error(_ text: String?) -> TVStatus? {
         text.map { TVStatus($0, isError: true) }
     }
+
+    static func monitored(_ isMonitored: Bool) -> TVStatus {
+        TVStatus(isMonitored ? String(localized: "Monitored") : String(localized: "Unmonitored"))
+    }
+}
+
+extension LocalizedError {
+    var errorDescriptionFallback: String {
+        errorDescription ?? String(localized: "Something Went Wrong")
+    }
 }
 
 /// A warning: the orange icon is the signal, the text stays legible on light sheets too.

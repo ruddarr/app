@@ -45,15 +45,9 @@ struct TVMediaForm<Fields: View>: View {
                 Button {
                     if !isWorking { action() }
                 } label: {
-                    if isWorking {
-                        ProgressView()
-                            // the accent tint would vanish on the focused platter
-                            .tint(TVControlLabelStyle())
-                            .frame(maxWidth: .infinity)
-                    } else {
+                    TVWorkingLabel(isWorking: isWorking) {
                         Text(actionTitle)
                             .fontWeight(.semibold)
-                            .frame(maxWidth: .infinity)
                     }
                 }
                 // the default style like the fields, the prominent tint would read as the focus

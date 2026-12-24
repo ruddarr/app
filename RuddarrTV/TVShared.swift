@@ -191,11 +191,17 @@ extension View {
     }
 }
 
-/// Leaves a page once the sheet over it has closed, popping both at once may be ignored.
+/// Waits for a dismissed sheet to be gone, pushing or popping a page before that may be ignored.
+@MainActor
+func tvSheetClosing() async {
+    try? await Task.sleep(for: .milliseconds(400))
+}
+
+/// Leaves a page once the sheet over it has closed.
 @MainActor
 func tvDismiss(_ isPresented: Binding<Bool>, then dismiss: DismissAction) async {
     isPresented.wrappedValue = false
-    try? await Task.sleep(for: .milliseconds(400))
+    await tvSheetClosing()
     dismiss()
 }
 
@@ -206,7 +212,7 @@ struct TVErrorView: View {
     var body: some View {
         ContentUnavailableView {
             Label(
-                error.errorDescription ?? String(localized: "Something Went Wrong"),
+                error.errorDescriptionFallback,
                 systemImage: "exclamationmark.triangle"
             )
         } description: {

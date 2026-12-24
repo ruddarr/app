@@ -83,7 +83,7 @@ struct TVEpisodeShelf: View {
 
                 // the release list is pushed on the series page, once the sheet is gone
                 Task {
-                    try? await Task.sleep(for: .milliseconds(400))
+                    await tvSheetClosing()
                     searchedEpisode = episode.id
                     manualSearch(episode)
                 }
@@ -189,11 +189,8 @@ struct TVEpisodeSheet: View {
                         Button {
                             Task { await perform(after: isUpdatingEpisodes) { await toggleMonitor(episode) } }
                         } label: {
-                            Label(
-                                // like seasons, episodes of an unmonitored series read as unmonitored
-                                seriesMonitored && episode.monitored ? "Unmonitor" : "Monitor",
-                                systemImage: seriesMonitored && episode.monitored ? "bookmark.fill" : "bookmark"
-                            )
+                            // like seasons, episodes of an unmonitored series read as unmonitored
+                            TVMonitorLabel(isMonitored: seriesMonitored && episode.monitored)
                         }
                         .disabled(!seriesMonitored)
                     }
@@ -230,18 +227,16 @@ struct TVEpisodeSheet: View {
 
         guard await instance.episodes.monitor([episode.id], !original) else {
             instance.episodes.items.revert(\.monitored, to: original, id: episode.id)
-            message = .error(instance.episodes.error?.errorDescription)
-            instance.episodes.error = nil
+            message = .error(instance.episodes.error.take()?.errorDescription)
             return
         }
 
-        message = TVStatus(!original ? String(localized: "Monitored") : String(localized: "Unmonitored"))
+        message = .monitored(!original)
     }
 
     private func dispatchSearch(_ episode: Episode) async {
         guard await instance.series.command(.episodeSearch([episode.id])) else {
-            message = .error(instance.series.error?.errorDescription)
-            instance.series.error = nil
+            message = .error(instance.series.error.take()?.errorDescription)
             return
         }
 

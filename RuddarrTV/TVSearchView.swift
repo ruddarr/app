@@ -139,7 +139,7 @@ struct TVSearchView: View {
                 TVSectionHeader(title: title)
 
                 if let error {
-                    Text(error.errorDescription ?? String(localized: "Something Went Wrong"))
+                    Text(error.errorDescriptionFallback)
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 } else {

@@ -125,14 +125,8 @@ struct TVQueueItemSheet: View {
             Button(role: .destructive) {
                 Task { await remove() }
             } label: {
-                if isWorking {
-                    ProgressView()
-                        // the accent tint would vanish on the focused platter
-                        .tint(TVControlLabelStyle())
-                        .frame(maxWidth: .infinity)
-                } else {
+                TVWorkingLabel(isWorking: isWorking) {
                     Label("Remove Task", systemImage: "trash")
-                        .frame(maxWidth: .infinity)
                 }
             }
             // the red label of the destructive role is hard to read on its red platter
@@ -141,7 +135,7 @@ struct TVQueueItemSheet: View {
 
             // next to the button that failed, rather than below the messages
             TVStatusMessage(
-                message: error.map { $0.errorDescription ?? String(localized: "Something Went Wrong") },
+                message: error.map { $0.errorDescriptionFallback },
                 isError: true,
                 lineLimit: 3
             )

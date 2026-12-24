@@ -115,7 +115,7 @@ struct TVDetailHeader<Tags: View, Actions: View>: View {
                     Text(metadata.filter { !$0.isEmpty }.joined(separator: " · "))
                         .lineLimit(1)
 
-                    if let certification {
+                    if let certification, !certification.isEmpty, certification != "0" {
                         TVCertification(label: certification)
                     }
                 }

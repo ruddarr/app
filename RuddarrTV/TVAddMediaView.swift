@@ -24,14 +24,10 @@ struct TVAddMovieView: View {
             TVDetailPage(backdrop: movie.remoteFanart ?? movie.remotePoster) {
                 TVDetailHeader(
                     title: movie.title,
-                    metadata: [movie.yearLabel, movie.runtimeLabel ?? "", movie.genreLabel],
-                    certification: movie.certification.flatMap { $0.isEmpty || $0 == "0" ? nil : $0 },
+                    metadata: movie.tvMetadata,
+                    certification: movie.certification,
                     overview: movie.overview,
-                    information: [
-                        TVInformationItem(String(localized: "Studio"), movie.studio),
-                        TVInformationItem(String(localized: "In Cinemas"), movie.inCinemas?.formatted(date: .abbreviated, time: .omitted)),
-                        TVInformationItem(String(localized: "Digital Release"), movie.digitalRelease?.formatted(date: .abbreviated, time: .omitted)),
-                    ]
+                    information: movie.tvInformation
                 ) {
                     TVMovieRatings(movie: movie)
                 } actions: {
@@ -110,8 +106,7 @@ struct TVAddMovieView: View {
 
         // the form stays open on failure, with the error under its button
         guard await instance.movies.add(movie) else {
-            formError = instance.movies.error?.errorDescription
-            instance.movies.error = nil
+            formError = instance.movies.error.take()?.errorDescription
             return
         }
 
@@ -150,7 +145,7 @@ struct TVAddSeriesView: View {
                 TVDetailHeader(
                     title: series.title,
                     metadata: [series.yearLabel, series.runtimeLabel ?? "", series.genreLabel],
-                    certification: series.certification.flatMap { $0.isEmpty ? nil : $0 },
+                    certification: series.certification,
                     overview: series.overview,
                     information: [
                         TVInformationItem(String(localized: "Network"), series.network),
@@ -158,11 +153,7 @@ struct TVAddSeriesView: View {
                     ]
                 ) {
                     // like the series page, and the movie page with its ratings
-                    if let rating = series.ratings, rating.votes > 0, rating.value > 0 {
-                        Label(rating.value.formatted(.number.precision(.fractionLength(1))), systemImage: "star.fill")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
+                    TVSeriesRating(series: series)
                 } actions: {
                     Button {
                         formError = nil
@@ -235,8 +226,7 @@ struct TVAddSeriesView: View {
 
         // the form stays open on failure, with the error under its button
         guard await instance.series.add(series) else {
-            formError = instance.series.error?.errorDescription
-            instance.series.error = nil
+            formError = instance.series.error.take()?.errorDescription
             return
         }
 

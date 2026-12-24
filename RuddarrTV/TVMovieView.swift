@@ -23,8 +23,8 @@ struct TVMovieView: View {
         TVDetailPage(backdrop: movie.remoteFanart ?? movie.remotePoster) {
             TVDetailHeader(
                 title: movie.title,
-                metadata: [movie.yearLabel, movie.runtimeLabel ?? "", movie.genreLabel],
-                certification: movie.certification.flatMap { $0.isEmpty || $0 == "0" ? nil : $0 },
+                metadata: movie.tvMetadata,
+                certification: movie.certification,
                 overview: movie.overview,
                 information: information,
                 message: message,
@@ -35,13 +35,10 @@ struct TVMovieView: View {
                 } else if let state = search.state {
                     TVTag(label: state.label, systemImage: state.systemImage, tint: state.tint)
                 } else {
-                    TVTag(label: movie.stateLabel, systemImage: stateIcon, tint: stateTint)
+                    TVStateTag(movie: movie)
                 }
 
-                TVTag(
-                    label: movie.monitored ? String(localized: "Monitored") : String(localized: "Unmonitored"),
-                    systemImage: movie.monitored ? "bookmark.fill" : "bookmark.slash"
-                )
+                TVMonitoredTag(isMonitored: movie.monitored)
 
                 TVMovieRatings(movie: movie)
                     .padding(.leading, 12)
@@ -105,11 +102,8 @@ struct TVMovieView: View {
                 Button {
                     Task { await perform(toggleMonitor) }
                 } label: {
-                    Label(
-                        movie.monitored ? "Unmonitor" : "Monitor",
-                        systemImage: movie.monitored ? "bookmark.fill" : "bookmark"
-                    )
-                    .labelStyle(.iconOnly)
+                    TVMonitorLabel(isMonitored: movie.monitored)
+                        .labelStyle(.iconOnly)
                 }
                 .focused($focusedAction, equals: .monitor)
 
@@ -124,34 +118,15 @@ struct TVMovieView: View {
 
     // the most advanced download of this movie in the queue, if any
     private var download: QueueItem? {
-        Queue.shared.active
-            .filter { $0.movieId == movie.id && $0.instanceId == instance.id }
-            .max { $0.queueStatus < $1.queueStatus }
+        Queue.shared.download(of: instance.id) { $0.movieId == movie.id }
     }
 
     private var information: [TVInformationItem] {
-        [
-            TVInformationItem(String(localized: "Studio"), movie.studio),
-            TVInformationItem(String(localized: "In Cinemas"), movie.inCinemas?.formatted(date: .abbreviated, time: .omitted)),
-            TVInformationItem(String(localized: "Digital Release"), movie.digitalRelease?.formatted(date: .abbreviated, time: .omitted)),
+        movie.tvInformation + [
             TVInformationItem(String(localized: "Physical Release"), movie.physicalRelease?.formatted(date: .abbreviated, time: .omitted)),
             TVInformationItem(String(localized: "Quality"), movie.movieFile?.quality.quality.label),
             TVInformationItem(String(localized: "File Size"), movie.sizeLabel),
         ]
-    }
-
-    private var stateIcon: String {
-        if movie.isDownloaded { return "checkmark.circle.fill" }
-        if movie.isWaiting { return "clock.fill" }
-        if movie.monitored && movie.isAvailable { return "exclamationmark.circle.fill" }
-        return "minus.circle.fill"
-    }
-
-    private var stateTint: Color {
-        if movie.isDownloaded { return .green }
-        if movie.isWaiting { return .blue }
-        if movie.monitored && movie.isAvailable { return .orange }
-        return .secondary
     }
 
     // waits for the background refreshes of the page, a press is never dropped
@@ -166,12 +141,11 @@ struct TVMovieView: View {
 
         guard await instance.movies.update(movie) else {
             movie.monitored.toggle()
-            message = .error(instance.movies.error?.errorDescription)
-            instance.movies.error = nil
+            message = .error(instance.movies.error.take()?.errorDescription)
             return
         }
 
-        message = TVStatus(movie.monitored ? String(localized: "Monitored") : String(localized: "Unmonitored"))
+        message = .monitored(movie.monitored)
     }
 
     private func deleteMovie(exclude: Bool, deleteFiles: Bool) async {
@@ -183,8 +157,7 @@ struct TVMovieView: View {
         guard await instance.movies.delete(movie, addExclusion: exclude, deleteFiles: deleteFiles) else {
             isClosing.wrappedValue = false
             presentingDelete = false
-            message = .error(instance.movies.error?.errorDescription)
-            instance.movies.error = nil
+            message = .error(instance.movies.error.take()?.errorDescription)
             return
         }
 
@@ -198,8 +171,7 @@ struct TVMovieView: View {
 
     private func dispatchSearch() async {
         guard await instance.movies.command(.search([movie.id])) else {
-            message = .error(instance.movies.error?.errorDescription)
-            instance.movies.error = nil
+            message = .error(instance.movies.error.take()?.errorDescription)
             return
         }
 
@@ -207,6 +179,21 @@ struct TVMovieView: View {
         search.start(fileId: movie.movieFile?.id)
 
         Telemetry.record(.movieSearchDispatched)
+    }
+}
+
+extension Movie {
+    // of the library and lookup pages
+    var tvMetadata: [String] {
+        [yearLabel, runtimeLabel ?? "", genreLabel]
+    }
+
+    var tvInformation: [TVInformationItem] {
+        [
+            TVInformationItem(String(localized: "Studio"), studio),
+            TVInformationItem(String(localized: "In Cinemas"), inCinemas?.formatted(date: .abbreviated, time: .omitted)),
+            TVInformationItem(String(localized: "Digital Release"), digitalRelease?.formatted(date: .abbreviated, time: .omitted)),
+        ]
     }
 }
 

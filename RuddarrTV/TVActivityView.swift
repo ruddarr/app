@@ -21,7 +21,7 @@ struct TVActivityView: View {
 
                 // pushing while the sheet is still closing would be ignored
                 Task {
-                    try? await Task.sleep(for: .milliseconds(400))
+                    await tvSheetClosing()
                     path.append(route)
                 }
             }
@@ -59,7 +59,7 @@ struct TVActivityView: View {
                 LazyVStack(spacing: 32) {
                     // the rows of the last successful fetch stay, they mustn't read as up to date
                     if let lastError {
-                        TVWarningLabel(text: errorLabel(lastError))
+                        TVWarningLabel(text: lastError.errorDescriptionFallback)
                             .font(.callout)
                             .lineLimit(2)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -85,14 +85,10 @@ struct TVActivityView: View {
 
         // announced once per failure, the next polls fail alike
         if let error = queue.error, lastError == nil, !items.isEmpty {
-            AccessibilityNotification.Announcement(errorLabel(error)).post()
+            AccessibilityNotification.Announcement(error.errorDescriptionFallback).post()
         }
 
         withAnimation { lastError = queue.error }
-    }
-
-    private func errorLabel(_ error: API.Error) -> String {
-        error.errorDescription ?? String(localized: "Something Went Wrong")
     }
 
     // looked up by its task, another episode may lead its season pack by now

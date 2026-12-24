@@ -62,8 +62,7 @@ struct TVEditMovieForm: View {
         await tvPerform($isSaving, after: instance.movies.isWorking) {
             // the form stays open on failure, the changes made with the remote aren't lost
             guard await instance.movies.update(draft, moveFiles: moveFiles) else {
-                error = instance.movies.error?.errorDescription
-                instance.movies.error = nil
+                error = instance.movies.error.take()?.errorDescription
                 return
             }
 
@@ -136,8 +135,7 @@ struct TVEditSeriesForm: View {
         await tvPerform($isSaving, after: instance.series.isWorking) {
             // the form stays open on failure, the changes made with the remote aren't lost
             guard await instance.series.update(draft, moveFiles: moveFiles) else {
-                error = instance.series.error?.errorDescription
-                instance.series.error = nil
+                error = instance.series.error.take()?.errorDescription
                 return
             }
 
@@ -172,14 +170,8 @@ struct TVDeleteMediaSheet: View {
             Button(role: .destructive) {
                 if !isWorking { confirm(exclude, deleteFiles) }
             } label: {
-                if isWorking {
-                    ProgressView()
-                        // the accent tint would vanish on the focused platter
-                        .tint(TVControlLabelStyle())
-                        .frame(maxWidth: .infinity)
-                } else {
+                TVWorkingLabel(isWorking: isWorking) {
                     Label("Delete", systemImage: "trash")
-                        .frame(maxWidth: .infinity)
                 }
             }
             // the red label of the destructive role is hard to read on its red platter
