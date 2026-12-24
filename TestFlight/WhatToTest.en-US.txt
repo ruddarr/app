@@ -1,4 +1,5 @@
 Added
+- Added Chaptarr support
 - Option to search right after adding a movie or series
 
 Fixed
