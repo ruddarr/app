@@ -17,7 +17,11 @@ struct TVEditMovieForm: View {
     init(movie: Binding<Movie>, message: Binding<TVStatus?>) {
         self._movie = movie
         self._message = message
-        self._draft = State(initialValue: movie.wrappedValue)
+
+        // the root folder list holds paths without trailing slashes
+        var draft = movie.wrappedValue
+        draft.rootFolderPath = draft.rootFolderPath?.untrailingSlashIt
+        self._draft = State(initialValue: draft)
     }
 
     var body: some View {
@@ -28,7 +32,6 @@ struct TVEditMovieForm: View {
             backdrop: movie.remoteFanart,
             actionTitle: String(localized: "Save"),
             isWorking: isSaving,
-            disabled: false,
             message: error
         ) {
             if hasRootFolderChanged {
@@ -44,15 +47,11 @@ struct TVEditMovieForm: View {
             Button("No") { Task { await save() } }
             Button("Cancel", role: .cancel) {}
         }
-        .onAppear {
-            // the root folder list holds paths without trailing slashes
-            draft.rootFolderPath = draft.rootFolderPath?.untrailingSlashIt
-        }
         .tvLoadsMetadata { await instance.fetchMetadata() }
     }
 
     private var hasRootFolderChanged: Bool {
-        draft.rootFolderPath?.untrailingSlashIt != movie.rootFolderPath?.untrailingSlashIt
+        draft.rootFolderPath != movie.rootFolderPath?.untrailingSlashIt
     }
 
     // waits for the background refreshes of the page, which would otherwise make the button flicker
@@ -90,7 +89,11 @@ struct TVEditSeriesForm: View {
     init(series: Binding<Series>, message: Binding<TVStatus?>) {
         self._series = series
         self._message = message
-        self._draft = State(initialValue: series.wrappedValue)
+
+        // the root folder list holds paths without trailing slashes
+        var draft = series.wrappedValue
+        draft.rootFolderPath = draft.rootFolderPath?.untrailingSlashIt
+        self._draft = State(initialValue: draft)
     }
 
     var body: some View {
@@ -101,7 +104,6 @@ struct TVEditSeriesForm: View {
             backdrop: series.remoteFanart,
             actionTitle: String(localized: "Save"),
             isWorking: isSaving,
-            disabled: false,
             message: error
         ) {
             if hasRootFolderChanged {
@@ -117,15 +119,11 @@ struct TVEditSeriesForm: View {
             Button("No") { Task { await save() } }
             Button("Cancel", role: .cancel) {}
         }
-        .onAppear {
-            // the root folder list holds paths without trailing slashes
-            draft.rootFolderPath = draft.rootFolderPath?.untrailingSlashIt
-        }
         .tvLoadsMetadata { await instance.fetchMetadata() }
     }
 
     private var hasRootFolderChanged: Bool {
-        draft.rootFolderPath?.untrailingSlashIt != series.rootFolderPath?.untrailingSlashIt
+        draft.rootFolderPath != series.rootFolderPath?.untrailingSlashIt
     }
 
     // waits for the background refreshes of the page, which would otherwise make the button flicker

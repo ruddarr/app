@@ -65,22 +65,12 @@ struct TVSettingsView: View {
         selection: Binding<Instance.ID?>,
         instances: [Instance]
     ) -> some View {
-        Menu {
-            Picker(selection: selection) {
-                ForEach(instances) { instance in
-                    Text(instance.label).tag(Optional(instance.id))
-                }
-            } label: {
-                Text(verbatim: title)
-            }
-            .pickerStyle(.inline)
-        } label: {
-            LabeledContent {
-                Text(instances.first { $0.id == selection.wrappedValue }?.label ?? "")
-            } label: {
-                Label { Text(verbatim: title) } icon: { Image(systemName: systemImage) }
-            }
-        }
+        TVFormPicker(
+            title: title,
+            systemImage: systemImage,
+            selection: selection,
+            options: instances.map { (Optional($0.id), $0.label) }
+        )
         .foregroundStyle(TVControlLabelStyle())
     }
 

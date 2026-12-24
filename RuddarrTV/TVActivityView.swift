@@ -43,6 +43,9 @@ struct TVActivityView: View {
 
     @ViewBuilder
     private var content: some View {
+        // grouped and sorted once per update
+        let items = self.items
+
         if items.isEmpty, let error = queue.error ?? lastError {
             TVErrorView(error: error)
         } else if items.isEmpty, queue.isLoading, !hasFetched {

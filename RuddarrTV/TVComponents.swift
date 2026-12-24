@@ -86,7 +86,7 @@ struct TVSeriesRating: View {
 
     var body: some View {
         if let rating = series.ratings, rating.votes > 0, rating.value > 0 {
-            Label(rating.value.formatted(.number.precision(.fractionLength(1))), systemImage: "star.fill")
+            Label(rating.value.formatted(.decimal(1)), systemImage: "star.fill")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
         }
@@ -108,5 +108,30 @@ struct TVArtworkBadge: View {
             .background(.black.opacity(0.65), in: .circle)
             .padding(12)
             .accessibilityLabel(label)
+    }
+}
+
+/// Titled row of items scrolling sideways.
+struct TVShelf<Content: View>: View {
+    let title: String
+    let subtitle: String
+    /// Room for the focused item to grow.
+    let padding: CGFloat
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TVSectionHeader(title: title, subtitle: subtitle)
+
+            ScrollView(.horizontal) {
+                LazyHStack(alignment: .top, spacing: TVLayout.posterSpacing) {
+                    content
+                }
+                .padding(.vertical, padding)
+            }
+            .scrollClipDisabled()
+            // shelves have different lengths, moving down must reach the next one from any item
+            .focusSection()
+        }
     }
 }

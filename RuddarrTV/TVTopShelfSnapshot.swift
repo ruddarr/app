@@ -30,9 +30,9 @@ private struct TVTopShelfSnapshotWriter: ViewModifier {
         let previous = TopShelfSnapshot.load()
 
         let snapshot = TopShelfSnapshot.build(
-            movies: radarrInstance.isVoid ? [] : (radarrInstance.movies.items.isEmpty ? nil : radarrInstance.movies.items),
+            movies: radarrInstance.isVoid || !radarrInstance.movies.items.isEmpty ? radarrInstance.movies.items : nil,
             moviesInstance: radarrInstance.id,
-            series: sonarrInstance.isVoid ? [] : (sonarrInstance.series.items.isEmpty ? nil : sonarrInstance.series.items),
+            series: sonarrInstance.isVoid || !sonarrInstance.series.items.isEmpty ? sonarrInstance.series.items : nil,
             seriesInstance: sonarrInstance.id,
             previous: previous
         )
@@ -66,14 +66,13 @@ extension TopShelfSnapshot {
         moviesInstance: Instance.ID,
         series: [Series]?,
         seriesInstance: Instance.ID,
-        previous: Self?,
-        now: Date = .now
+        previous: Self?
     ) -> Self {
         func previousSection(_ id: SectionID) -> Section? {
             previous?.sections.first { $0.id == id.rawValue }
         }
 
-        let today = Calendar.current.startOfDay(for: now)
+        let today = Calendar.current.startOfDay(for: .now)
 
         let upcoming: Section? = if let movies, let series {
             Section(

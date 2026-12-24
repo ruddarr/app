@@ -228,32 +228,32 @@ struct Series: Media, Identifiable, Equatable, Codable {
 
 extension Series {
     #if !os(tvOS)
-        func searchableItem(poster: URL?) -> CSSearchableItem {
-            let attributes = CSSearchableItemAttributeSet(contentType: UTType.movie)
-            attributes.title = title
-            attributes.genre = genres.first
-            attributes.addedDate = added
-            attributes.thumbnailURL = poster
-            attributes.contentRating = NSNumber(value: certification == "R")
-            attributes.userCurated = NSNumber(value: monitored)
-            attributes.userOwned = NSNumber(value: (statistics?.percentOfEpisodes ?? 0) > 0)
+    func searchableItem(poster: URL?) -> CSSearchableItem {
+        let attributes = CSSearchableItemAttributeSet(contentType: UTType.movie)
+        attributes.title = title
+        attributes.genre = genres.first
+        attributes.addedDate = added
+        attributes.thumbnailURL = poster
+        attributes.contentRating = NSNumber(value: certification == "R")
+        attributes.userCurated = NSNumber(value: monitored)
+        attributes.userOwned = NSNumber(value: (statistics?.percentOfEpisodes ?? 0) > 0)
 
-            attributes.contentDescription = [yearLabel, runtimeLabel, String(localized: "\(seasonCount) Season")]
-                .compactMap { $0 }
-                .joined(separator: " · ")
+        attributes.contentDescription = [yearLabel, runtimeLabel, String(localized: "\(seasonCount) Season")]
+            .compactMap { $0 }
+            .joined(separator: " · ")
 
-            if let titles = alternateTitles {
-                attributes.keywords = titles
-                    .filter { $0.title == title }
-                    .map { $0.title }
-            }
-
-            return CSSearchableItem(
-                uniqueIdentifier: "series:\(id):\(instanceId?.uuidString ?? "")",
-                domainIdentifier: instanceId?.uuidString,
-                attributeSet: attributes
-            )
+        if let titles = alternateTitles {
+            attributes.keywords = titles
+                .filter { $0.title == title }
+                .map { $0.title }
         }
+
+        return CSSearchableItem(
+            uniqueIdentifier: "series:\(id):\(instanceId?.uuidString ?? "")",
+            domainIdentifier: instanceId?.uuidString,
+            attributeSet: attributes
+        )
+    }
     #endif
 
     var searchableHash: String {

@@ -83,7 +83,6 @@ struct TVMovieView: View {
         }
     }
 
-    @ViewBuilder
     private var actions: some View {
         HStack(spacing: 32) {
             Group {
@@ -175,7 +174,6 @@ struct TVMovieView: View {
             return
         }
 
-        message = nil
         search.start(fileId: movie.movieFile?.id)
 
         Telemetry.record(.movieSearchDispatched)
@@ -203,7 +201,7 @@ struct TVMovieRatings: View {
     var body: some View {
         HStack(spacing: 28) {
             if let rating = movie.ratings?.imdb?.value, rating > 0 {
-                badge("imdb", "IMDb", rating.formatted(.number.precision(.fractionLength(1))))
+                badge("imdb", "IMDb", rating.formatted(.decimal(1)))
             }
 
             if let rating = movie.ratings?.rottenTomatoes?.value, rating > 0 {

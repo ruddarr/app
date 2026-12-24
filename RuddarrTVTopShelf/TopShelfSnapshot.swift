@@ -22,8 +22,8 @@ struct TopShelfSnapshot: Codable, Equatable, Sendable {
 
     /// The sections to show. The snapshot is only written while the app runs, so upcoming items
     /// whose day has passed since are left out.
-    func currentSections(now: Date = .now) -> [Section] {
-        let today = Calendar.current.startOfDay(for: now)
+    func currentSections() -> [Section] {
+        let today = Calendar.current.startOfDay(for: .now)
 
         return sections
             .map { section in

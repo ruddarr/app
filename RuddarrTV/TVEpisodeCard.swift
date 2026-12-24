@@ -95,7 +95,7 @@ struct TVEpisodeShelf: View {
 struct TVEpisodeCard: View {
     let episode: Episode
     /// Episodes of an unmonitored series read as unmonitored, like in its sheet.
-    var seriesMonitored = true
+    let seriesMonitored: Bool
 
     static let size = CGSize(width: 540, height: 300)
 
@@ -163,7 +163,7 @@ struct TVEpisodeSheet: View {
 
     var body: some View {
         // read from the store, so monitoring changes show right away
-        if let episode = instance.episodes.items.first(where: { $0.id == episodeId }) {
+        if let episode = instance.episodes.byId(episodeId) {
             VStack(alignment: .leading, spacing: 40) {
                 TVTextSheet(
                     title: episode.titleLabel,

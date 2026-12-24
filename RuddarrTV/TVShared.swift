@@ -55,7 +55,8 @@ private struct TVRouteDestinations: ViewModifier {
             TVLibraryPage(
                 isInLibrary: radarrInstance.movies.byId(id) as Movie? != nil,
                 error: radarrInstance.movies.error,
-                deleted: TVLibraryPage.Deleted("Movie Deleted", systemImage: "film"),
+                deletedTitle: "Movie Deleted",
+                systemImage: "film",
                 fetch: { if !radarrInstance.isVoid { _ = await radarrInstance.movies.fetch() } },
                 page: { TVMovieView(movie: radarrInstance.movies.byId(id)) }
             )
@@ -65,7 +66,8 @@ private struct TVRouteDestinations: ViewModifier {
             TVLibraryPage(
                 isInLibrary: sonarrInstance.series.byId(id) as Series? != nil,
                 error: sonarrInstance.series.error,
-                deleted: TVLibraryPage.Deleted("Series Deleted", systemImage: "tv"),
+                deletedTitle: "Series Deleted",
+                systemImage: "tv",
                 fetch: { if !sonarrInstance.isVoid { _ = await sonarrInstance.series.fetch() } },
                 page: { TVSeriesDetailView(series: sonarrInstance.series.byId(id)) }
             )
@@ -133,19 +135,10 @@ private struct TVStalePage: View {
 /// libraries, like the calendar or the queue, or for media added on another device since the library loaded,
 /// so the library is fetched when the media is missing.
 private struct TVLibraryPage<Page: View>: View {
-    struct Deleted {
-        let title: LocalizedStringKey
-        let systemImage: String
-
-        init(_ title: LocalizedStringKey, systemImage: String) {
-            self.title = title
-            self.systemImage = systemImage
-        }
-    }
-
     let isInLibrary: Bool
     let error: API.Error?
-    let deleted: Deleted
+    let deletedTitle: LocalizedStringKey
+    let systemImage: String
     let fetch: () async -> Void
     @ViewBuilder let page: () -> Page
 
@@ -167,7 +160,7 @@ private struct TVLibraryPage<Page: View>: View {
         } else if let error {
             TVErrorView(error: error) { isFetching = true }
         } else {
-            ContentUnavailableView(deleted.title, systemImage: deleted.systemImage)
+            ContentUnavailableView(deletedTitle, systemImage: systemImage)
                 .tvPageFocus()
         }
     }

@@ -40,23 +40,12 @@ struct TVWarningLabel: View {
 }
 
 struct TVStatusMessage: View {
-    let message: String?
+    let status: TVStatus?
     /// Shows a spinner while an action waits or runs, so the press visibly registered.
     var isWorking = false
-    /// Marks the message as a failure, like the rejections of releases, where it can only be one.
-    var isError = false
     var lineLimit = 2
 
-    init(message: String?, isWorking: Bool = false, isError: Bool = false, lineLimit: Int = 2) {
-        self.message = message
-        self.isWorking = isWorking
-        self.isError = isError
-        self.lineLimit = lineLimit
-    }
-
-    init(status: TVStatus?, isWorking: Bool = false) {
-        self.init(message: status?.text, isWorking: isWorking, isError: status?.isError == true)
-    }
+    private var message: String? { status?.text }
 
     var body: some View {
         label
@@ -80,8 +69,8 @@ struct TVStatusMessage: View {
 
     @ViewBuilder
     private var label: some View {
-        if isError, let message {
-            TVWarningLabel(text: message)
+        if let status, status.isError {
+            TVWarningLabel(text: status.text)
                 .foregroundStyle(.primary)
         } else {
             // the result of a press, it must read at a distance over artwork too

@@ -11,14 +11,7 @@ struct TVSearchView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    libraryResults
-                    lookupResults
-
-                    if noResults {
-                        ContentUnavailableView.search(text: trimmedQuery)
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 60)
-                    }
+                    results
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, TVLayout.horizontalMargin)
@@ -61,29 +54,35 @@ struct TVSearchView: View {
         route: @escaping (Item) -> TVRoute,
         @ViewBuilder label: @escaping (Item) -> Label
     ) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            TVSectionHeader(title: title, subtitle: items.count.formatted())
-
-            ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: TVLayout.posterSpacing) {
-                    ForEach(items) { item in
-                        NavigationLink(value: route(item)) {
-                            label(item)
-                        }
-                        .buttonStyle(.borderless)
-                        .frame(width: 250)
-                    }
+        TVShelf(title: title, subtitle: items.count.formatted(), padding: 32) {
+            ForEach(items) { item in
+                NavigationLink(value: route(item)) {
+                    label(item)
                 }
-                .padding(.vertical, 32)
+                .buttonStyle(.borderless)
+                .frame(width: 250)
             }
-            .scrollClipDisabled()
-            // shelves have different lengths, moving down must reach the next one from any item
-            .focusSection()
+        }
+    }
+
+    // the libraries are filtered once per update, they may hold thousands of titles
+    @ViewBuilder
+    private var results: some View {
+        let movies = self.movies
+        let series = self.series
+
+        libraryResults(movies, series)
+        lookupResults(lookupMovies(excluding: movies), lookupSeries(excluding: series))
+
+        if movies.isEmpty, series.isEmpty, noLookupResults {
+            ContentUnavailableView.search(text: trimmedQuery)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 60)
         }
     }
 
     @ViewBuilder
-    private var libraryResults: some View {
+    private func libraryResults(_ movies: [Movie], _ series: [Series]) -> some View {
         if !movies.isEmpty {
             shelf(
                 String(localized: "Movies"),
@@ -104,14 +103,14 @@ struct TVSearchView: View {
     }
 
     @ViewBuilder
-    private var lookupResults: some View {
+    private func lookupResults(_ movies: [Movie], _ series: [Series]) -> some View {
         let movieLookup = radarrInstance.lookup
         let seriesLookup = sonarrInstance.lookup
 
-        if !lookupMovies.isEmpty {
+        if !movies.isEmpty {
             shelf(
                 String(localized: "Add Movie"),
-                items: lookupMovies,
+                items: movies,
                 route: { $0.exists ? .movie($0.id, instance: radarrInstance.id) : .addMovie(tmdbId: $0.tmdbId, instance: radarrInstance.id) },
                 label: { TVPosterLockup(url: $0.remotePoster, title: $0.title, subtitle: $0.yearLabel) }
             )
@@ -119,10 +118,10 @@ struct TVSearchView: View {
             lookupStatus(String(localized: "Add Movie"), isSearching: movieLookup.isSearching, error: movieLookup.error)
         }
 
-        if !lookupSeries.isEmpty {
+        if !series.isEmpty {
             shelf(
                 String(localized: "Add Series"),
-                items: lookupSeries,
+                items: series,
                 route: { $0.exists ? .series($0.id, instance: sonarrInstance.id) : .addSeries(tvdbId: $0.tvdbId, instance: sonarrInstance.id) },
                 label: { TVPosterLockup(url: $0.remotePoster, title: $0.title, subtitle: $0.yearLabel) }
             )
@@ -151,27 +150,29 @@ struct TVSearchView: View {
     }
 
     private var trimmedQuery: String {
-        query.trimmingCharacters(in: .whitespacesAndNewlines)
+        query.trimmed()
     }
 
     private var movies: [Movie] {
-        guard !trimmedQuery.isEmpty else { return [] }
+        let query = trimmedQuery
+        guard !query.isEmpty else { return [] }
 
         return radarrInstance.movies.items
-            .filter { matches($0.title) || matches($0.alternateTitlesString()) }
+            .filter { matches($0.title, query) || matches($0.alternateTitlesString(), query) }
             .sorted { $0.sortTitle < $1.sortTitle }
     }
 
     private var series: [Series] {
-        guard !trimmedQuery.isEmpty else { return [] }
+        let query = trimmedQuery
+        guard !query.isEmpty else { return [] }
 
         return sonarrInstance.series.items
-            .filter { matches($0.title) || matches($0.alternateTitlesString()) }
+            .filter { matches($0.title, query) || matches($0.alternateTitlesString(), query) }
             .sorted { $0.sortTitle < $1.sortTitle }
     }
 
     // lookup results of the current query, without those already shown from the library
-    private var lookupMovies: [Movie] {
+    private func lookupMovies(excluding movies: [Movie]) -> [Movie] {
         let lookup = radarrInstance.lookup
         guard !trimmedQuery.isEmpty, lookup.searchedQuery == trimmedQuery else { return [] }
 
@@ -179,7 +180,7 @@ struct TVSearchView: View {
         return (lookup.items ?? []).filter { !shown.contains($0.tmdbId) }
     }
 
-    private var lookupSeries: [Series] {
+    private func lookupSeries(excluding series: [Series]) -> [Series] {
         let lookup = sonarrInstance.lookup
         guard !trimmedQuery.isEmpty, lookup.searchedQuery == trimmedQuery else { return [] }
 
@@ -187,8 +188,8 @@ struct TVSearchView: View {
         return (lookup.items ?? []).filter { !shown.contains($0.tvdbId) }
     }
 
-    private var noResults: Bool {
-        guard !trimmedQuery.isEmpty, movies.isEmpty, series.isEmpty else { return false }
+    private var noLookupResults: Bool {
+        guard !trimmedQuery.isEmpty else { return false }
 
         let radarrDone = radarrInstance.isVoid || radarrInstance.lookup.noResults(trimmedQuery)
         let sonarrDone = sonarrInstance.isVoid || sonarrInstance.lookup.noResults(trimmedQuery)
@@ -196,7 +197,7 @@ struct TVSearchView: View {
         return radarrDone && sonarrDone
     }
 
-    private func matches(_ text: String) -> Bool {
-        text.localizedStandardContains(trimmedQuery)
+    private func matches(_ text: String, _ query: String) -> Bool {
+        text.localizedStandardContains(query)
     }
 }

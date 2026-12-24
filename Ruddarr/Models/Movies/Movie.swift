@@ -252,31 +252,31 @@ struct Movie: Media, Identifiable, Equatable, Codable {
 
 extension Movie {
     #if !os(tvOS)
-        func searchableItem(poster: URL?) -> CSSearchableItem {
-            let attributes = CSSearchableItemAttributeSet(contentType: UTType.movie)
-            attributes.title = title
-            attributes.genre = genres.first
-            attributes.addedDate = added
-            attributes.downloadedDate = movieFile?.dateAdded
-            attributes.thumbnailURL = poster
-            attributes.contentRating = NSNumber(value: certification == "R")
-            attributes.userCurated = NSNumber(value: monitored)
-            attributes.userOwned = NSNumber(value: isDownloaded)
+    func searchableItem(poster: URL?) -> CSSearchableItem {
+        let attributes = CSSearchableItemAttributeSet(contentType: UTType.movie)
+        attributes.title = title
+        attributes.genre = genres.first
+        attributes.addedDate = added
+        attributes.downloadedDate = movieFile?.dateAdded
+        attributes.thumbnailURL = poster
+        attributes.contentRating = NSNumber(value: certification == "R")
+        attributes.userCurated = NSNumber(value: monitored)
+        attributes.userOwned = NSNumber(value: isDownloaded)
 
-            attributes.contentDescription = [yearLabel, runtimeLabel, certificationLabel]
-                .compactMap { $0 }
-                .joined(separator: " · ")
+        attributes.contentDescription = [yearLabel, runtimeLabel, certificationLabel]
+            .compactMap { $0 }
+            .joined(separator: " · ")
 
-            attributes.keywords = alternateTitles
-                .filter { $0.title == title }
-                .map { $0.title }
+        attributes.keywords = alternateTitles
+            .filter { $0.title == title }
+            .map { $0.title }
 
-            return CSSearchableItem(
-                uniqueIdentifier: "movie:\(id):\(instanceId?.uuidString ?? "")",
-                domainIdentifier: instanceId?.uuidString,
-                attributeSet: attributes
-            )
-        }
+        return CSSearchableItem(
+            uniqueIdentifier: "movie:\(id):\(instanceId?.uuidString ?? "")",
+            domainIdentifier: instanceId?.uuidString,
+            attributeSet: attributes
+        )
+    }
     #endif
 
     var searchableHash: String {

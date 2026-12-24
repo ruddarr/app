@@ -66,41 +66,35 @@ struct TVCalendarView: View {
         let episodes = (calendar.episodes[timestamp] ?? [])
             .sorted { ($0.airDateUtc ?? .distantPast) < ($1.airDateUtc ?? .distantPast) }
 
-        return VStack(alignment: .leading, spacing: 0) {
-            TVSectionHeader(title: dayLabel(date), subtitle: date.formatted(.dateTime.month(.wide).day()))
+        return TVShelf(title: dayLabel(date), subtitle: date.formatted(.dateTime.month(.wide).day()), padding: 28) {
+            // detail pages show the selected instance, items of others can't be opened and tell their instance
+            ForEach(movies) { movie in
+                let route: TVRoute? = movie.instanceId == radarrInstance.id ? .movie(movie.id, instance: radarrInstance.id) : nil
 
-            ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: TVLayout.posterSpacing) {
-                    ForEach(movies) { movie in
-                        TVCalendarItem(
-                            artwork: movie.remoteFanart ?? movie.remotePoster,
-                            title: movie.title,
-                            subtitle: movie.releaseType(for: date).map { Text($0) } ?? Text(movie.yearLabel),
-                            caption: nil,
-                            instance: instanceLabel(movie.instanceId, opens: movie.instanceId == radarrInstance.id),
-                            isDownloaded: movie.isDownloaded,
-                            // detail pages show the selected instance, items of others can't be opened
-                            route: movie.instanceId == radarrInstance.id ? .movie(movie.id, instance: radarrInstance.id) : nil
-                        )
-                    }
-
-                    ForEach(episodes) { episode in
-                        TVCalendarItem(
-                            artwork: episode.series?.remoteFanart ?? episode.series?.remotePoster,
-                            title: episode.series?.title ?? episode.titleLabel,
-                            subtitle: Text(verbatim: "\(episode.episodeLabel) · \(episode.titleLabel)"),
-                            caption: episode.airDateUtc?.formatted(date: .omitted, time: .shortened),
-                            instance: instanceLabel(episode.instanceId, opens: episode.instanceId == sonarrInstance.id),
-                            isDownloaded: episode.isDownloaded,
-                            route: episode.instanceId == sonarrInstance.id ? .series(episode.seriesId, instance: sonarrInstance.id) : nil
-                        )
-                    }
-                }
-                .padding(.vertical, 28)
+                TVCalendarItem(
+                    artwork: movie.remoteFanart ?? movie.remotePoster,
+                    title: movie.title,
+                    subtitle: movie.releaseType(for: date).map { Text($0) } ?? Text(movie.yearLabel),
+                    caption: nil,
+                    instance: route == nil ? instanceLabel(movie.instanceId) : nil,
+                    isDownloaded: movie.isDownloaded,
+                    route: route
+                )
             }
-            .scrollClipDisabled()
-            // days have different numbers of items, moving down must reach the next one from any item
-            .focusSection()
+
+            ForEach(episodes) { episode in
+                let route: TVRoute? = episode.instanceId == sonarrInstance.id ? .series(episode.seriesId, instance: sonarrInstance.id) : nil
+
+                TVCalendarItem(
+                    artwork: episode.series?.remoteFanart ?? episode.series?.remotePoster,
+                    title: episode.series?.title ?? episode.titleLabel,
+                    subtitle: Text(verbatim: "\(episode.episodeLabel) · \(episode.titleLabel)"),
+                    caption: episode.airDateUtc?.formatted(date: .omitted, time: .shortened),
+                    instance: route == nil ? instanceLabel(episode.instanceId) : nil,
+                    isDownloaded: episode.isDownloaded,
+                    route: route
+                )
+            }
         }
     }
 
@@ -114,10 +108,8 @@ struct TVCalendarView: View {
         }
     }
 
-    // items of other instances can't be opened, their instance tells why
-    private func instanceLabel(_ id: Instance.ID?, opens: Bool) -> String? {
-        guard !opens, let id else { return nil }
-        return settings.instanceById(id)?.label
+    private func instanceLabel(_ id: Instance.ID?) -> String? {
+        id.flatMap { settings.instanceById($0)?.label }
     }
 
     private func dayLabel(_ date: Date) -> String {

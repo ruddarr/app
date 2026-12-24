@@ -8,7 +8,7 @@ struct TVMediaForm<Fields: View>: View {
     let backdrop: String?
     let actionTitle: String
     let isWorking: Bool
-    let disabled: Bool
+    var disabled = false
     /// Error of the last attempt, shown under the button so the form and its changes stay open.
     var message: String?
     let action: () -> Void
@@ -55,7 +55,7 @@ struct TVMediaForm<Fields: View>: View {
                 .disabled(disabled)
                 .padding(.top, 24)
 
-                TVStatusMessage(message: message, isError: true)
+                TVStatusMessage(status: .error(message))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(width: 1_000)
@@ -78,6 +78,7 @@ struct TVMediaForm<Fields: View>: View {
 /// Plain pickers would push a list, and the menu picker style hides the title on tvOS.
 struct TVFormPicker<Value: Hashable>: View {
     let title: String
+    var systemImage: String?
     @Binding var selection: Value
     let options: [(value: Value, label: String)]
 
@@ -93,7 +94,15 @@ struct TVFormPicker<Value: Hashable>: View {
             .pickerStyle(.inline)
         } label: {
             // like `MovieForm` on iOS, missing profiles explain why the form can't be saved
-            LabeledContent(title, value: options.isEmpty ? emptyLabel : options.first { $0.value == selection }?.label ?? "")
+            LabeledContent {
+                Text(options.isEmpty ? emptyLabel : options.first { $0.value == selection }?.label ?? "")
+            } label: {
+                if let systemImage {
+                    Label(title, systemImage: systemImage)
+                } else {
+                    Text(title)
+                }
+            }
         }
     }
 

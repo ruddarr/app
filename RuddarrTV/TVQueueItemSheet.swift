@@ -22,12 +22,8 @@ struct TVQueueItemSheet: View {
             // compact when it fits, long import warnings scroll as their groups get the focus
             ViewThatFits(in: .vertical) {
                 details
-                    .frame(maxWidth: .infinity, alignment: .leading)
 
-                ScrollView {
-                    details
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+                ScrollView { details }
                 .scrollClipDisabled()
             }
 
@@ -76,6 +72,7 @@ struct TVQueueItemSheet: View {
 
             messages
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // warnings explain why a download doesn't import, like on iOS
@@ -134,12 +131,8 @@ struct TVQueueItemSheet: View {
             .padding(.top, 16)
 
             // next to the button that failed, rather than below the messages
-            TVStatusMessage(
-                message: error.map { $0.errorDescriptionFallback },
-                isError: true,
-                lineLimit: 3
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
+            TVStatusMessage(status: .error(error?.errorDescriptionFallback), lineLimit: 3)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

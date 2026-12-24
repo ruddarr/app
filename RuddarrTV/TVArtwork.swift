@@ -128,12 +128,16 @@ struct TVPosterLockup: View {
     var subtitle: String?
     var badge: TVPosterBadge?
     var progress: Float?
+    /// Shows a badge while the queue downloads this title.
+    var queueKey: QueueKey?
+
+    @State private var queueStatus: QueueItemStatus?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             TVPoster(url: url, title: title)
                 .overlay(alignment: .topTrailing) {
-                    if let badge {
+                    if let badge = queueStatus != nil ? .downloading : badge {
                         TVArtworkBadge(systemImage: badge.systemImage, tint: badge.tint, label: badge.label)
                     }
                 }
@@ -149,6 +153,7 @@ struct TVPosterLockup: View {
 
             TVLockupCaption(title: Text(title), subtitle: subtitle.map { Text($0) })
         }
+        .tracksQueueStatus(queueKey, into: $queueStatus)
     }
 }
 
@@ -177,7 +182,7 @@ struct TVLockupCaption: View {
 
 extension TVPosterLockup {
     init(movie: Movie) {
-        self.init(url: movie.remotePoster, title: movie.title, subtitle: movie.yearLabel, badge: movie.posterBadge)
+        self.init(url: movie.remotePoster, title: movie.title, subtitle: movie.yearLabel, badge: movie.posterBadge, queueKey: movie.queueKey)
     }
 
     init(series: Series) {
@@ -188,15 +193,14 @@ extension TVPosterLockup {
             title: series.title,
             subtitle: "\(series.yearLabel) · \(String(localized: "\(series.seasonCount) Season"))",
             badge: series.posterBadge,
-            progress: series.monitored && percent > 0 && percent < 100 ? percent / 100 : nil
+            progress: series.monitored && percent > 0 && percent < 100 ? percent / 100 : nil,
+            queueKey: series.queueKey
         )
     }
 }
 
-@MainActor
 private extension Movie {
     var posterBadge: TVPosterBadge? {
-        if Queue.shared.active.contains(where: { $0.movieId == id && $0.instanceId == instanceId }) { return .downloading }
         if isDownloaded { return nil }
         if !monitored { return .unmonitored }
         if isWaiting { return .waiting }
@@ -204,10 +208,8 @@ private extension Movie {
     }
 }
 
-@MainActor
 private extension Series {
     var posterBadge: TVPosterBadge? {
-        if Queue.shared.active.contains(where: { $0.seriesId == id && $0.instanceId == instanceId }) { return .downloading }
         if isDownloaded { return nil }
         if !monitored { return .unmonitored }
         if isWaiting { return .waiting }

@@ -132,10 +132,8 @@ struct TVDetailHeader<Tags: View, Actions: View>: View {
                 }
 
                 VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 32) {
-                        actions
-                    }
-                    .foregroundStyle(TVControlLabelStyle())
+                    actions
+                        .foregroundStyle(TVControlLabelStyle())
 
                     TVStatusMessage(status: message, isWorking: isWorking)
                 }

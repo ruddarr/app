@@ -1,20 +1,8 @@
 import zlib
-#if !os(tvOS)
-    import CoreSpotlight
-#endif
+import CoreSpotlight
 import Nuke
 import Sentry
 
-#if os(tvOS)
-// Core Spotlight is unavailable on tvOS.
-actor Spotlight {
-    init(_ instanceId: Instance.ID) {}
-
-    func index<M: Media>(_ entities: [M], delay: Duration? = nil) {}
-
-    func deleteInstanceIndex() async {}
-}
-#else
 actor Spotlight {
     var instanceId: Instance.ID
 
@@ -123,4 +111,3 @@ actor Spotlight {
         return hash == storedHash
     }
 }
-#endif

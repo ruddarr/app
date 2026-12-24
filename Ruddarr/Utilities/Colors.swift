@@ -42,30 +42,10 @@ extension ShapeStyle where Self == Color {
 
     static var buttonFill: Color { Color(UIColor.secondarySystemFill) }
 #elseif os(tvOS)
-    // tvOS has no system fill or background colors, approximate them
-    static var card: Color { .quaternarySystemFill }
-    static var elevatedCard: Color { .tertiarySystemFill }
-    static var label: Color { Color(UIColor.label) }
-
-    static var darkGray: Color { Color(UIColor.darkGray) }
-    static var darkText: Color { Color(UIColor.secondaryLabel) }
-
-    static var lightGray: Color { Color(UIColor.lightGray) }
-    static var lightText: Color { Color(UIColor.secondaryLabel) }
-
+    // tvOS has no system fill or background colors, approximate those the shared views use
+    static var card: Color { Color.primary.opacity(0.08) }
     static var systemFill: Color { Color.primary.opacity(0.2) }
-    static var secondarySystemFill: Color { Color.primary.opacity(0.16) }
-    static var tertiarySystemFill: Color { Color.primary.opacity(0.12) }
-    static var quaternarySystemFill: Color { Color.primary.opacity(0.08) }
-
     static var systemBackground: Color { .clear }
-    static var secondarySystemBackground: Color { .clear }
-    static var tertiarySystemBackground: Color { .clear }
-
-    static var systemGroupedBackground: Color { .clear }
-    static var secondarySystemGroupedBackground: Color { .clear }
-
-    static var buttonFill: Color { .secondarySystemFill }
 #else
     static var card: Color { .tertiarySystemFill }
     static var elevatedCard: Color { .secondarySystemFill }

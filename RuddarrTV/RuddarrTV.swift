@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct Ruddarr: App {
     nonisolated static let name: String = "Ruddarr"
-    nonisolated static let group = "group.com.ruddarr"
+    nonisolated static let group = TopShelfSnapshot.group
 
     init() {
         // instances sync through the iCloud key-value store, the app has no CloudKit entitlement

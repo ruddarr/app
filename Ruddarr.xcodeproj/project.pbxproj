@@ -224,7 +224,6 @@
 				Services/ResolverRouting.swift,
 				Services/RouteTable.swift,
 				Services/Sentry.swift,
-				Services/Spotlight.swift,
 				Services/Subscription.swift,
 				Services/Telemetry.swift,
 				Services/Theme.swift,

@@ -41,8 +41,9 @@ struct TVSeriesDetailView: View {
                 focusedAction = .search
             }
 
-            await instance.episodes.maybeFetch(series)
+            async let episodes: Void = instance.episodes.maybeFetch(series)
             _ = await instance.series.get(series, silent: true)
+            await episodes
         }
         .onBecomeActive {
             await instance.episodes.fetch(series)
@@ -122,6 +123,8 @@ struct TVSeriesDetailView: View {
 
     @ViewBuilder
     private var seasonsSection: some View {
+        let seasons = self.seasons
+
         if !seasons.isEmpty {
             VStack(alignment: .leading, spacing: 24) {
                 TVSeasonPicker(seasons: seasons, selection: $seasonNumber)
@@ -231,7 +234,7 @@ struct TVSeriesDetailView: View {
     }
 
     private var selectedSeason: Season? {
-        seasons.first { $0.id == seasonNumber }
+        seasonNumber.flatMap { series.seasonById($0) }
     }
 
     private var information: [TVInformationItem] {
