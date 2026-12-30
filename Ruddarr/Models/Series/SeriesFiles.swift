@@ -36,6 +36,12 @@ class SeriesFiles {
 
         do {
             _ = try await dependencies.api.sonarr.deleteEpisodeFiles(files, instance)
+        } catch API.Error.badStatusCode(code: 404) {
+            for file in files {
+                guard await delete(file) else {
+                    return false
+                }
+            }
         } catch is CancellationError {
             // do nothing
         } catch let apiError as API.Error {

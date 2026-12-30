@@ -11,3 +11,4 @@ Fixed
 - Show human-readable subtitle types in movie file details
 - Hide redundant audio track titles in movie file details
 - Fixed Popular This Week showing an outdated list
+- Fixed movie files not loading and episode deletion failing on servers missing those endpoints
