@@ -47,7 +47,7 @@ class MovieMetadata {
             async let extraFilesResult = dependencies.api.radarr.extraFiles(movie.id, instance)
 
             files = try await filesResult
-            extraFiles = try await extraFilesResult
+            extraFiles = (try? await extraFilesResult) ?? []
         } catch is CancellationError {
             // do nothing
         } catch {
@@ -85,7 +85,7 @@ class MovieMetadata {
             async let extraFilesResult = dependencies.api.radarr.extraFiles(movie.id, instance)
 
             files = try await filesResult
-            extraFiles = try await extraFilesResult
+            extraFiles = (try? await extraFilesResult) ?? []
         } catch is CancellationError {
             // do nothing
         } catch {
