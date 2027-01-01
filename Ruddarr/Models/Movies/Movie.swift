@@ -195,6 +195,23 @@ struct Movie: Media, Identifiable, Equatable, Codable {
         return nil
     }
 
+    var nextReleaseDate: MovieReleaseDate? {
+        let releaseDates = [
+            inCinemas.map { MovieReleaseDate(type: .cinema, date: $0) },
+            digitalRelease.map { MovieReleaseDate(type: .digital, date: $0) },
+            physicalRelease.map { MovieReleaseDate(type: .physical, date: $0) },
+        ].compactMap { $0 }
+
+        let isReleasedAtHome = status == .released
+            || releaseDates.contains { $0.type != .cinema && $0.isReleased }
+
+        guard !isReleasedAtHome else { return nil }
+
+        return releaseDates
+            .filter { !$0.isReleased }
+            .min { $0.date < $1.date }
+    }
+
     var genreLabel: String {
         genres.prefix(3)
             .map { $0.replacingOccurrences(of: "Science Fiction", with: "Sci-Fi") }
@@ -279,6 +296,39 @@ extension Movie {
 
     var searchableHash: String {
         "\(id):\(sortTitle):\(year):\(runtime)"
+    }
+}
+
+enum MovieReleaseType: Equatable {
+    case cinema
+    case digital
+    case physical
+
+    var label: String {
+        switch self {
+        case .cinema: String(localized: "In Cinemas")
+        case .digital: String(localized: "Digital Release")
+        case .physical: String(localized: "Physical Release")
+        }
+    }
+}
+
+struct MovieReleaseDate: Equatable {
+    let type: MovieReleaseType
+    let date: Date
+
+    var isReleased: Bool {
+        date <= .now
+    }
+
+    var relativeLabel: String {
+        let calendar = Calendar.current
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: .now), to: calendar.startOfDay(for: date))
+
+        let formatter = RelativeDateTimeFormatter()
+        formatter.dateTimeStyle = .named
+
+        return formatter.localizedString(from: days)
     }
 }
 
