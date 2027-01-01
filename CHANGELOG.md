@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Added
 - Option to search right after adding a movie or series
+- Show countdown to the next release of unreleased movies
 
 ### Fixed
 - Fixed notifications stopping after 30 days

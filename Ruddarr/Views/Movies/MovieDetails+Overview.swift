@@ -26,6 +26,11 @@ extension MovieDetails {
                 detailsSubtitle
                     .padding(.bottom, 6)
 
+                if !movie.isDownloaded, let release = movie.nextReleaseDate {
+                    detailsRelease(release)
+                        .padding(.bottom, 6)
+                }
+
                 MovieRatings(movie: movie)
 
                 if !isCompactPhone {
@@ -71,6 +76,15 @@ extension MovieDetails {
         .font(.callout)
         .foregroundStyle(.secondary)
         .lineLimit(1)
+    }
+
+    func detailsRelease(_ release: MovieReleaseDate) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(release.type.label)
+            Text(release.relativeLabel)
+        }
+        .font(.callout)
+        .foregroundStyle(.secondary)
     }
 
     func subtitleRow(certification: Bool, size: Bool) -> some View {

@@ -99,9 +99,28 @@ struct MovieGridCard: View {
                 }
             }
             .imageScale(iconScale)
+
+            if !movie.isDownloaded, let release = movie.nextReleaseDate {
+                nextRelease(release)
+                    .imageScale(iconScale)
+            }
         }
         .font(.body)
         .foregroundStyle(.secondary)
+        .lineLimit(1)
+    }
+
+    func nextRelease(_ release: MovieReleaseDate) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: release.type == .cinema ? "popcorn" : "opticaldisc")
+
+            Text(release.relativeLabel)
+                .font(.footnote)
+                .fontWeight(.semibold)
+        }
+        .foregroundStyle(release.type == .cinema ? .orange : .blue)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(release.type.label), \(release.relativeLabel)"))
     }
 
     var qualityProfile: String {
